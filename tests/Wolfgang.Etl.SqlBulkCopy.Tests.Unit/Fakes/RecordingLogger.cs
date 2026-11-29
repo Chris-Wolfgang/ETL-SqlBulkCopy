@@ -10,7 +10,7 @@ namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 /// property or callback (e.g. the validation-failure position) and therefore
 /// cannot be pinned any other way.
 /// </summary>
-internal sealed class RecordingLogger : ILogger
+internal class RecordingLogger : ILogger
 {
     /// <summary>
     /// Every formatted message logged, in order.
@@ -51,4 +51,15 @@ internal sealed class RecordingLogger : ILogger
             // No-op
         }
     }
+}
+
+
+
+/// <summary>
+/// A <see cref="RecordingLogger"/> that is also an <see cref="ILogger{TCategoryName}"/>, for the
+/// public constructors that take a typed logger.
+/// </summary>
+/// <typeparam name="TCategoryName">The logger category.</typeparam>
+internal sealed class RecordingLogger<TCategoryName> : RecordingLogger, ILogger<TCategoryName>
+{
 }
