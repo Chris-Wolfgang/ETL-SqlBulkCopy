@@ -43,11 +43,12 @@ public class LoaderWritePathMutationHardeningTests
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = new SqlBulkCopyLoader<ValueTypeRecord>(factory, new ManualProgressTimer());
 
-        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ValueTypeRecord(1), new ValueTypeRecord(2) }));
+        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ValueTypeRecord { Id = 1 }, new ValueTypeRecord { Id = 2 } }));
 
         var wrapper = Assert.Single(factory.CreatedWrappers);
         Assert.Equal(new[] { 2 }, wrapper.BatchRowCounts);
         Assert.Equal("[ValueTypeRecord]", wrapper.DestinationTableName);
+        Assert.Equal((nameof(ValueTypeRecord.Id), nameof(ValueTypeRecord.Id)), Assert.Single(wrapper.ColumnMappings));
     }
 
 
@@ -194,7 +195,10 @@ public class LoaderWritePathMutationHardeningTests
 
 
     [ExcludeFromCodeCoverage]
-    private readonly record struct ValueTypeRecord(int Id);
+    private readonly record struct ValueTypeRecord
+    {
+        public int Id { get; init; }
+    }
 
 
 
