@@ -101,7 +101,7 @@ the loader are deprecated and will be removed in a later release.
 | **Dry run** | Set `IsDryRun = true` on `SqlBulkCopyLoaderOptions<T>` to run the full pipeline — enumerate, map, validate, report — with **no** SQL side effects (skips pre/post actions and the bulk insert) |
 | **Async-only** | Banned-symbol analyzer enforces `WriteToServerAsync` / `ExecuteNonQueryAsync` — no sync fallbacks |
 | **Native AOT ready** | Opt a record into compile-time source-generated accessors with `[BulkCopyable]` — no runtime IL emission on the hot path (net5.0+) |
-| **Multi-targeted** | `net462`, `net481`, `netstandard2.0`, `net5.0`, `net6.0`, `net7.0`, `net8.0`, `net10.0` |
+| **Multi-targeted** | `net462`, `net481`, `netstandard2.0`, `net5.0`, `net6.0`, `net7.0`, `net8.0`, `net10.0`, `net11.0` |
 
 **Examples:**
 - **Truncate before load:** `PreAction = PreAction.TruncateTable` on the options record (shown above).
@@ -204,14 +204,14 @@ This library uses **`BannedSymbols.txt`** to prohibit synchronous APIs and enfor
 ## 🛠️ Building from Source
 
 ### Prerequisites
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download) or later
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download) or later
 
-> **Why the 10.0 SDK when the library targets frameworks as old as `net462`?**
+> **Why the 11.0 SDK when the library targets frameworks as old as `net462`?**
 > The SDK is the *build* toolchain, not a runtime requirement. It must be at least
-> as new as the highest framework in `<TargetFrameworks>` — `net10.0` here — because
+> as new as the highest framework in `<TargetFrameworks>` — `net11.0` here — because
 > an older SDK has no targeting pack for a newer framework and fails restore with
-> `NETSDK1045: The current .NET SDK does not support targeting .NET 10.0`. The SDK is
-> backward-compatible, so the single 10.0 SDK builds *every* target in the list, from
+> `NETSDK1045: The current .NET SDK does not support targeting .NET 11.0`. The SDK is
+> backward-compatible, so the single 11.0 SDK builds *every* target in the list, from
 > `net462` up.
 >
 > This applies only to **building this repository**. Consuming the package requires
