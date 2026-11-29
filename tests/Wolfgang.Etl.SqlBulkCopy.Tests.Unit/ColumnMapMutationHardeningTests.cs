@@ -68,7 +68,7 @@ public class ColumnMapMutationHardeningTests
 
 
     // Kills ColumnMap.cs:276 (block removal): a registered generated enum converter must
-    // be used instead of the runtime-compiled one, which would return the underlying 2.
+    // be used instead of the runtime-compiled one, which would return the underlying value 2.
     [Fact]
     public void Constructor_when_an_enum_converter_is_registered_uses_it()
     {
@@ -77,8 +77,8 @@ public class ColumnMapMutationHardeningTests
         var property = typeof(EnumPropertyProbe).GetProperty(nameof(EnumPropertyProbe.Kind))!;
         var sut = new ColumnMap(property, ordinal: 0);
 
-        Assert.NotNull(sut.EnumConverter);
-        Assert.Equal(Sentinel, sut.EnumConverter!(SentinelConverterProbeKind.Second));
+        var converter = Assert.IsType<Func<object, object>>(sut.EnumConverter);
+        Assert.Equal(Sentinel, converter(SentinelConverterProbeKind.Only));
     }
 
 
@@ -143,8 +143,7 @@ public class ColumnMapMutationHardeningTests
 
     private enum SentinelConverterProbeKind
     {
-        First = 1,
-        Second = 2,
+        Only = 2,
     }
 
 
@@ -170,7 +169,7 @@ public class ColumnMapMutationHardeningTests
         public override object? GetValue(object? obj, BindingFlags invokeAttr, Binder? binder, object?[]? index, CultureInfo? culture) => null;
         public override void SetValue(object? obj, object? value, BindingFlags invokeAttr, Binder? binder, object?[]? index, CultureInfo? culture) { }
         public override object[] GetCustomAttributes(bool inherit) => Array.Empty<object>();
-        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => Array.Empty<Attribute>();
+        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => (object[])Array.CreateInstance(attributeType, 0);
         public override bool IsDefined(Type attributeType, bool inherit) => false;
     }
 }
