@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795356235572,
+  "lastUpdate": 1795932983028,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "Mutation score": [
@@ -188,6 +188,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
             "value": 88.75,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "1fa6c9c2ce516cf6432f22ec5fe81eb690c612ac",
+          "message": "test: kill the TypeMap descriptor, NotMapped and element-type survivors (#414) (#663)\n\n* test: kill the CustomAction validation and post-action log survivors (#414)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: kill the TypeMap descriptor, NotMapped and element-type survivors (#414)\n\nAdds TypeMapMutationHardeningTests3: the descriptor path (table name, nested\nmap, generated accessors), the NotMapped-type column skip, the NotMapped\ncollection property, List<string>, indexers, a non-generic ArrayList and a\ncollection that implements a second generic interface.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-28T19:32:28Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/1fa6c9c2ce516cf6432f22ec5fe81eb690c612ac"
+        },
+        "date": 1795932976325,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
+            "value": 92.92,
             "unit": "%"
           }
         ]
