@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795839201500,
+  "lastUpdate": 1796012036067,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2030,6 +2030,64 @@ window.BENCHMARK_DATA = {
             "value": 465989038.6666667,
             "unit": "ns",
             "range": "± 17988780.427110236"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "c01ba8a27b92895ba17cb6b3f592acb3240f43ee",
+          "message": "feat: target net11.0 (#678)\n\nAdds net11.0 to the library and the unit test project (TargetFrameworks stays\non one line), moves global.json to the 11.0.100 SDK, adds a changelog\nfragment and updates the TFM/SDK mentions in README, CONTRIBUTING and the\ndocfx getting-started page.\n\nCloses #590\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T03:41:55Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/c01ba8a27b92895ba17cb6b3f592acb3240f43ee"
+        },
+        "date": 1796012032978,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 9016143.166666666,
+            "unit": "ns",
+            "range": "± 1089066.392059884"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 10651374.333333334,
+            "unit": "ns",
+            "range": "± 691399.2851401665"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 9420534.5,
+            "unit": "ns",
+            "range": "± 352431.0737903229"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 370501513.3333333,
+            "unit": "ns",
+            "range": "± 78066393.90635042"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 273893961,
+            "unit": "ns",
+            "range": "± 12842383.771703484"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 370891855.8333333,
+            "unit": "ns",
+            "range": "± 40936534.10552054"
           }
         ]
       }
