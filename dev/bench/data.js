@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795828775877,
+  "lastUpdate": 1796010342889,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -3960,6 +3960,78 @@ window.BENCHMARK_DATA = {
             "value": 9053.468149820963,
             "unit": "ns",
             "range": "± 31.449605422373875"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c01ba8a27b92895ba17cb6b3f592acb3240f43ee",
+          "message": "feat: target net11.0 (#678)\n\nAdds net11.0 to the library and the unit test project (TargetFrameworks stays\non one line), moves global.json to the 11.0.100 SDK, adds a changelog\nfragment and updates the TFM/SDK mentions in README, CONTRIBUTING and the\ndocfx getting-started page.\n\nCloses #590\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T22:41:55-05:00",
+          "tree_id": "421cb31944bfdd450f0b4ef4fe1b21dfdbdef9a4",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/c01ba8a27b92895ba17cb6b3f592acb3240f43ee"
+        },
+        "date": 1796010339548,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 76850.1982421875,
+            "unit": "ns",
+            "range": "± 124.48367673104205"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7737635.651041667,
+            "unit": "ns",
+            "range": "± 41603.84322901208"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 8.166710252563158,
+            "unit": "ns",
+            "range": "± 0.061928754521384244"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.6645413537820181,
+            "unit": "ns",
+            "range": "± 0.0025598359778615304"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 12.924272775650024,
+            "unit": "ns",
+            "range": "± 0.20575018884517304"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 16.288608531157177,
+            "unit": "ns",
+            "range": "± 1.28086677296208"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 2.7706478014588356,
+            "unit": "ns",
+            "range": "± 0.04625077597337571"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 10656.935216267904,
+            "unit": "ns",
+            "range": "± 210.40068041993374"
           }
         ]
       }
