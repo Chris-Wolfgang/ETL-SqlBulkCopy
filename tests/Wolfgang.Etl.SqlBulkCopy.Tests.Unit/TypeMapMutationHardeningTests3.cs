@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
 using Xunit;
 
@@ -130,7 +131,10 @@ public class TypeMapMutationHardeningTests3
         var map = TypeMap.Create(typeof(NotMappedParentWithScalar));
 
         Assert.Empty(map.Columns);
-        Assert.Single(map.NestedTables);
+        Assert.DoesNotContain(nameof(NotMappedParentWithScalar.Id), map.Columns.Select(column => column.PropertyName));
+
+        var nested = Assert.Single(map.NestedTables);
+        Assert.Equal(nameof(NotMappedParentWithScalar.Children), nested.PropertyName);
     }
 
 
@@ -143,6 +147,10 @@ public class TypeMapMutationHardeningTests3
         var map = TypeMap.Create(typeof(ParentWithNotMappedCollectionProperty));
 
         Assert.Empty(map.NestedTables);
+        Assert.DoesNotContain(nameof(ParentWithNotMappedCollectionProperty.Children), map.NestedTables.Select(nested => nested.PropertyName));
+
+        var column = Assert.Single(map.Columns);
+        Assert.Equal(nameof(ParentWithNotMappedCollectionProperty.Id), column.PropertyName);
     }
 
 
@@ -155,6 +163,8 @@ public class TypeMapMutationHardeningTests3
         var map = TypeMap.Create(typeof(ParentWithStringList));
 
         Assert.Empty(map.NestedTables);
+        Assert.DoesNotContain(nameof(ParentWithStringList.Tags), map.NestedTables.Select(nested => nested.PropertyName));
+        Assert.Contains(nameof(ParentWithStringList.Id), map.Columns.Select(column => column.PropertyName));
     }
 
 
@@ -164,6 +174,10 @@ public class TypeMapMutationHardeningTests3
     [Fact]
     public void Create_when_type_has_an_indexer_maps_no_column_for_it()
     {
+        // Guard: the probe really exposes a readable indexer, so the test cannot pass
+        // vacuously if the indexer is removed.
+        Assert.Equal("5", new RecordWithIndexer()[5]);
+
         var map = TypeMap.Create(typeof(RecordWithIndexer));
 
         var column = Assert.Single(map.Columns);
@@ -181,7 +195,10 @@ public class TypeMapMutationHardeningTests3
         var map = TypeMap.Create(typeof(ParentWithArrayList));
 
         Assert.Empty(map.NestedTables);
-        Assert.Single(map.Columns);
+        Assert.DoesNotContain(nameof(ParentWithArrayList.Items), map.NestedTables.Select(nested => nested.PropertyName));
+
+        var column = Assert.Single(map.Columns);
+        Assert.Equal(nameof(ParentWithArrayList.Id), column.PropertyName);
     }
 
 
@@ -193,7 +210,11 @@ public class TypeMapMutationHardeningTests3
     {
         var map = TypeMap.Create(typeof(ParentWithTaggedChildren));
 
+        var column = Assert.Single(map.Columns);
+        Assert.Equal(nameof(ParentWithTaggedChildren.Id), column.PropertyName);
+
         var nested = Assert.Single(map.NestedTables);
+        Assert.Equal(nameof(ParentWithTaggedChildren.Children), nested.PropertyName);
         Assert.Same(TypeMap.Create(typeof(ChildRecord)), nested.ChildTypeMap);
     }
 
@@ -284,11 +305,7 @@ public class TypeMapMutationHardeningTests3
     [ExcludeFromCodeCoverage]
     private sealed class TaggedChildren : IEnumerable<ChildRecord>, IProgress<SimpleRecord>
     {
-        private readonly List<ChildRecord> _items = new();
-
-
-
-        public IEnumerator<ChildRecord> GetEnumerator() => _items.GetEnumerator();
+        public IEnumerator<ChildRecord> GetEnumerator() => Enumerable.Empty<ChildRecord>().GetEnumerator();
 
 
 
