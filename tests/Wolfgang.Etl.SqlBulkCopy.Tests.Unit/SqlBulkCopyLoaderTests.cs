@@ -144,6 +144,36 @@ public class SqlBulkCopyLoaderTests
 
 
 
+    // Kills SqlBulkCopyLoader.cs:211 ("remove left" of logger ?? NullLogger.Instance, #414):
+    // the logger passed to the public constructor must receive the load's log lines. A dry
+    // run over an empty source logs without opening the connection.
+    [SkippableFact]
+    public async Task LoadAsync_when_built_with_connection_and_logger_logs_to_that_logger()
+    {
+        SkipUnlessSqlConnectionConstructible();
+
+        using var connection = new Microsoft.Data.SqlClient.SqlConnection("Server=.;Encrypt=True;");
+        var logger = new RecordingLogger<SqlBulkCopyLoader<TestRecord>>();
+
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            connection,
+            new SqlBulkCopyLoaderOptions<TestRecord> { IsDryRun = true },
+            transaction: null,
+            logger
+        );
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(Array.Empty<TestRecord>()));
+
+        Assert.Contains
+        (
+            logger.Entries,
+            e => e.StartsWith("Starting ", StringComparison.Ordinal)
+        );
+    }
+
+
+
     [Fact]
     public void Constructor_with_connection_and_logger_when_connection_is_null_throws_ArgumentNullException()
     {
