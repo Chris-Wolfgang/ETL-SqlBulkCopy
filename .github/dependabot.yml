@@ -18,6 +18,12 @@ updates:
     ignore:
       - dependency-name: "Microsoft.CodeAnalysis.CSharp"
       - dependency-name: "Microsoft.CodeAnalysis.Analyzers"
+      #   Microsoft.Data.SqlClient 8.x ships implementations only for net462 and net10.0; its
+      #   netstandard2.0 lib is a stub, so on net8.0/net9.0 every connection throws
+      #   PlatformNotSupportedException (#683 here; Etl-DbClient #719, integration run
+      #   47399694516). Stay on 7.x until net8/net9 support for SQL Server is decided.
+      - dependency-name: "Microsoft.Data.SqlClient"
+        update-types: ["version-update:semver-major"]
     groups:
       dotnet-dependencies:
         patterns:
