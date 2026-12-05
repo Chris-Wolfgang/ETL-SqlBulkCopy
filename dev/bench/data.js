@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796010342889,
+  "lastUpdate": 1796506037336,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4032,6 +4032,78 @@ window.BENCHMARK_DATA = {
             "value": 10656.935216267904,
             "unit": "ns",
             "range": "± 210.40068041993374"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8219412940dafd1dfc11e5325c20b0b031c028eb",
+          "message": "test: kill or annotate the remaining #414 mutation survivors (#693)\n\n* test: mark the equivalent #414 survivors and pin the SqlBulkCopyOptions hand-off\n\nAnnotate the 13 mutants that no unit test can observe with\n'// Stryker disable once <mutator> : <reason>' (ColumnMap.cs:158's dead else\nbranch is removed instead), and add internal accessors so unit tests can see the\nSqlBulkCopyOptions the public constructors pass to the wrapper factory, which\nkills SqlBulkCopyLoader.cs:121 and :212.\n\nRefs #414\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: widen the EtlPipeline and TypeMap.Create annotations to their block mutants\n\nDisabling only the statement mutant exposed the block-removal mutant of the same\nguard / finally block, which is equivalent for the same reason.\n\nRefs #414\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T16:24:37-05:00",
+          "tree_id": "30e0183c701fcb38c0c93d53fe074aaa9627629c",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/8219412940dafd1dfc11e5325c20b0b031c028eb"
+        },
+        "date": 1796506034345,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 61486.79597981771,
+            "unit": "ns",
+            "range": "± 192.97521125680265"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 6208015.815104167,
+            "unit": "ns",
+            "range": "± 30707.01551276503"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 6.051321022212505,
+            "unit": "ns",
+            "range": "± 0.07105788613064493"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.5479726642370224,
+            "unit": "ns",
+            "range": "± 0.015374558436633858"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 10.219195653994879,
+            "unit": "ns",
+            "range": "± 0.04311825953560714"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 5.787443712353706,
+            "unit": "ns",
+            "range": "± 0.12517756080628825"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 1.4144440988699596,
+            "unit": "ns",
+            "range": "± 0.034505571471106715"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 9111.23817952474,
+            "unit": "ns",
+            "range": "± 24.026850210595878"
           }
         ]
       }
