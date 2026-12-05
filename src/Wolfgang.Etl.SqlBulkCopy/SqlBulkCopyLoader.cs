@@ -262,6 +262,15 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
 
     /// <summary>
+    /// Gets the factory that creates the <c>SqlBulkCopy</c> wrapper for each batch.
+    /// Exposed to the unit tests so they can check which <c>SqlBulkCopyOptions</c> a
+    /// public constructor handed to it without a live server.
+    /// </summary>
+    internal ISqlBulkCopyWrapperFactory? WrapperFactory => _wrapperFactory;
+
+
+
+    /// <summary>
     /// Gets or sets the number of rows in each batch sent to the server.
     /// </summary>
     /// <value>The default is 10,000.</value>
@@ -688,6 +697,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         CancellationToken token
     )
     {
+        // Stryker disable once Equality : writing an empty batch creates no wrapper and adds 0 to the count (#414)
         if (batch.Count > 0)
         {
             await WriteAndCountBatchAsync(batch, typeMap, factory, token).ConfigureAwait(false);
@@ -807,6 +817,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     {
         // Use covariance to avoid an extra full-batch copy for reference TRecord types.
         // For value types, fall back to materializing as object[].
+        // Stryker disable once Conditional : forcing the copy for reference types only adds an
+        // allocation with the same contents; the forced-false mutant is killed by a value-type test (#414)
         IReadOnlyList<object> rootItems = typeof(TRecord).IsValueType
             ? batch.Cast<object>().ToArray()
             : (IReadOnlyList<object>)batch;
@@ -923,6 +935,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
             }
         }
 
+        // Stryker disable once Equality : writing an empty buffer creates no wrapper and writes nothing (#414)
         if (buffer.Count > 0)
         {
             await WriteRecursiveAsync(buffer, nestedMap.ChildTypeMap, factory, isRoot: false, token)
