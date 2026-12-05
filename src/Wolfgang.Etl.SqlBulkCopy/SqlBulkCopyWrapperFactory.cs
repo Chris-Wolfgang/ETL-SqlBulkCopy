@@ -44,6 +44,13 @@ internal sealed class SqlBulkCopyWrapperFactory : ISqlBulkCopyWrapperFactory
 
 
 
+    /// <summary>
+    /// Gets the <see cref="SqlBulkCopyOptions"/> each created wrapper is built with.
+    /// </summary>
+    internal SqlBulkCopyOptions Options => _options;
+
+
+
     /// <inheritdoc />
     public ISqlBulkCopyWrapper Create()
     {
