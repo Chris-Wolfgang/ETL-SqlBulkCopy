@@ -335,6 +335,9 @@ internal sealed class TypeMap
             );
         }
 
+        // Stryker disable once Block,Statement : without typesInProgress.Remove in the finally
+        // block, every later Create for this type hits the cache before it reaches the
+        // in-progress check (#414)
         try
         {
             var map = BuildTypeMap(type, schemaName, tableName, typesInProgress);
@@ -345,8 +348,6 @@ internal sealed class TypeMap
         }
         finally
         {
-            // Stryker disable once Statement : every later Create for this type hits the cache
-            // before it reaches the in-progress check (#414)
             typesInProgress.Remove(type);
         }
     }
