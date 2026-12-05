@@ -33,6 +33,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.NET.Test.Sdk"
         versions: [">=17.14.0, <18.0.0"]
+      #   The Unit project's netcoreapp3.1 / net5.0 slots pin xunit.runner.visualstudio 2.4.5, the
+      #   newest 2.x with a netcoreapp3.1 asset. Dependabot ignores the cap and moves it to 2.8.2,
+      #   which discovers zero tests there, so Stage 1's zero-tests guard fails (#695). 3.x+ is
+      #   already rejected as incompatible with those slots, so blocking 2.5-2.x leaves no candidate.
+      - dependency-name: "xunit.runner.visualstudio"
+        versions: [">= 2.5.0, < 3.0.0"]
     groups:
       dotnet-dependencies:
         patterns:
