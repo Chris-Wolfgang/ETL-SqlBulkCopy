@@ -24,15 +24,6 @@ updates:
       #   47399694516). Stay on 7.x until net8/net9 support for SQL Server is decided.
       - dependency-name: "Microsoft.Data.SqlClient"
         update-types: ["version-update:semver-major"]
-      #   Microsoft.NET.Test.Sdk 17.14.0 and every 18.x ship only net8.0 and net462 assets, so the
-      #   Unit project's netcoreapp3.1 / net5 / net6 / net7 slots stay on 17.13.0 (the build fails
-      #   with "Microsoft.NET.Test.Sdk doesn't support netcoreapp3.1"). The grouped update in #688
-      #   bumped that pin to 18.12.0 and failed every test stage. Block majors (17 -> 18 for the
-      #   old slots; 18 -> 19 for the net8.0+ slot also needs a look first) and the 17.14+ minors.
-      - dependency-name: "Microsoft.NET.Test.Sdk"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Microsoft.NET.Test.Sdk"
-        versions: [">=17.14.0, <18.0.0"]
     groups:
       dotnet-dependencies:
         patterns:
