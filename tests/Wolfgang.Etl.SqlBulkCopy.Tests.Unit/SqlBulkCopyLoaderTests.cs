@@ -144,6 +144,68 @@ public class SqlBulkCopyLoaderTests
 
 
 
+    // Kills SqlBulkCopyLoader.cs:121 (object initializer emptied, #414): the
+    // SqlBulkCopyOptions passed to the public constructor must reach the wrapper factory.
+    [SkippableFact]
+    public void Constructor_with_SqlBulkCopyOptions_hands_them_to_the_wrapper_factory()
+    {
+        SkipUnlessSqlConnectionConstructible();
+
+        using var connection = new Microsoft.Data.SqlClient.SqlConnection("Server=.;Encrypt=True;");
+
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            connection,
+            Microsoft.Data.SqlClient.SqlBulkCopyOptions.KeepIdentity,
+            transaction: null
+        );
+
+        var factory = Assert.IsType<SqlBulkCopyWrapperFactory>(sut.WrapperFactory);
+        Assert.Equal(Microsoft.Data.SqlClient.SqlBulkCopyOptions.KeepIdentity, factory.Options);
+    }
+
+
+
+    // Kills SqlBulkCopyLoader.cs:212 ("remove left" of
+    // options?.BulkCopyOptions ?? SqlBulkCopyOptions.Default, #414): options set on
+    // SqlBulkCopyLoaderOptions must reach the wrapper factory instead of the default.
+    [SkippableFact]
+    public void Constructor_with_loader_options_hands_their_BulkCopyOptions_to_the_wrapper_factory()
+    {
+        SkipUnlessSqlConnectionConstructible();
+
+        using var connection = new Microsoft.Data.SqlClient.SqlConnection("Server=.;Encrypt=True;");
+
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            connection,
+            new SqlBulkCopyLoaderOptions<TestRecord>
+            {
+                BulkCopyOptions = Microsoft.Data.SqlClient.SqlBulkCopyOptions.TableLock
+            }
+        );
+
+        var factory = Assert.IsType<SqlBulkCopyWrapperFactory>(sut.WrapperFactory);
+        Assert.Equal(Microsoft.Data.SqlClient.SqlBulkCopyOptions.TableLock, factory.Options);
+    }
+
+
+
+    [SkippableFact]
+    public void Constructor_with_connection_only_hands_the_default_SqlBulkCopyOptions_to_the_wrapper_factory()
+    {
+        SkipUnlessSqlConnectionConstructible();
+
+        using var connection = new Microsoft.Data.SqlClient.SqlConnection("Server=.;Encrypt=True;");
+
+        var sut = new SqlBulkCopyLoader<TestRecord>(connection);
+
+        var factory = Assert.IsType<SqlBulkCopyWrapperFactory>(sut.WrapperFactory);
+        Assert.Equal(Microsoft.Data.SqlClient.SqlBulkCopyOptions.Default, factory.Options);
+    }
+
+
+
     // Kills SqlBulkCopyLoader.cs:211 ("remove left" of logger ?? NullLogger.Instance, #414):
     // the logger passed to the public constructor must receive the load's log lines. A dry
     // run over an empty source logs without opening the connection.
