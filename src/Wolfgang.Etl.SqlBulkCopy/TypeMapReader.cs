@@ -42,7 +42,11 @@ internal sealed class TypeMapReader : DbDataReader
 
     // Single-cell memo for GetRawValue. Keyed on row index + ordinal so
     // advancing the cursor invalidates it without an explicit reset.
+    // Stryker disable once Unary : a cache hit needs both the row index and the ordinal to
+    // match, and the other sentinel (-1) never matches a valid ordinal (#414)
     private int _cachedRowIndex = -1;
+    // Stryker disable once Unary : a cache hit needs both keys to match, and the row-index
+    // sentinel (-1) is never the current row once Read has been called (#414)
     private int _cachedOrdinal = -1;
     private object? _cachedRawValue;
 

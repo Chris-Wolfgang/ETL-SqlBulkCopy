@@ -154,10 +154,6 @@ public sealed class ColumnMap
 
             _enumConverter = enumConverter;
         }
-        else
-        {
-            _enumConverter = null;
-        }
     }
 
 

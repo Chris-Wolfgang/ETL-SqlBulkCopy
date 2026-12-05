@@ -83,6 +83,8 @@ internal sealed class TypeMap
         // read at least once per batch (and again per nested batch for logging),
         // where it was allocating two EscapeIdentifier strings plus the
         // interpolation every time.
+        // Stryker disable once Conditional : forced true, QualifiedTableName still throws for an
+        // unmapped type before it reads this field; forced false is killed (#414)
         _qualifiedTableName = isMappedToTable
             ? BuildQualifiedTableName(schemaName, tableName)
             : null;
@@ -317,6 +319,8 @@ internal sealed class TypeMap
     {
         var cacheKey = (type, schemaName, tableName);
 
+        // Stryker disable once Block : without the early return the map is rebuilt, but GetOrAdd
+        // below still returns the cached instance (#414)
         if (Cache.TryGetValue(cacheKey, out var cached))
         {
             return cached;
@@ -341,6 +345,8 @@ internal sealed class TypeMap
         }
         finally
         {
+            // Stryker disable once Statement : every later Create for this type hits the cache
+            // before it reaches the in-progress check (#414)
             typesInProgress.Remove(type);
         }
     }
@@ -476,6 +482,8 @@ internal sealed class TypeMap
         string? tableName
     )
     {
+        // Stryker disable once Block : ValidateTypeAttributes already rejects [NotMapped] with
+        // [Table] or overrides, so the fallthrough also yields (null, type.Name) (#414)
         if (!isMapped)
         {
             return (null, type.Name);
@@ -692,6 +700,8 @@ internal sealed class TypeMap
     private static Type? GetEnumerableElementType(Type type)
     {
         // Check for array element type first
+        // Stryker disable once Block : T[] implements IEnumerable<T>, so the interface lookup
+        // below returns the same element type (#414)
         if (type.IsArray)
         {
             return type.GetElementType();
@@ -713,6 +723,7 @@ internal sealed class TypeMap
                      && i.GetGenericTypeDefinition() == typeof(IEnumerable<>)
             );
 
+        // Stryker disable once Linq : IEnumerable<T> always has exactly one type argument (#414)
         return enumerableInterface?.GenericTypeArguments.FirstOrDefault();
     }
 

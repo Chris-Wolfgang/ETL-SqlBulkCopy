@@ -58,6 +58,7 @@ public static class EtlPipelineSqlBulkCopyExtensions
 
         if (connection is null)
         {
+            // Stryker disable once Statement : the loader constructor below throws the same ArgumentNullException("connection") (#414)
             throw new ArgumentNullException(nameof(connection));
         }
 
