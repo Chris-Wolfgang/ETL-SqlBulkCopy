@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796012036067,
+  "lastUpdate": 1796530329105,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2088,6 +2088,64 @@ window.BENCHMARK_DATA = {
             "value": 370891855.8333333,
             "unit": "ns",
             "range": "± 40936534.10552054"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "e67a2097e647c66bcb6414a134efa2f754a8281a",
+          "message": "Bump the dotnet-dependencies group with 1 update (#697)\n\nBumps dotnet-reportgenerator-globaltool from 5.6.2 to 5.6.3\n\n---\nupdated-dependencies:\n- dependency-name: dotnet-reportgenerator-globaltool\n  dependency-version: 5.6.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Chris Wolfgang <210299580+Chris-Wolfgang@users.noreply.github.com>",
+          "timestamp": "2026-12-05T22:20:37Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/e67a2097e647c66bcb6414a134efa2f754a8281a"
+        },
+        "date": 1796530325364,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 9663002.333333334,
+            "unit": "ns",
+            "range": "± 441683.96699035086"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 13117260.333333334,
+            "unit": "ns",
+            "range": "± 1057620.2075307248"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 13201852.833333334,
+            "unit": "ns",
+            "range": "± 530605.4676398778"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 357502288.3333333,
+            "unit": "ns",
+            "range": "± 34530393.775690965"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 371228260,
+            "unit": "ns",
+            "range": "± 2832944.9468288296"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 336941173.5,
+            "unit": "ns",
+            "range": "± 12604917.677757995"
           }
         ]
       }
