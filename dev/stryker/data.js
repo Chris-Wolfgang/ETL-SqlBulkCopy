@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795932983028,
+  "lastUpdate": 1796537821833,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "Mutation score": [
@@ -215,6 +215,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
             "value": 92.92,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "e67a2097e647c66bcb6414a134efa2f754a8281a",
+          "message": "Bump the dotnet-dependencies group with 1 update (#697)\n\nBumps dotnet-reportgenerator-globaltool from 5.6.2 to 5.6.3\n\n---\nupdated-dependencies:\n- dependency-name: dotnet-reportgenerator-globaltool\n  dependency-version: 5.6.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Chris Wolfgang <210299580+Chris-Wolfgang@users.noreply.github.com>",
+          "timestamp": "2026-12-05T22:20:37Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/e67a2097e647c66bcb6414a134efa2f754a8281a"
+        },
+        "date": 1796537815152,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
+            "value": 98.56,
             "unit": "%"
           }
         ]
