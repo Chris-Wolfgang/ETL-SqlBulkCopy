@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796506037336,
+  "lastUpdate": 1796666661000,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4104,6 +4104,78 @@ window.BENCHMARK_DATA = {
             "value": 9111.23817952474,
             "unit": "ns",
             "range": "± 24.026850210595878"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0392b9ae7944dab40e9226e2a01643f3f81d9c97",
+          "message": "Release v0.11.0 — net11.0 target, warning for skipped properties (#699)\n\n* release: v0.11.0\n\nMINOR bump per the 0.x release policy: adds the net11.0 target (#678) and\na warning when properties are skipped for an unsupported type (#601),\nwhich adds GeneratedTypeDescriptor.SkippedPropertyNames and a constructor\noverload. Folds the PublicAPI.Unshipped entries into Shipped and assembles\nthe changelog fragments into CHANGELOG.md.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:57:43-05:00",
+          "tree_id": "4ad0c5be9a2ff5fc1ebf95a9882771e3390a1fb0",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/0392b9ae7944dab40e9226e2a01643f3f81d9c97"
+        },
+        "date": 1796666657770,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 81738.77681477864,
+            "unit": "ns",
+            "range": "± 676.6333834258352"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7568210.309895833,
+            "unit": "ns",
+            "range": "± 10497.084773525175"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 8.238109310468039,
+            "unit": "ns",
+            "range": "± 0.17962974347387273"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.682588592171669,
+            "unit": "ns",
+            "range": "± 0.038044237147464396"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 13.809720307588577,
+            "unit": "ns",
+            "range": "± 0.17582318301523941"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 17.174270351727802,
+            "unit": "ns",
+            "range": "± 0.4211541042098119"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 2.77395136654377,
+            "unit": "ns",
+            "range": "± 0.055721473513977576"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 10991.648228963217,
+            "unit": "ns",
+            "range": "± 219.8922361084182"
           }
         ]
       }
