@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.10.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.11.0/docfx_project/docs/getting-started.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -77,7 +83,7 @@
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
 <li><strong>.NET</strong> — the package targets <code>net462</code>, <code>net481</code>, <code>netstandard2.0</code>, <code>net5.0</code>,
-<code>net6.0</code>, <code>net7.0</code>, <code>net8.0</code> and <code>net10.0</code>. The <code>netstandard2.0</code> build covers the
+<code>net6.0</code>, <code>net7.0</code>, <code>net8.0</code>, <code>net10.0</code> and <code>net11.0</code>. The <code>netstandard2.0</code> build covers the
 runtimes without a direct target (.NET Core 2.0–3.1), so .NET Framework 4.6.2+ and
 any modern .NET can consume it.</li>
 <li><strong>A reachable Microsoft SQL Server</strong> and a destination table whose columns match
@@ -177,8 +183,9 @@ await loader.LoadAsync(ReadSourceAsync(), CancellationToken.None);
 <li><strong>Column not loaded</strong> — check the property has a public getter, is not marked
 <code>[NotMapped]</code>, and has a <a href="#supported-property-types">supported type</a>; the column
 name comes from <code>[Column]</code> when present, otherwise the property name. A public
-property of any other type is <strong>silently skipped</strong> (no error, no log entry), so
-the load succeeds without that column's data.</li>
+property of any other type is skipped: the load succeeds without that column's
+data, and the loader logs one warning (event id 107) per record type naming the
+skipped properties.</li>
 <li><strong>Native AOT falls back to reflection</strong> — mark the record <code>[BulkCopyable]</code> so
 the bundled source generator emits accessors at compile time.</li>
 </ul>
@@ -191,8 +198,11 @@ underlying type is one of the integral types above (<code>byte</code>, <code>sho
 <p>A property that is an <code>IEnumerable</code> of a class (other than <code>string</code> / <code>byte[]</code>) becomes a
 nested child table. Everything else is skipped without an error, including <code>sbyte</code>,
 <code>ushort</code>, <code>uint</code>, <code>ulong</code>, enums backed by those, <code>char[]</code>, a single complex-object
-property, and collections whose element type is a struct or an interface. Mark such a
-property <code>[NotMapped]</code> to make the omission explicit.</p>
+property, and collections whose element type is a struct or an interface. Each load
+logs one warning (event id 107) per record type that has such properties, naming them,
+on both the reflection and the <code>[BulkCopyable]</code> paths. Mark such a property
+<code>[NotMapped]</code> to make the omission explicit and silence the warning. A later breaking
+release will reject these properties when the map is built.</p>
 <h2 id="additional-resources">Additional Resources</h2>
 <ul>
 <li><a href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy">GitHub Repository</a></li>
@@ -203,7 +213,7 @@ property <code>[NotMapped]</code> to make the omission explicit.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.10.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.11.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
