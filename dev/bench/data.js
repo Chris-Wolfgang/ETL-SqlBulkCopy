@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796666661000,
+  "lastUpdate": 1796683801361,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4176,6 +4176,78 @@ window.BENCHMARK_DATA = {
             "value": 10991.648228963217,
             "unit": "ns",
             "range": "± 219.8922361084182"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "ff75feece3caf18c90a09755c4def131928da6fd",
+          "message": "chore: update Etl.Abstractions/TestKit to 0.29.0 (#700)\n\nMoves every Wolfgang.Etl.Abstractions / ErrorPolicies / TestKit / TestKit.Xunit\nreference from 0.28.0 to 0.29.0 (published 2026-12-07), ahead of the next\nrelease, so Dependabot has nothing to bump. No source or test changes needed.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T17:44:24-05:00",
+          "tree_id": "2df83cc78f16759da4720a44119110a0f35cd2ab",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/ff75feece3caf18c90a09755c4def131928da6fd"
+        },
+        "date": 1796683796790,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 81322.61844889323,
+            "unit": "ns",
+            "range": "± 861.2188298648248"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7633192.953125,
+            "unit": "ns",
+            "range": "± 12151.634080730468"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 8.275967131058374,
+            "unit": "ns",
+            "range": "± 0.11042377584618782"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.6697235281268755,
+            "unit": "ns",
+            "range": "± 0.016883769961664054"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 13.371337016423544,
+            "unit": "ns",
+            "range": "± 0.07358779847548272"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 16.853783696889877,
+            "unit": "ns",
+            "range": "± 0.42225047366835994"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 2.74513058612744,
+            "unit": "ns",
+            "range": "± 0.020348849994810812"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 11186.567794799805,
+            "unit": "ns",
+            "range": "± 159.18299070162422"
           }
         ]
       }
