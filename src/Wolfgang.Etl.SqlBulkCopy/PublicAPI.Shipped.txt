@@ -22,8 +22,10 @@ Wolfgang.Etl.SqlBulkCopy.GeneratedNestedTableDescriptor.PropertyName.get -> stri
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.Columns.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Etl.SqlBulkCopy.GeneratedColumnDescriptor!>!
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.GeneratedTypeDescriptor(string? schemaName, string! tableName, System.Collections.Generic.IReadOnlyList<Wolfgang.Etl.SqlBulkCopy.GeneratedColumnDescriptor!>! columns, System.Collections.Generic.IReadOnlyList<Wolfgang.Etl.SqlBulkCopy.GeneratedNestedTableDescriptor!>! nestedTables) -> void
+Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.GeneratedTypeDescriptor(string? schemaName, string! tableName, System.Collections.Generic.IReadOnlyList<Wolfgang.Etl.SqlBulkCopy.GeneratedColumnDescriptor!>! columns, System.Collections.Generic.IReadOnlyList<Wolfgang.Etl.SqlBulkCopy.GeneratedNestedTableDescriptor!>! nestedTables, System.Collections.Generic.IReadOnlyList<string!>! skippedPropertyNames) -> void
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.NestedTables.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Etl.SqlBulkCopy.GeneratedNestedTableDescriptor!>!
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.SchemaName.get -> string?
+Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.SkippedPropertyNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeDescriptor.TableName.get -> string!
 Wolfgang.Etl.SqlBulkCopy.GeneratedTypeMapRegistry
 Wolfgang.Etl.SqlBulkCopy.PostAction

@@ -23,6 +23,18 @@ so it can be one day earlier than the GitHub release, which is timestamped in UT
 ### Security
 
 
+## [0.11.0] - 2026-12-07
+
+### Added
+
+- Wolfgang.Etl.SqlBulkCopy now also targets net11.0, and its unit tests run on it; the repository builds with the .NET 11 SDK (global.json) and no target framework is removed. (#678)
+- `SqlBulkCopyLoader` now logs one warning (event id 107) per record type naming the public properties it skips because their type is not a supported column type, on both the reflection and `[BulkCopyable]` paths; `GeneratedTypeDescriptor` gains `SkippedPropertyNames` and a constructor overload that carries them. (#601)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.10.0 now that the package is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#654)
+- Mark the Stryker mutants that no test can observe as equivalent, and test that the constructors pass their `SqlBulkCopyOptions` through to the bulk-copy wrapper. (#414)
+
 ## [0.10.0] - 2026-11-23
 
 ### Added
@@ -483,7 +495,8 @@ Initial release.
 - `SqlBulkCopyValidationException` for column-map / type-map validation failures.
 - Async-only I/O — banned-symbol analyzer enforces `WriteToServerAsync` / `ExecuteNonQueryAsync`; no sync fallbacks.
 
-[Unreleased]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.7.2...v0.8.0
