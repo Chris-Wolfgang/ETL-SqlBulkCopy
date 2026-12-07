@@ -194,6 +194,59 @@ public class LoaderWritePathMutationHardeningTests
 
 
 
+    // Kills SqlBulkCopyLoader.cs:845 (arithmetic, items.Count - offset to items.Count + offset).
+    // A batch only holds more rows than BatchSize when the deprecated setter lowers BatchSize
+    // after the rows were buffered; the loader then splits the batch, and the last chunk is
+    // the remainder. The mutant sizes that chunk at BatchSize and reads past the batch.
+#pragma warning disable CS0618 // the deprecated setter is the only way to change BatchSize mid-load
+    [Fact]
+    public async Task LoadAsync_when_BatchSize_is_lowered_mid_load_splits_the_pending_batch_with_a_remainder()
+    {
+        var factory = new FakeSqlBulkCopyWrapperFactory();
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            factory,
+            new ManualProgressTimer(),
+            options: new SqlBulkCopyLoaderOptions<TestRecord> { BatchSize = 10 }
+        );
+
+        await sut.LoadAsync(LowerBatchSizeAfterLastItemAsync(sut, CreateTestItems(3), newBatchSize: 2));
+
+        Assert.Equal
+        (
+            new[] { 2, 1 },
+            factory.CreatedWrappers.SelectMany(w => w.BatchRowCounts)
+        );
+    }
+
+
+
+    private static async IAsyncEnumerable<TestRecord> LowerBatchSizeAfterLastItemAsync
+    (
+        SqlBulkCopyLoader<TestRecord> sut,
+        IEnumerable<TestRecord> items,
+        int newBatchSize
+    )
+    {
+        foreach (var item in items)
+        {
+            await Task.Yield();
+            yield return item;
+        }
+
+        sut.BatchSize = newBatchSize;
+    }
+#pragma warning restore CS0618
+
+
+
+    private static IEnumerable<TestRecord> CreateTestItems(int count) =>
+        Enumerable
+            .Range(1, count)
+            .Select(i => new TestRecord { Id = i, Name = $"Name{i}" });
+
+
+
     [ExcludeFromCodeCoverage]
     private readonly record struct ValueTypeRecord
     {
