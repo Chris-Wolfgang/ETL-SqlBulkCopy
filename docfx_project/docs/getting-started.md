@@ -37,16 +37,6 @@ using System.Threading;
 using Microsoft.Data.SqlClient;
 using Wolfgang.Etl.SqlBulkCopy;
 
-[Table("Customers", Schema = "dbo")]
-public sealed record Customer
-{
-    public int Id { get; init; }
-
-    public string Name { get; init; } = string.Empty;
-
-    public decimal Balance { get; init; }
-}
-
 async IAsyncEnumerable<Customer> ReadSourceAsync()
 {
     // your source: file, API, another database, etc.
@@ -68,6 +58,17 @@ var loader = new SqlBulkCopyLoader<Customer>
 );
 
 await loader.LoadAsync(ReadSourceAsync(), CancellationToken.None);
+
+// Type declarations follow the top-level statements (CS8803).
+[Table("Customers", Schema = "dbo")]
+public sealed record Customer
+{
+    public int Id { get; init; }
+
+    public string Name { get; init; } = string.Empty;
+
+    public decimal Balance { get; init; }
+}
 ```
 
 ## Common Tasks
@@ -120,9 +121,6 @@ await loader.LoadAsync(ReadSourceAsync(), CancellationToken.None);
 
 ## Common Issues
 
-- **`InvalidOperationException` about a missing connection** — `PreAction` /
-  `PostAction` values that issue SQL need a loader constructed with a
-  `SqlConnection`.
 - **Column not loaded** — check the property has a public getter, is not marked
   `[NotMapped]`, and has a [supported type](#supported-property-types); the column
   name comes from `[Column]` when present, otherwise the property name. A public
