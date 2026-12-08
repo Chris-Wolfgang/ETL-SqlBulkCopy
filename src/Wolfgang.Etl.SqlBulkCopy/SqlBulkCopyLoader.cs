@@ -126,7 +126,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SqlBulkCopyLoader{TRecord}"/> class configured
-    /// through an options record (ADR-0009). This is the initialization path every other constructor
+    /// through an options record (ADR-0009 in Wolfgang.Etl.Abstractions). This is the initialization path every other constructor
     /// chains into.
     /// </summary>
     /// <param name="connection">The open <see cref="SqlConnection"/> to bulk-copy into. The caller owns its lifetime.</param>
@@ -137,10 +137,13 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     /// <param name="transaction">An optional <see cref="SqlTransaction"/> the bulk copy and the pre/post actions run in.</param>
     /// <param name="logger">An optional logger. When <see langword="null"/> — or omitted — <see cref="NullLogger.Instance"/> is used.</param>
     /// <exception cref="ArgumentNullException"><paramref name="connection"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <see cref="SqlBulkCopyLoaderOptions{TRecord}.BatchSize"/> is below <c>1</c> or
-    /// <see cref="SqlBulkCopyLoaderOptions{TRecord}.BulkCopyTimeout"/> is negative.
-    /// </exception>
+    /// <remarks>
+    /// The option values are not re-validated here: an out-of-range
+    /// <see cref="SqlBulkCopyLoaderOptions{TRecord}.BatchSize"/> or
+    /// <see cref="SqlBulkCopyLoaderOptions{TRecord}.BulkCopyTimeout"/> already throws
+    /// <see cref="ArgumentOutOfRangeException"/> from its <c>init</c> accessor, when the
+    /// options object is built.
+    /// </remarks>
     /// <example>
     /// <code>
     /// // One transaction spanning every file: either every file lands or none

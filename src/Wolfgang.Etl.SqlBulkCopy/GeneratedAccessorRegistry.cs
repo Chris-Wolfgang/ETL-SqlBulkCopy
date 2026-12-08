@@ -42,10 +42,14 @@ public static class GeneratedAccessorRegistry
 
     /// <summary>
     /// Registers a source-generated getter for the property
-    /// <paramref name="propertyName"/> declared on <paramref name="declaringType"/>.
+    /// <paramref name="propertyName"/> of <paramref name="declaringType"/>.
     /// Intended to be called only by generated code.
     /// </summary>
-    /// <param name="declaringType">The type that declares the property.</param>
+    /// <param name="declaringType">
+    /// The <c>[BulkCopyable]</c> type the getter is registered under. For an inherited
+    /// property this is the marked (derived) type, not the base class that declares it;
+    /// <c>ColumnMap</c> looks getters up the same way.
+    /// </param>
     /// <param name="propertyName">The name of the property the getter reads.</param>
     /// <param name="getter">
     /// A delegate equivalent to <c>obj =&gt; (object?)((T)obj).PropertyName</c>.
