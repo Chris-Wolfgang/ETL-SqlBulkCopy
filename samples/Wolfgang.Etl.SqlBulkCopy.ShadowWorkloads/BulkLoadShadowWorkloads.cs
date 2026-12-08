@@ -94,7 +94,11 @@ public class BulkLoadShadowWorkloads
             "INSERT INTO dbo.Widgets (Id, WidgetName, Price) " +
             "SELECT TOP (1000) -ROW_NUMBER() OVER (ORDER BY (SELECT NULL)), 'seed', 0 " +
             "FROM sys.all_objects;";
+        // This [IterationSetup] stays synchronous, so this seed is the one
+        // place the repo needs a blocking SQL call; it runs outside the measured window.
+#pragma warning disable RS0030 // Sync SQL I/O is banned (BannedSymbols.txt, #724)
         command.ExecuteNonQuery();
+#pragma warning restore RS0030
     }
 
 
