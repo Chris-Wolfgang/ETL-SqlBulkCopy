@@ -108,8 +108,8 @@ Meziantou.Analyzer, SonarAnalyzer.CSharp, and Microsoft.CodeAnalysis.PublicApiAn
 
 ### Branch flow
 
-Work merges into a per-release-cycle **`vNext`** integration branch, and `vNext`
-merges to `main` when the release is cut. Do not merge directly to `main`.
+PRs target `main` directly (a stacked PR targets the PR below it), and releases are
+cut from `main`. There is no integration branch.
 
 ## Guidance for Agents
 
