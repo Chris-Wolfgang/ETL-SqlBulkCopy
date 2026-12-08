@@ -20,6 +20,7 @@ public class DescriptorConformanceTests
     [InlineData(typeof(BulkCopyableEnumFixture), typeof(PlainEnumFixture))]
     [InlineData(typeof(BulkCopyableAttributedFixture), typeof(PlainAttributedFixture))]
     [InlineData(typeof(BulkCopyableParentFixture), typeof(PlainParentFixture))]
+    [InlineData(typeof(BulkCopyableAllTypesFixture), typeof(PlainAllTypesFixture))]
     public void Generated_descriptor_columns_match_reflection(Type generatedType, Type reflectionType)
     {
         // TypeMap.Create silently falls back to reflection when no descriptor is registered,
@@ -63,6 +64,26 @@ public class DescriptorConformanceTests
         // Every test that reads one of these types as "the generated path" depends on the
         // generator having emitted a descriptor for it; pin that here (#731).
         Assert.True(GeneratedTypeMapRegistry.TryGet(type, out _));
+    }
+
+
+
+    [Fact]
+    public void Every_supported_column_type_is_a_column_on_both_paths()
+    {
+        // #734: TypeMap.SupportedColumnTypes and the generator's IsSupportedColumnType are two
+        // hand-kept lists. A type missing from either one would surface here as a skipped
+        // property (or a column-count mismatch in the theory above) on that path only.
+        var generated = TypeMap.Create(typeof(BulkCopyableAllTypesFixture));
+        var reflection = TypeMap.Create(typeof(PlainAllTypesFixture));
+
+        Assert.Empty(generated.SkippedPropertyNames);
+        Assert.Empty(reflection.SkippedPropertyNames);
+        Assert.Equal
+        (
+            typeof(PlainAllTypesFixture).GetProperties().Length,
+            reflection.Columns.Count
+        );
     }
 
 
