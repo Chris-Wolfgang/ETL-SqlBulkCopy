@@ -121,7 +121,7 @@ This library targets:
 
 - **.NET Framework:** 4.6.2, 4.8.1
 - **.NET Standard:** 2.0
-- **.NET:** 5.0, 6.0, 7.0, 8.0, 10.0
+- **.NET:** 5.0, 6.0, 7.0, 8.0, 10.0, 11.0
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Etl.SqlBulkCopy/) for the authoritative per-TFM compatibility matrix.
 
@@ -216,7 +216,7 @@ This library uses **`BannedSymbols.txt`** to prohibit synchronous APIs and enfor
 >
 > This applies only to **building this repository**. Consuming the package requires
 > nothing of the sort — any runtime matching one of the shipped targets works
-> (.NET Framework 4.6.2+, anything `netstandard2.0`-compatible, or .NET 5/6/7/8/10).
+> (.NET Framework 4.6.2+, anything `netstandard2.0`-compatible, or .NET 5/6/7/8/10/11).
 - Optional: [PowerShell Core](https://github.com/PowerShell/PowerShell) for formatting scripts
 
 ### Build Steps

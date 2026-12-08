@@ -12,7 +12,7 @@ realistic flow. (The shadow-workload latency harness is a separate project,
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 11 SDK (`global.json` pins 11.0.100 with `latestFeature` roll-forward)
 - A reachable SQL Server (LocalDB, a container, or a real instance) containing:
 
   ```sql
