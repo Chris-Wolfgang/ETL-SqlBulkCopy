@@ -118,6 +118,10 @@ jobs:
               # intended SqlClient platform-skips (NotExecuted) both -> 'OK'.
               outcome = 'Failed' if raw in FAIL else 'OK'
               rows.append(f"{name}\t{outcome}")
+          if not rows:
+              # Four empty manifests would compare equal and pass the diff (#736).
+              print("::error::The TRX has no test results - zero tests ran on this cell.")
+              sys.exit(1)
           rows.sort()
           with open(out_path, 'w', encoding='utf-8', newline='\n') as fp:
               fp.write("\n".join(rows) + ("\n" if rows else ""))
