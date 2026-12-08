@@ -3,8 +3,10 @@
   <PropertyGroup>
     <!-- Single modern TFM on purpose: this project uses Roslyn to compile the
          library's XML-doc <example> snippets, and Microsoft.CodeAnalysis.CSharp
-         doesn't need the 13-TFM matrix the main test project carries. -->
-    <TargetFramework>net8.0</TargetFramework>
+         doesn't need the 13-TFM matrix the main test project carries. net10.0 like the
+         other single-TFM test projects: the 11.0.0 Microsoft.* packages that flow in from
+         src do not support net8.0 and warned on every build (#720). -->
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
