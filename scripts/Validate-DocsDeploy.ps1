@@ -283,11 +283,12 @@ try {
     Write-Host ""
     Write-Host "5. Checking for stale DocFX root artifacts..."
 
-    # 'public/' is a DocFX build artifact that should never appear at the
-    # gh-pages root; its presence means a previous deploy did not clean up.
-    # A hard failure (the .sh this replaced only warned): a botched deploy
-    # must not validate as good.
-    $stalePatterns = @('public')
+    # '_site/' is DocFX's raw output folder: a deploy copies its CONTENTS to the
+    # gh-pages root, so the folder itself there means a botched copy. 'public/'
+    # is NOT stale: docfx.yaml deliberately deploys the version-picker JS to
+    # /public/ at the root (#710). A hard failure (the .sh this replaced only
+    # warned): a botched deploy must not validate as good.
+    $stalePatterns = @('_site')
     $foundStale = $false
     foreach ($p in $stalePatterns) {
         if (Test-Path (Join-Path $workDir $p)) {
