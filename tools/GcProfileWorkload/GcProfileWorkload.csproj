@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <!-- Standalone profiling harness — run only by gc-profile.yaml, not shipped. -->
-    <NoWarn>$(NoWarn);CA1707;CA2007;CA1062;CA1303;MA0004</NoWarn>
+    <!-- Standalone profiling harness — run only by gc-profile.yaml, not shipped. Its analyzer
+         relaxations live in the root .editorconfig's [tools/**/*.cs] section. -->
   </PropertyGroup>
 
   <ItemGroup>
