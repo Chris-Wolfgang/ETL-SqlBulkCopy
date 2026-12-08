@@ -56,3 +56,19 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # The hash-pinned, uv-compiled requirement files that install Semgrep (semgrep.yaml) and
+  # zizmor (actions-audit.yaml) (#714). Dependabot updates the direct pins and security
+  # advisories here; it does not re-resolve transitive pins in uv-compiled files, so a
+  # periodic `uv pip compile` of semgrep.in / zizmor.in is still needed for those.
+  - package-ecosystem: "pip"
+    directory: "/.github/requirements"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    groups:
+      python-tools:
+        patterns:
+          - "*"
