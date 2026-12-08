@@ -2,7 +2,7 @@
 
 `Wolfgang.Etl.SqlBulkCopy` ships the runtime dependencies listed below.
 `license-audit.yaml` audits the shipped package's transitive dependency
-licences on every PR that touches a `.csproj`, plus weekly.
+licences on every pull request, on every push to `main`, weekly, and on demand.
 
 > **This file is an informational summary of the direct dependencies, not the
 > shipped notice.** The notice inside the NuGet package is generated per release
@@ -15,17 +15,20 @@ licences on every PR that touches a `.csproj`, plus weekly.
 
 | Package | Version | License |
 |---------|---------|---------|
-| [Microsoft.Bcl.AsyncInterfaces](https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces/) | 10.0.13 | [MIT](https://licenses.nuget.org/MIT) |
+| [Microsoft.Bcl.AsyncInterfaces](https://www.nuget.org/packages/Microsoft.Bcl.AsyncInterfaces/) | 11.0.0 | [MIT](https://licenses.nuget.org/MIT) |
 | [Microsoft.Data.SqlClient](https://www.nuget.org/packages/Microsoft.Data.SqlClient/) | 7.1.2 | [MIT](https://licenses.nuget.org/MIT) |
-| [Microsoft.Extensions.Logging.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/) | 10.0.13 | [MIT](https://licenses.nuget.org/MIT) |
+| [Microsoft.Extensions.Logging.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/) | 11.0.0 | [MIT](https://licenses.nuget.org/MIT) |
 | [System.ComponentModel.Annotations](https://www.nuget.org/packages/System.ComponentModel.Annotations/) | 5.0.0 | [MIT](https://licenses.nuget.org/MIT) |
+| [System.Security.Cryptography.Pkcs](https://www.nuget.org/packages/System.Security.Cryptography.Pkcs/) | 11.0.0 | [MIT](https://licenses.nuget.org/MIT) |
 
 > Microsoft.Bcl.AsyncInterfaces supplies `IAsyncEnumerable<T>` /
 > `IAsyncDisposable` on the down-level targets; on net8.0+ those types are part
 > of the framework. Microsoft.Data.SqlClient is the SQL Server driver behind
 > `SqlBulkCopy`; System.ComponentModel.Annotations provides the
 > `[Column]` / `[NotMapped]` attributes the mapper honours on targets where
-> they are not in-box.
+> they are not in-box. System.Security.Cryptography.Pkcs is a direct pin that lifts
+> the version Microsoft.Data.SqlClient would otherwise bring in (see the comment in
+> the csproj).
 
 ## First-party dependencies
 
@@ -39,7 +42,8 @@ analyzer asset; it is part of this repository, not a third-party dependency.
 ## Copyright
 
 - Microsoft.Bcl.AsyncInterfaces, Microsoft.Data.SqlClient,
-  Microsoft.Extensions.Logging.Abstractions, System.ComponentModel.Annotations —
+  Microsoft.Extensions.Logging.Abstractions, System.ComponentModel.Annotations,
+  System.Security.Cryptography.Pkcs —
   © Microsoft Corporation. All rights reserved.
 
 ## Regenerating the shipped notice

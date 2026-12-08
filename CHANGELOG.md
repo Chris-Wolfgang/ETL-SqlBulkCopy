@@ -64,6 +64,7 @@ so it can be one day earlier than the GitHub release, which is timestamped in UT
 - Dependencies refreshed: Wolfgang.Etl.Abstractions 0.26.1, Microsoft.Bcl.AsyncInterfaces and Microsoft.Extensions.Logging.Abstractions 10.0.13; the package now requires Abstractions 0.26.1 or later. (#490)
 - Dependencies refreshed: Wolfgang.Etl.Abstractions 0.28.0 (tests use Wolfgang.Etl.TestKit and TestKit.Xunit 0.28.0); the package now requires Abstractions 0.28.0 or later. (#629)
 - Bump `Microsoft.Data.SqlClient` to 7.1.2. (#634)
+- Correction (recorded 2026-12-08, #726): as released, 0.10.0 depends on `System.Security.Cryptography.Pkcs`, `Microsoft.Bcl.AsyncInterfaces` and `Microsoft.Extensions.Logging.Abstractions` **11.0.0**, not the 9.0.21 / 10.0.13 stated above; a later Dependabot bump before the release was exempt from changelog fragments and was not recorded.
 - The Semgrep SQL-injection waiver for `SqlConnectionCommandExecutor` (which runs the caller's own pre/post-load statement by design) now lives in the Semgrep workflow configuration instead of an inline `nosemgrep` marker. (#502)
 - `TypeMap` resolves table and schema overrides with `??`: `TypeMap.Create` already normalizes empty and whitespace overrides to null, so the second whitespace check in each resolver was unreachable. No behaviour change. (#510)
 
