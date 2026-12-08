@@ -92,3 +92,16 @@ public sealed class NotMappedContainerWithScalar
 
     public List<SkippedPropertyChild> Children { get; set; } = new();
 }
+
+
+
+/// <summary>
+/// #735: a mapped type (no <c>[NotMapped]</c>) with no column properties, only a nested
+/// table. It passes map validation, so the loader warns that it is copied with no columns.
+/// </summary>
+[Table("ColumnlessEnvelopes")]
+[ExcludeFromCodeCoverage]
+public sealed class ColumnlessMappedEnvelope
+{
+    public List<ChildRecord> Lines { get; set; } = new();
+}

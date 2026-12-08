@@ -231,4 +231,60 @@ public class SkippedPropertyTests
         Assert.Contains("'SkippedPropertyChild'", warning, StringComparison.Ordinal);
         Assert.Contains(": Big.", warning, StringComparison.Ordinal);
     }
+
+
+
+    private static bool IsNoColumnsWarning(string entry)
+    {
+        return entry.IndexOf("has no column properties", StringComparison.Ordinal) >= 0;
+    }
+
+
+
+    [Fact]
+    public async Task LoadAsync_when_a_mapped_type_has_only_nested_tables_logs_a_no_columns_warning()
+    {
+        var factory = new FakeSqlBulkCopyWrapperFactory();
+        var logger = new RecordingLogger();
+        var sut = new SqlBulkCopyLoader<ColumnlessMappedEnvelope>(factory, new ManualProgressTimer(), logger: logger);
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ColumnlessMappedEnvelope() }));
+
+        var warning = Assert.Single(logger.Entries, IsNoColumnsWarning);
+        Assert.Equal
+        (
+            "Type 'ColumnlessMappedEnvelope' maps to table 'ColumnlessEnvelopes' but has no column properties, " +
+            "only nested tables, so its rows are bulk-copied with no columns. Mark the type [NotMapped] if it " +
+            "is only a container for its nested tables. This becomes an error in the next breaking release.",
+            warning
+        );
+    }
+
+
+
+    [Fact]
+    public async Task LoadAsync_when_a_NotMapped_container_has_only_nested_tables_logs_no_no_columns_warning()
+    {
+        var factory = new FakeSqlBulkCopyWrapperFactory();
+        var logger = new RecordingLogger();
+        var sut = new SqlBulkCopyLoader<NotMappedWithChildrenRecord>(factory, new ManualProgressTimer(), logger: logger);
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new NotMappedWithChildrenRecord() }));
+
+        Assert.DoesNotContain(logger.Entries, IsNoColumnsWarning);
+    }
+
+
+
+    [Fact]
+    public async Task LoadAsync_when_a_mapped_type_has_columns_logs_no_no_columns_warning()
+    {
+        var factory = new FakeSqlBulkCopyWrapperFactory();
+        var logger = new RecordingLogger();
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, new ManualProgressTimer(), logger: logger);
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new TestRecord { Id = 1, Name = "a" } }));
+
+        Assert.DoesNotContain(logger.Entries, IsNoColumnsWarning);
+    }
 }

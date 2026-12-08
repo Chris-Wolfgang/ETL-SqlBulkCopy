@@ -751,8 +751,9 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
     /// <summary>
     /// Logs one warning per record type in the map graph (root and nested children) that
-    /// has properties skipped because their type is not supported (#601). Each type is
-    /// reported once per load even when it appears under several nested properties.
+    /// has properties skipped because their type is not supported (#601), and one per
+    /// type that maps to a table but has no columns, only nested tables (#735). Each type
+    /// is reported once per load even when it appears under several nested properties.
     /// </summary>
     private void LogSkippedProperties(TypeMap typeMap, HashSet<Type> reported)
     {
@@ -768,6 +769,17 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                 _logger,
                 typeMap.RecordType.Name,
                 string.Join(", ", typeMap.SkippedPropertyNames),
+                exception: null
+            );
+        }
+
+        if (typeMap.IsMappedToTable && typeMap.Columns.Count == 0)
+        {
+            SqlBulkCopyLogMessages.MappedTypeHasNoColumns
+            (
+                _logger,
+                typeMap.RecordType.Name,
+                typeMap.TableName,
                 exception: null
             );
         }
