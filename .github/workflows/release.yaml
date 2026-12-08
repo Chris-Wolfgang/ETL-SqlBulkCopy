@@ -1047,8 +1047,9 @@ jobs:
   # OIDC identity with Sigstore's keyless CA (no code-signing certificate). NuGet
   # author-signing (which requires a cert) is intentionally out of scope; the
   # provenance attestation gives the SLSA supply-chain guarantee without one.
-  # Consumers verify with `gh attestation verify <.nupkg> --owner Chris-Wolfgang
-  # --repo ETL-SqlBulkCopy` — see SECURITY.md.
+  # Consumers verify with `gh attestation verify <.nupkg>
+  # --repo Chris-Wolfgang/ETL-SqlBulkCopy` (--owner and --repo are mutually
+  # exclusive) — see SECURITY.md.
   # Refs #90.
   attest-build-provenance:
     name: Attest build provenance (SLSA)
