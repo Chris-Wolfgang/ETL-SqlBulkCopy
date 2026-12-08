@@ -27,7 +27,7 @@ public class DescriptorConformanceTests
         Assert.True
         (
             GeneratedTypeMapRegistry.TryGet(generatedType, out _),
-            $"{generatedType.Name} has no generated descriptor; the comparison below would be vacuous."
+            $"{generatedType} has no generated descriptor; the comparison below would be vacuous."
         );
 
         var generated = TypeMap.Create(generatedType);
