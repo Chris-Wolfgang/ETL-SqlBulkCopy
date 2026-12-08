@@ -108,7 +108,7 @@ jobs:
           import sys, xml.etree.ElementTree as ET
           trx_path, out_path = sys.argv[1], sys.argv[2]
           tree = ET.parse(trx_path)
-          NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+          NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'  # DevSkim: ignore DS137138 (XML namespace name, never fetched)
           FAIL = {'Failed', 'Error', 'Timeout', 'Aborted'}
           rows = []
           for r in tree.iter(f'{NS}UnitTestResult'):
