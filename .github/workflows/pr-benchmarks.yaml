@@ -30,7 +30,8 @@ on:
       - "benchmarks/**"
       - "Directory.Build.props"
       - ".github/workflows/pr-benchmarks.yaml"
-  workflow_dispatch:
+  # No workflow_dispatch: every step reads github.event.pull_request (base ref, head SHA,
+  # PR number, labels), which a manual run does not have (#717).
 
 permissions:
   contents: read
