@@ -54,6 +54,12 @@ jobs:
   build-and-deploy:
     name: Build & Deploy Documentation
     runs-on: windows-latest
+    # Every gh-pages writer (benchmarks, shadow, docfx, build-all-versions, stryker on main)
+    # shares the "gh-pages" group so their pushes cannot race into a non-fast-forward
+    # rejection (#709). Queue, never cancel: each push is a deploy or a data point.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
 
     permissions:
       contents: write # Allow write access for gh-pages branch
