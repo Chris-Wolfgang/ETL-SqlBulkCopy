@@ -63,7 +63,7 @@ does not qualify, so such a PR still needs a fragment of its own or the `no-chan
 
 ```powershell
 pwsh ./scripts/changelog.ps1 check                     # against origin/main
-pwsh ./scripts/changelog.ps1 check -BaseRef origin/vNext
+pwsh ./scripts/changelog.ps1 check -BaseRef $(git merge-base HEAD origin/main)  # a stacked PR
 ```
 
 ## Assembling a release
