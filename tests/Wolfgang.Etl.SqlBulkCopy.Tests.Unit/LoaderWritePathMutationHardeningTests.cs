@@ -332,7 +332,12 @@ public class LoaderWritePathMutationHardeningTests
             {
                 while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
                 {
-                    // Drain the rows so the reader runs the per-row getters.
+                    // Read every cell, as SqlBulkCopy does: Read() only advances the
+                    // index, so this is what runs the per-row getters (#729).
+                    for (var i = 0; i < reader.FieldCount; i++)
+                    {
+                        _ = reader.GetValue(i);
+                    }
                 }
 
                 _owner.OnWritten(DestinationTableName);
