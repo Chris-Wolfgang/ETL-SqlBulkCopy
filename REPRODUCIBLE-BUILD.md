@@ -18,7 +18,9 @@ The build relies on the standard .NET determinism knobs:
   to CI/release builds; a plain local build does **not** set it, which is itself a
   source of divergence when comparing a local build against a released artifact.
 - **SourceLink** + `<EmbedUntrackedSources>true</EmbedUntrackedSources>` — source
-  references resolve to this repo at the exact commit. Both in `Directory.Build.props`.
+  references resolve to this repo at the exact commit. SourceLink is the .NET SDK's
+  built-in support (no package reference since #701); `EmbedUntrackedSources` is set in
+  `Directory.Build.props`.
 
 The guarantee covers the **managed assembly** (`Wolfgang.Etl.SqlBulkCopy.dll`)
 rebuilt on the **same OS and SDK band** the release was built with.
@@ -42,12 +44,14 @@ and pack the released artifact (`validate-release`, `pack-and-validate`,
 ## Tooling
 
 - **.NET SDK:** use the exact SDK version in the `"sdk"` field of the release's
-  `reproducible-build-manifest.json` (for example `"sdk": "10.0.400"`). The
-  release jobs install the latest 10.0.x SDK and there is no `global.json`, so
-  each release records the SDK that built its assemblies. Pin it for your
-  rebuild with `dotnet new globaljson --sdk-version <sdk>` in the checkout (or
-  install it with the `dotnet-install` script: `-Version <sdk>` in PowerShell,
-  `--version <sdk>` in bash). For releases published before the manifest
+  `reproducible-build-manifest.json` (for example `"sdk": "11.0.100"`). The
+  repository's `global.json` pins a minimum SDK with `latestFeature` roll-forward,
+  and the release jobs install the latest 10.0.x and 11.0.x SDKs, so the SDK that
+  actually built a release can be newer than the pin; each release records it.
+  Install that exact SDK (the `dotnet-install` script: `-Version <sdk>` in
+  PowerShell, `--version <sdk>` in bash) and, if your machine has a newer feature
+  band, edit the tag's `global.json` to that version with `"rollForward": "disable"`
+  for the rebuild. For releases published before the manifest
   carried this field, the `release.yaml` run log prints the SDK in the
   *Pack & Validate NuGet* job's *Setup .NET* step.
 - **Build machine:** the manifest's `"buildImage"` field names the GitHub-hosted
