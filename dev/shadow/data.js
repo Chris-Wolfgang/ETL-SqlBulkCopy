@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796530329105,
+  "lastUpdate": 1796703169273,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2146,6 +2146,64 @@ window.BENCHMARK_DATA = {
             "value": 336941173.5,
             "unit": "ns",
             "range": "± 12604917.677757995"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "859041df95d07c3f6e1e8a712ea088f74f4a3420",
+          "message": "build(props): use the SDK's built-in SourceLink, drop Microsoft.SourceLink.GitHub (#701)\n\nThe 11.x package pulls in System.IO.Hashing 11.0.0, which warns on every\nnet8.0 build. The SDK pinned in global.json already provides SourceLink for\nGitHub. Same change as repo-template #860.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T03:22:27Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/859041df95d07c3f6e1e8a712ea088f74f4a3420"
+        },
+        "date": 1796703164413,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 8667206.333333334,
+            "unit": "ns",
+            "range": "± 38315.9993779796"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 11717789.166666666,
+            "unit": "ns",
+            "range": "± 292327.89205673366"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 10507568.666666666,
+            "unit": "ns",
+            "range": "± 140089.0629361669"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 348774674.8333333,
+            "unit": "ns",
+            "range": "± 10357421.1921198"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 401978084.3333333,
+            "unit": "ns",
+            "range": "± 7130021.164011109"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 384515954.5,
+            "unit": "ns",
+            "range": "± 87484736.30521655"
           }
         ]
       }
