@@ -79,3 +79,21 @@ M:System.Console.ReadLine(); Blocking - avoid in async code paths
 M:System.Console.Read(); Blocking - avoid in async code paths
 M:System.Console.ReadKey(); Blocking - avoid in async code paths
 M:System.Console.ReadKey(System.Boolean); Blocking - avoid in async code paths
+# Synchronous SQL I/O - the loader must use the async SqlBulkCopy / command / connection APIs (#724)
+M:Microsoft.Data.SqlClient.SqlBulkCopy.WriteToServer(System.Data.DataRow[]); Use WriteToServerAsync instead
+M:Microsoft.Data.SqlClient.SqlBulkCopy.WriteToServer(System.Data.DataTable); Use WriteToServerAsync instead
+M:Microsoft.Data.SqlClient.SqlBulkCopy.WriteToServer(System.Data.DataTable,System.Data.DataRowState); Use WriteToServerAsync instead
+M:Microsoft.Data.SqlClient.SqlBulkCopy.WriteToServer(System.Data.IDataReader); Use WriteToServerAsync instead
+M:Microsoft.Data.SqlClient.SqlBulkCopy.WriteToServer(System.Data.Common.DbDataReader); Use WriteToServerAsync instead
+M:Microsoft.Data.SqlClient.SqlCommand.ExecuteNonQuery; Use ExecuteNonQueryAsync instead
+M:Microsoft.Data.SqlClient.SqlCommand.ExecuteReader; Use ExecuteReaderAsync instead
+M:Microsoft.Data.SqlClient.SqlCommand.ExecuteReader(System.Data.CommandBehavior); Use ExecuteReaderAsync instead
+M:Microsoft.Data.SqlClient.SqlCommand.ExecuteScalar; Use ExecuteScalarAsync instead
+M:Microsoft.Data.SqlClient.SqlCommand.ExecuteXmlReader; Use ExecuteXmlReaderAsync instead
+M:Microsoft.Data.SqlClient.SqlConnection.Open; Use OpenAsync instead
+M:Microsoft.Data.SqlClient.SqlConnection.Open(Microsoft.Data.SqlClient.SqlConnectionOverrides); Use OpenAsync instead
+M:System.Data.Common.DbCommand.ExecuteNonQuery; Use ExecuteNonQueryAsync instead
+M:System.Data.Common.DbCommand.ExecuteReader; Use ExecuteReaderAsync instead
+M:System.Data.Common.DbCommand.ExecuteReader(System.Data.CommandBehavior); Use ExecuteReaderAsync instead
+M:System.Data.Common.DbCommand.ExecuteScalar; Use ExecuteScalarAsync instead
+M:System.Data.Common.DbConnection.Open; Use OpenAsync instead
