@@ -61,8 +61,7 @@ curl -sSL -o Wolfgang.Etl.SqlBulkCopy.<version>.nupkg \
 
 # 2. Verify the SLSA attestation.
 gh attestation verify Wolfgang.Etl.SqlBulkCopy.<version>.nupkg \
-  --owner Chris-Wolfgang \
-  --repo ETL-SqlBulkCopy
+  --repo Chris-Wolfgang/ETL-SqlBulkCopy
 ```
 
 The `gh attestation verify` command fetches the attestation from Sigstore's public transparency log, confirms it was signed by `Chris-Wolfgang/ETL-SqlBulkCopy`'s (GitHub-verified, unforgeable) OIDC identity, that the workflow was `.github/workflows/release.yaml`, and that the artifact's SHA-256 matches the one recorded at build time. Any mismatch = the file didn't come from a legitimate release, or was tampered with in transit / on your local cache.
