@@ -63,7 +63,7 @@ pwsh ./scripts/format.ps1
 | `samples/`, `examples/`, `tools/` | Supporting projects, not shipped. |
 | `docfx_project/` | DocFX source for the published docs site. |
 | `docs/` | Hand-written docs: ADRs, migration guides, workflow/security notes. **Not** generated output — DocFX emits to `docfx_project/_site`. |
-| `scripts/` | `build-pr.ps1`, `format.ps1`, `Fix-BranchRuleset.ps1`, `Setup-Labels.ps1`, `Validate-DocsDeploy.ps1`. |
+| `scripts/` | `build-pr.ps1`, `format.ps1`, `Setup-Labels.ps1`, `Validate-DocsDeploy.ps1`. |
 
 ## Code Standards
 
