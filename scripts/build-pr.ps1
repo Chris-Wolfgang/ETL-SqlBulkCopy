@@ -148,11 +148,23 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # Evaluate the TFMs through MSBuild exactly as pr.yaml does, so
             # values inherited from Directory.Build.props or set conditionally
             # are seen; a regex over the raw csproj misses both.
+            # An evaluation failure fails the step, as in pr.yaml; it must not read as
+            # "no target frameworks" and silently skip the project (#716).
             $tfmRaw = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:TargetFrameworks 2>$null |
                 Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+            if ($LASTEXITCODE -ne 0) {
+                Write-Fail "MSBuild evaluation of TargetFrameworks failed for $($testProj.Name)"
+                $failed += "Tests"
+                continue
+            }
             if (-not $tfmRaw) {
                 $tfmRaw = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:TargetFramework 2>$null |
                     Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Fail "MSBuild evaluation of TargetFramework failed for $($testProj.Name)"
+                    $failed += "Tests"
+                    continue
+                }
             }
             $tfmRaw = ("$tfmRaw" -replace '^TargetFrameworks?[=:]\s*', '') -replace '\s', ''
 
@@ -186,6 +198,30 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             if (-not $isTestProject) {
                 Write-Host "  Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) — skipping dotnet test" -ForegroundColor Yellow
                 continue
+            }
+
+            # Container-backed suites (<RequiresLinuxContainers>true</RequiresLinuxContainers>)
+            # need a Docker engine serving Linux containers. Without one every test is
+            # Skipped and the assembly fails the 100% test-coverage gate for a reason CI
+            # does not have (pr.yaml Stage 2 skips them too; Stage 1 runs them). Skip with a
+            # visible notice instead (#716).
+            $rlc = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:RequiresLinuxContainers 2>$null |
+                Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+            if ($LASTEXITCODE -ne 0) {
+                Write-Fail "MSBuild evaluation of RequiresLinuxContainers failed for $($testProj.Name)"
+                $failed += "Tests"
+                continue
+            }
+            if ((("$rlc" -replace '^RequiresLinuxContainers[=:]\s*', '').Trim()) -ieq 'true') {
+                $dockerOs = $null
+                if (Get-Command docker -ErrorAction SilentlyContinue) {
+                    $dockerOs = (docker info --format '{{.OSType}}' 2>$null | Select-Object -Last 1)
+                    if ($LASTEXITCODE -ne 0) { $dockerOs = $null }
+                }
+                if ("$dockerOs".Trim() -ne 'linux') {
+                    Write-Host "  NOTICE: RequiresLinuxContainers=true and no Docker engine serving Linux containers is available - skipping (CI runs it in pr.yaml Stage 1)." -ForegroundColor Yellow
+                    continue
+                }
             }
 
             Write-Host "  Frameworks: $($frameworks -join ', ')"
@@ -391,8 +427,23 @@ if (-not $SkipSecurity) {
     $gitleaks = Get-Command gitleaks -ErrorAction SilentlyContinue
     if (-not $gitleaks) {
         Write-Host "gitleaks not found — installing..."
-        # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml.
+        # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml. Every archive is
+        # verified against its SHA-256 from gitleaks_<ver>_checksums.txt, as pr.yaml does (#716).
         $version = "8.30.1"
+        $gitleaksSha256 = @{  # DevSkim: ignore DS173237
+            "gitleaks_${version}_windows_x64.zip"     = 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_linux_x64.tar.gz"    = '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_linux_arm64.tar.gz"  = 'e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_darwin_x64.tar.gz"   = 'dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_darwin_arm64.tar.gz" = 'b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5'  # DevSkim: ignore DS173237
+        }
+        function Assert-GitleaksHash([string]$path, [string]$archiveName) {
+            $actual = (Get-FileHash -Path $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $gitleaksSha256[$archiveName]) {
+                Remove-Item $path -ErrorAction SilentlyContinue
+                throw "gitleaks checksum verification failed for $archiveName (got $actual)"
+            }
+        }
         if ($IsWindows -or $env:OS -match 'Windows') {
             $archive = "gitleaks_${version}_windows_x64.zip"
             $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
@@ -403,6 +454,7 @@ if (-not $SkipSecurity) {
             # default parser uses the IE engine and throws on stock/minimal
             # Windows installs. PowerShell 7+ accepts it as a no-op.
             Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+            Assert-GitleaksHash $zip $archive
             Expand-Archive -Path $zip -DestinationPath $dest -Force
             Remove-Item $zip -ErrorAction SilentlyContinue
             $env:PATH = "$dest;$env:PATH"
@@ -429,11 +481,14 @@ if (-not $SkipSecurity) {
             # is on PATH by default on most Linux distros and macOS; if not, prepend it.
             $localBin = Join-Path $HOME ".local/bin"
             New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-            # Use 'tar -f -' so extraction reads the gitleaks archive from
-            # stdin. GNU tar without '-f' defaults to /dev/tape (or another
-            # default depending on the TAPE env var), which can hang silently
-            # in CI / fresh shells.
-            curl -sSfL $url | tar -xz -f - -C $localBin gitleaks
+            # Download to a file so the checksum can be verified before extraction.
+            # Always pass '-f <file>': GNU tar without '-f' defaults to /dev/tape (or
+            # the TAPE env var), which can hang silently in CI / fresh shells.
+            $tarball = Join-Path ([IO.Path]::GetTempPath()) $archive
+            curl -sSfL -o $tarball $url
+            Assert-GitleaksHash $tarball $archive
+            tar -xz -f $tarball -C $localBin gitleaks
+            Remove-Item $tarball -ErrorAction SilentlyContinue
             if (-not ($env:PATH -split [IO.Path]::PathSeparator | Where-Object { $_ -eq $localBin })) {
                 $env:PATH = "$localBin$([IO.Path]::PathSeparator)$env:PATH"
             }
