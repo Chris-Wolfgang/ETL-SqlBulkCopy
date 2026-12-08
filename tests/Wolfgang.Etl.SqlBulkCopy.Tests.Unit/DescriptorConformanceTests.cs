@@ -22,6 +22,14 @@ public class DescriptorConformanceTests
     [InlineData(typeof(BulkCopyableParentFixture), typeof(PlainParentFixture))]
     public void Generated_descriptor_columns_match_reflection(Type generatedType, Type reflectionType)
     {
+        // TypeMap.Create silently falls back to reflection when no descriptor is registered,
+        // so without this the test would compare the reflection path with itself (#731).
+        Assert.True
+        (
+            GeneratedTypeMapRegistry.TryGet(generatedType, out _),
+            $"{generatedType.Name} has no generated descriptor; the comparison below would be vacuous."
+        );
+
         var generated = TypeMap.Create(generatedType);
         var reflection = TypeMap.Create(reflectionType);
 
@@ -38,6 +46,23 @@ public class DescriptorConformanceTests
             Assert.Equal(expected.IsNullable, actual.IsNullable);
             Assert.Equal(expected.Ordinal, actual.Ordinal);
         }
+    }
+
+
+
+    [Theory]
+    [InlineData(typeof(BulkCopyableAttributedFixture))]
+    [InlineData(typeof(BulkCopyableParentFixture))]
+    [InlineData(typeof(BulkCopyableChildFixture))]
+    [InlineData(typeof(InternalPropertyProbe))]
+    [InlineData(typeof(KeywordNamedPropertyProbe))]
+    [InlineData(typeof(GeneratedSchemaProbe))]
+    [InlineData(typeof(GeneratedSchemaOverrideProbe))]
+    public void Fixture_used_as_a_generated_type_has_a_registered_descriptor(Type type)
+    {
+        // Every test that reads one of these types as "the generated path" depends on the
+        // generator having emitted a descriptor for it; pin that here (#731).
+        Assert.True(GeneratedTypeMapRegistry.TryGet(type, out _));
     }
 
 
