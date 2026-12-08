@@ -49,7 +49,7 @@ jobs:
           if [ -f tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.csproj ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Tests.Concurrency not present on this ref — skipping. Merge vNext to main to enable."
+            echo "::notice::Tests.Concurrency not present on this ref — skipping."
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
 
