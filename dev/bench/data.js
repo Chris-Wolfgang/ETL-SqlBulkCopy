@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796780400235,
+  "lastUpdate": 1796838058757,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4392,6 +4392,78 @@ window.BENCHMARK_DATA = {
             "value": 10716.498051961264,
             "unit": "ns",
             "range": "± 155.73338759335738"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4adee3a66d6f858969b9da2128262aa0caa68c3b",
+          "message": "docs: fix the attestation command, docs-deploy trigger and Quick Start order (#723) (#749)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T12:37:56-05:00",
+          "tree_id": "ac140a8311b6787a64034e377457e27c3c34d329",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/4adee3a66d6f858969b9da2128262aa0caa68c3b"
+        },
+        "date": 1796838055783,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 82661.99780273438,
+            "unit": "ns",
+            "range": "± 832.7922601209365"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7597272.286458333,
+            "unit": "ns",
+            "range": "± 18783.725906514144"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 8.148738841215769,
+            "unit": "ns",
+            "range": "± 0.013148053443622585"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.7085117821892103,
+            "unit": "ns",
+            "range": "± 0.04106733016333869"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 13.703617950280508,
+            "unit": "ns",
+            "range": "± 0.35060549150435993"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 15.690657575925192,
+            "unit": "ns",
+            "range": "± 0.10867524903398079"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 2.7008527417977652,
+            "unit": "ns",
+            "range": "± 0.006662998711625998"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 11328.744700113932,
+            "unit": "ns",
+            "range": "± 64.04559428354722"
           }
         ]
       }
