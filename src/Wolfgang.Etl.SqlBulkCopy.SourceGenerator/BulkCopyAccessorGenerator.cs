@@ -99,7 +99,8 @@ public sealed class BulkCopyAccessorGenerator : IIncrementalGenerator
         {
             foreach (var property in current.GetMembers().OfType<IPropertySymbol>())
             {
-                if (!IsAccessorEmittableProperty(property))
+                if (!IsAccessorEmittableProperty(property)
+                    || !IsGetterReachableFrom(property, type.ContainingAssembly))
                 {
                     continue;
                 }
@@ -632,11 +633,34 @@ public sealed class BulkCopyAccessorGenerator : IIncrementalGenerator
 
 
 
+    /// <summary>
+    /// Returns <c>true</c> when the getter of <paramref name="property"/> can be called from
+    /// generated code compiled into <paramref name="generatedInto"/>. An <c>internal</c> or
+    /// <c>protected internal</c> getter declared in another assembly (an inherited base-class
+    /// property) is reachable only when that assembly grants internals access; otherwise the
+    /// emitted thunk would not compile (CS0122, #704).
+    /// </summary>
+    private static bool IsGetterReachableFrom(IPropertySymbol property, IAssemblySymbol generatedInto)
+    {
+        var getter = property.GetMethod!;
+        if (getter.DeclaredAccessibility == Accessibility.Public)
+        {
+            return true;
+        }
+
+        var declaringAssembly = getter.ContainingAssembly;
+        return SymbolEqualityComparer.Default.Equals(declaringAssembly, generatedInto)
+               || declaringAssembly.GivesAccessTo(generatedInto);
+    }
+
+
+
     private static bool IsAccessibleToGeneratedCode(INamedTypeSymbol type)
     {
         for (INamedTypeSymbol? current = type; current is not null; current = current.ContainingType)
         {
-            if (!IsReachableAccessibility(current.DeclaredAccessibility))
+            // A file-local type cannot be named from the generated .g.cs file (CS0234, #704).
+            if (current.IsFileLocal || !IsReachableAccessibility(current.DeclaredAccessibility))
             {
                 return false;
             }
