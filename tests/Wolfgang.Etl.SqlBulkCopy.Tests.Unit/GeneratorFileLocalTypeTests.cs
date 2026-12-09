@@ -46,8 +46,10 @@ public class GeneratorFileLocalTypeTests
 [ExcludeFromCodeCoverage]
 file sealed class FileLocalProbe
 {
+    // ReSharper disable once UnusedMember.Local -- read by reflection (TypeMap.Create) in the test above.
     public int Id { get; set; }
 
+    // ReSharper disable once UnusedMember.Local -- read by reflection (TypeMap.Create) in the test above.
     public string Name { get; set; } = string.Empty;
 }
 #endif
