@@ -46,13 +46,6 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 using Microsoft.Data.SqlClient;
 using Wolfgang.Etl.SqlBulkCopy;
 
-public sealed record Customer
-{
-    public int Id { get; init; }
-    public string Name { get; init; } = string.Empty;
-    public decimal Balance { get; init; }
-}
-
 async IAsyncEnumerable<Customer> ReadSourceAsync()
 {
     // your source: file, API, another database, etc.
@@ -74,6 +67,14 @@ var loader = new SqlBulkCopyLoader<Customer>
 );
 
 await loader.LoadAsync(ReadSourceAsync(), CancellationToken.None);
+
+// Type declarations follow the top-level statements (CS8803).
+public sealed record Customer
+{
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public decimal Balance { get; init; }
+}
 ```
 
 ### Configuring the loader
@@ -269,7 +270,7 @@ docfx build     # Build HTML documentation
 # Documentation is generated in docfx_project/_site
 ```
 
-The documentation is automatically built and deployed to GitHub Pages when changes are pushed to the `main` branch.
+The documentation is built and deployed to GitHub Pages when a release is published (`release.yaml` calls `docfx.yaml`), or on demand by running `docfx.yaml` from the Actions tab. A plain push to `main` does not redeploy it.
 
 **Local Preview:**
 ```bash
