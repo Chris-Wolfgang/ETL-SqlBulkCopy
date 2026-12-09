@@ -18,8 +18,10 @@ consumers write no manual `ColumnMappings`. It builds on
 
 ### Prerequisites
 
-- **.NET 11 SDK.** Required — `global.json` pins `11.0.100` (`latestFeature`
-  roll-forward) and the projects target `net11.0`, so older SDKs cannot load the csproj.
+- **.NET 11 SDK.** Required to build — `global.json` pins `11.0.100` (`latestFeature`
+  roll-forward) and the library targets `net11.0`, so older SDKs cannot build the repo.
+  This is a build requirement only; consumers can target any shipped TFM (.NET 5 through 11,
+  `netstandard2.0`, .NET Framework 4.6.2+).
 - ReportGenerator (`dotnet tool install -g dotnet-reportgenerator-globaltool`)
 - DevSkim CLI (`dotnet tool install --global Microsoft.CST.DevSkim.CLI`)
 
