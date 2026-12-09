@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796703169273,
+  "lastUpdate": 1796789736054,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2204,6 +2204,64 @@ window.BENCHMARK_DATA = {
             "value": 384515954.5,
             "unit": "ns",
             "range": "± 87484736.30521655"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a8d9f42364ffea159504e6f6bd6ff7daa07696db",
+          "message": "fix(loader): warn when a mapped type has no columns, only nested tables (#735) (#738)\n\n* fix(loader): warn when a mapped type has no columns, only nested tables (#735)\n\nA type that is not [NotMapped] but has no column properties and at least one\nnested table passed TypeMap validation and was bulk-copied with zero column\nmappings. The loader now logs a warning (event 108) for such a type, as #601\ndid for skipped properties; it becomes an error in the next breaking release.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs: describe the event 108 warning for columnless mapped types (#735)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T01:37:19Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/a8d9f42364ffea159504e6f6bd6ff7daa07696db"
+        },
+        "date": 1796789732760,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 19181750.333333332,
+            "unit": "ns",
+            "range": "± 12498124.099158894"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 16216623.166666666,
+            "unit": "ns",
+            "range": "± 505070.8141363282"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 17132827.5,
+            "unit": "ns",
+            "range": "± 459187.4127815352"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 407421943,
+            "unit": "ns",
+            "range": "± 4249596.107198424"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 447179179.6666667,
+            "unit": "ns",
+            "range": "± 20683649.78787062"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 457958832.1666667,
+            "unit": "ns",
+            "range": "± 25583719.62918884"
           }
         ]
       }
