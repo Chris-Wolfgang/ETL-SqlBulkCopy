@@ -72,8 +72,10 @@ jobs:
         id: fuzz
         if: steps.check.outputs.found == 'true'
         env:
-          CsCheck_Iterations: ${{ inputs.iterations || '100000' }}
-          CsCheck_Timeout: "1800000"    # 30 min per property
+          # CsCheck reads CsCheck_Iter (not CsCheck_Iterations, which it ignores: every run
+          # before #706 did its default 100 cases) and CsCheck_Timeout in seconds.
+          CsCheck_Iter: ${{ inputs.iterations || '100000' }}
+          CsCheck_Timeout: "1800"    # 30 min per property
         run: |
           # pipefail so a failing dotnet test propagates through the `| tee` and
           # fails the step, rather than the pipeline reporting tee's zero exit.
