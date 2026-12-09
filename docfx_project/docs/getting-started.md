@@ -129,6 +129,10 @@ await loader.LoadAsync(ReadSourceAsync(), CancellationToken.None);
   property of any other type is skipped: the load succeeds without that column's
   data, and the loader logs one warning (event id 107) per record type naming the
   skipped properties.
+- **A container type is copied as an empty table** — a type with only nested
+  collection properties and no columns must be marked `[NotMapped]`; otherwise it
+  maps to a table of its own, and the loader logs a warning (event id 108) per
+  such type. A later breaking release will reject it when the map is built.
 - **Native AOT falls back to reflection** — mark the record `[BulkCopyable]` so
   the bundled source generator emits accessors at compile time.
 

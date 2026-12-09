@@ -118,6 +118,16 @@ internal static class SqlBulkCopyLogMessages
 
 
 
+    private static readonly Action<ILogger, string, string, Exception?> MappedTypeHasNoColumnsMessage =
+        LoggerMessage.Define<string, string>
+        (
+            LogLevel.Warning,
+            new EventId(108, nameof(MappedTypeHasNoColumns)),
+            "Type '{RecordType}' maps to table '{TableName}' but has no column properties, only nested tables, so its rows are bulk-copied with no columns. Mark the type [NotMapped] if it is only a container for its nested tables. This becomes an error in the next breaking release."
+        );
+
+
+
     internal static void StartingOperation(ILogger logger, string operationName, Exception? exception) =>
         StartingOperationMessage(logger, operationName, exception);
 
@@ -150,4 +160,7 @@ internal static class SqlBulkCopyLogMessages
 
     internal static void UnsupportedPropertiesSkipped(ILogger logger, string recordType, string propertyNames, Exception? exception) =>
         UnsupportedPropertiesSkippedMessage(logger, recordType, propertyNames, exception);
+
+    internal static void MappedTypeHasNoColumns(ILogger logger, string recordType, string tableName, Exception? exception) =>
+        MappedTypeHasNoColumnsMessage(logger, recordType, tableName, exception);
 }
