@@ -48,13 +48,16 @@ internal sealed class SqlConnectionCommandExecutor : ISqlCommandExecutor
     public async Task ExecuteNonQueryAsync(string commandText, int commandTimeout, CancellationToken cancellationToken)
     {
         using var command = _connection.CreateCommand();
-        // The command text is the caller's, by design: this type is the thin
-        // ISqlCommandExecutor behind SqlBulkCopyLoader's pre/post-load custom
-        // actions, the same contract as Dapper's Execute or EF's ExecuteSqlRaw.
-        // There is nothing here to parameterise - the SQL never mixes library
-        // data with the caller's string - and the public API documents that the
-        // caller owns the statement. Semgrep's csharp-sqli rule is excluded for
-        // this reason in .github/workflows/semgrep.yaml, not with an inline marker.
+        // The only caller is SqlBulkCopyLoader.ExecuteSqlCommandAsync, which passes
+        // library-built text for the DeleteAllRecords / TruncateTable pre-actions:
+        // "DELETE FROM <table>" or "TRUNCATE TABLE <table>". Custom actions get the
+        // SqlConnection itself and never reach this executor. The one interpolated
+        // part is the table identifier (from [Table] or DestinationSchemaName /
+        // DestinationTableName), and TypeMap.BuildQualifiedTableName bracket-quotes
+        // each part with ']' doubled, which is what makes it safe; an identifier
+        // cannot be a parameter. MessageSnapshotTests.Qualified_table_names_render_consistently
+        // pins that quoting. Semgrep's csharp-sqli rule is excluded for this reason
+        // in .github/workflows/semgrep.yaml, not with an inline marker (#725).
         command.CommandText = commandText;
         command.CommandTimeout = commandTimeout;
 

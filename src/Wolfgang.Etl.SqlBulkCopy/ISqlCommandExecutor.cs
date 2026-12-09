@@ -9,9 +9,9 @@ namespace Wolfgang.Etl.SqlBulkCopy;
 /// <see cref="ISqlBulkCopyWrapper"/> plays for the bulk-copy data path: in
 /// production it wraps a real <see cref="Microsoft.Data.SqlClient.SqlCommand"/>;
 /// in unit tests a fake records the issued command text so the orchestration
-/// logic in <see cref="SqlBulkCopyLoader{TRecord}.ExecutePreActionAsync"/> /
-/// <see cref="SqlBulkCopyLoader{TRecord}.ExecutePostActionAsync"/> can be
-/// verified without a SQL Server.
+/// logic in <see cref="SqlBulkCopyLoader{TRecord}.ExecutePreActionAsync"/> can be
+/// verified without a SQL Server. Only the SQL-issuing pre-actions reach it;
+/// <see cref="PostAction"/> has no SQL-issuing member.
 /// </summary>
 internal interface ISqlCommandExecutor
 {
