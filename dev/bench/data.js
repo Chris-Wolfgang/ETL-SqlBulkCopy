@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796838058757,
+  "lastUpdate": 1796852075153,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4464,6 +4464,78 @@ window.BENCHMARK_DATA = {
             "value": 11328.744700113932,
             "unit": "ns",
             "range": "± 64.04559428354722"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "eb37b36074eeffaf6e38b5fcc4adedffe5e55b7d",
+          "message": "ci: put docfx, build-all-versions and stryker's main runs in the gh-pages concurrency group (#709) (#760)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T16:31:18-05:00",
+          "tree_id": "9541cdc7d4c20dda600ae3bbc98f4841d7147779",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/eb37b36074eeffaf6e38b5fcc4adedffe5e55b7d"
+        },
+        "date": 1796852072672,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 48906.12430826823,
+            "unit": "ns",
+            "range": "± 412.05867198885204"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 4514669.2265625,
+            "unit": "ns",
+            "range": "± 13472.007584547051"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 4.410283423960209,
+            "unit": "ns",
+            "range": "± 0.14269733227541162"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.44085803876320523,
+            "unit": "ns",
+            "range": "± 0.10352239305711385"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 8.884279509385427,
+            "unit": "ns",
+            "range": "± 0.26725651517281784"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 4.46605400244395,
+            "unit": "ns",
+            "range": "± 0.08910150581892765"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 0.9175250244637331,
+            "unit": "ns",
+            "range": "± 0.0763130403019724"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 7759.870712280273,
+            "unit": "ns",
+            "range": "± 157.1438714583534"
           }
         ]
       }
