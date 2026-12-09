@@ -5,8 +5,8 @@ This directory records the non-obvious design decisions behind
 so future maintainers (and the author six months later) don't re-derive the
 same trade-offs from scratch.
 
-The format is a lightweight variant of
-[MADR](https://adr.github.io/madr/): each record is a short, numbered,
+The format is [Michael Nygard's](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+(Context, Decision, Alternatives considered, Consequences), as ADR 0000 specifies: each record is a short, numbered,
 immutable markdown file. Decisions are never edited to say something different
 after the fact; instead a later ADR **supersedes** an earlier one and the older
 record is marked accordingly.

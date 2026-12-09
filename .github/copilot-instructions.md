@@ -27,8 +27,9 @@ consumers write no manual `ColumnMappings`. It builds on
 
 ### Build Process
 
-Always restore first. Build and test in **Release** — several analyzers
-(`TreatWarningsAsErrors`) only run in Release, so a Debug build can pass while CI fails.
+Always restore first. Build and test in **Release** — analyzers run in both
+configurations, but `TreatWarningsAsErrors` is set for Release only
+(`Directory.Build.props`), so a Debug build can pass with warnings that fail CI.
 
 ```powershell
 dotnet restore
@@ -88,11 +89,12 @@ Meziantou.Analyzer, SonarAnalyzer.CSharp, and Microsoft.CodeAnalysis.PublicApiAn
 
 ## CI/CD
 
-`.github/workflows/` holds **23** workflows. The ones that gate day-to-day work:
+`.github/workflows/` holds **24** workflows. The ones that gate day-to-day work:
 
-- **`pr.yaml`** — the main gate. Three sequential stages: Stage 1 Linux (tests +
+- **`pr.yaml`** — the main gate. Five test stages: Stage 1 Linux (tests +
   coverage gate + the Docker-backed integration tests), Stage 2 Windows (.NET
-  Framework + modern TFMs), Stage 3 macOS. Also runs gitleaks, DevSkim and InspectCode.
+  Framework + modern TFMs), Stage 3 macOS, Stage 4 Linux ARM64, Stage 5 Windows ARM64
+  (see `CONTRIBUTING.md`). Also runs gitleaks, DevSkim and InspectCode.
   Runs on `pull_request`, so a PR is validated with its own files.
 - **`protected-files.yaml`** — the protected-configuration-file guard, the only
   `pull_request_target` workflow (it never checks out PR code). It fails any PR that
@@ -106,7 +108,7 @@ Meziantou.Analyzer, SonarAnalyzer.CSharp, and Microsoft.CodeAnalysis.PublicApiAn
   `concurrency`, `benchmarks`, `pr-benchmarks`, `aot-smoke`, `sourcelink`,
   `reproducible-build`, `cross-platform-differential`, `license-audit`,
   `actions-audit`, `semgrep`, `sbom`, `security-alerts`, `build-all-versions`,
-  `gc-profile`, `shadow`, `docfx`.
+  `gc-profile`, `shadow`, `docfx`, `copilot-code-review`.
 
 ### Branch flow
 
@@ -119,8 +121,9 @@ cut from `main`. There is no integration branch.
   source of truth. If something here contradicts what you observe in the tree,
   trust the tree and fix this file.
 - Build and test in **Release**, not Debug.
-- Do not edit protected configuration files as part of an unrelated change — it
-  trips the PR guard and forces an admin bypass.
+- Do not edit protected configuration files as part of an unrelated change — the PR
+  guard fails any PR that mixes them with other files, and nothing can bypass it. Put
+  the protected change in its own PR.
 - When changing the public surface, update the `PublicAPI.*.txt` files in the same
   commit.
 - When adding an `<example>` to an XML doc, make sure it compiles — `Tests.DocExamples`

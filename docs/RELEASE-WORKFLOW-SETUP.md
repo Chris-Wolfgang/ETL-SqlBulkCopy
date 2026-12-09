@@ -41,12 +41,9 @@ Ensure the following settings are enabled:
   - **Single developer repos:** 0 approvals (default)
   - **Multi-developer repos:** 1+ approvals (recommended)
 - ✅ **Require status checks to pass before merging**
-  - Required checks should include the following status check contexts:
-    - "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
-    - "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)"
-    - "Stage 3: macOS Tests (.NET 6.0-10.0)"
-    - "Security Scan (DevSkim)"
-    - "Security Scan (CodeQL)"
+  - The required checks are listed in `CONTRIBUTING.md` (Protected Files Guard,
+    Detect .NET Projects, the test stages, DevSkim, CodeQL, gitleaks and the Native AOT
+    consumer); the branch ruleset on GitHub is the source of truth for their exact names.
 - ✅ **Require branches to be up to date before merging**
 - ✅ **Require conversation resolution before merging**
 - ✅ **Do not allow bypassing the above settings** (recommended, even for admins)
@@ -212,7 +209,6 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 | **Code Coverage** | Not enforced | 90% threshold enforced |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
-| **Secret Validation** | None | Validates before publishing |
 | **GitHub Releases** | Not used as trigger | Workflow triggered by published release |
 | **Build Efficiency** | Duplicate builds in each job | Build once per job with dependencies |
 | **Test Logging** | No logger parameter | Console logging with verbosity |

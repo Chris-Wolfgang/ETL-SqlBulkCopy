@@ -60,8 +60,7 @@ Two changes from a stock DocFX project:
     "files": [
       "logo.svg",
       "images/**",
-      "public/**",         // ← copies version-picker.js into _site/public/
-      "versions.json"      // ← stub for local dev; workflow overwrites on deploy
+      "public/**"          // ← copies version-picker.js into _site/public/
     ]
   }
 ],
@@ -81,18 +80,16 @@ Two changes from a stock DocFX project:
 }
 ```
 
-### 3. `docfx_project/versions.json` (stub)
+### 3. `versions.json` (generated, not committed)
 
-Committed as `[]` (empty array). The `docfx.yaml` workflow regenerates
-the real `versions.json` at deploy time from the set of actual `v*`
-tags that have versioned docs deployed (D6 derivation) and writes it
-to the gh-pages site root. The empty stub is the fanout-safe default —
-no DateTime-Extensions paths leak into other repos when this folder is
-synced fleet-wide.
+There is no committed `docfx_project/versions.json`, and `docfx.json` does not
+list one. The `docfx.yaml` workflow generates `versions.json` at deploy time from
+the set of actual `v*` tags that have versioned docs deployed (D6 derivation) and
+writes it to the gh-pages site root.
 
-**Local picker testing** requires populating `versions.json` manually
-with mock entries (see "Testing locally" below). The picker
-gracefully falls back to "no dropdown" if the stub is empty.
+**Local picker testing** requires creating a `versions.json` with mock entries
+(see "Testing locally" below). The picker falls back to "no dropdown" when the
+file is missing or empty.
 
 ### 4. Root `index.html` redirect — inlined in the workflows
 

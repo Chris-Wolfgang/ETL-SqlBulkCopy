@@ -46,8 +46,10 @@ kills that got it there.
   affected by this exclusion — they are asserted in `SqlBulkCopyLoaderTests`.
 - **`ConfigureAwait`** — flipping `false` to `true` changes synchronization-context
   capture. Under the xUnit runner there is no captured context to observe, so the
-  mutant cannot be killed. The async-correctness rule is enforced instead by the
-  analyzers (CA2007 + the banned-symbol ruleset).
+  mutant cannot be killed. Nothing enforces it in `src/` either: the root
+  `.editorconfig` turns `CA2007` and `MA0004` off there (see `CONTRIBUTING.md`), so
+  `ConfigureAwait(false)` is a code-review convention; the banned-symbol list covers
+  blocking calls, not context capture.
 - **`GetCustomAttribute(inherit:)`** — the mapping fixtures do not use attribute
   inheritance, so `true` and `false` behave identically for every type under test.
 

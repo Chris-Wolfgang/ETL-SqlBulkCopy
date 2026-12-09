@@ -14,8 +14,12 @@ the SDK surface, downstream consumers)? State the facts, not the decision.
 The choice that was made, in one or two sentences, stated as an active
 resolution ("We compile property getters with expression trees...").
 
+## Alternatives considered
+
+The other options that were weighed, and why each was rejected.
+
 ## Consequences
 
 What becomes easier and what becomes harder as a result. Include the
-downsides accepted, the alternatives rejected and why, and any follow-up
-constraint the decision imposes on future work.
+downsides accepted and any follow-up constraint the decision imposes on
+future work.

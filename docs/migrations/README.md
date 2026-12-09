@@ -7,7 +7,7 @@ code to move from the previous version to the new one.
 Under [SemVer](https://semver.org/) a breaking change means a `MAJOR` bump once
 the package is at 1.0+, but during the pre-1.0 `0.x` line a `0.x → 0.(x+1)` bump
 is also permitted to break (see
-[ADR-0005](../adr/0005-decouple-assemblyversion-from-package-version.md)).
+[ADR-0007](../adr/0007-derive-assemblyversion-from-the-minor.md)).
 Either way, a breaking release gets a guide. This folder holds one guide per
 breaking transition. The convention is established **proactively** — the
 template exists before the first breaking release so a guide is authored
