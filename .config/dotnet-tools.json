@@ -64,6 +64,13 @@
         "dotnet-symbol"
       ],
       "rollForward": true
+    },
+    "dotnet-counters": {
+      "version": "10.0.750501",
+      "commands": [
+        "dotnet-counters"
+      ],
+      "rollForward": true
     }
   }
 }

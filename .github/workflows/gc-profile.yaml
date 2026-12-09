@@ -64,9 +64,10 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Install dotnet-counters
+      # dotnet-counters is pinned in .config/dotnet-tools.json like every other CI tool.
+      - name: Restore dotnet-counters
         if: steps.check.outputs.found == 'true'
-        run: dotnet tool install --global dotnet-counters
+        run: dotnet tool restore
 
       - name: Restore + Build workload (Release)
         if: steps.check.outputs.found == 'true'
@@ -85,9 +86,9 @@ jobs:
 
           # Launch the workload in the background so dotnet-counters can attach
           # by PID. Its stdout (periodic GC snapshots) is captured for offline
-          # inspection.
-          dotnet run --no-build --project tools/GcProfileWorkload \
-            --configuration Release \
+          # inspection. Run the built DLL directly: `dotnet run` starts the app as a
+          # child process, so $! would be the idle CLI host, not the workload (#708).
+          dotnet tools/GcProfileWorkload/bin/Release/net10.0/GcProfileWorkload.dll \
             > reports/workload.log 2>&1 &
           workload_pid=$!
           echo "Workload PID: $workload_pid"
@@ -95,7 +96,7 @@ jobs:
           # Give the container + workload time to spin up before attaching.
           sleep 60
 
-          dotnet-counters collect \
+          dotnet tool run dotnet-counters collect \
             --process-id "$workload_pid" \
             --refresh-interval 5 \
             --format csv \
