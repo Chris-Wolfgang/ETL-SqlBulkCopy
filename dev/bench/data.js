@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796736971704,
+  "lastUpdate": 1796780400235,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4320,6 +4320,78 @@ window.BENCHMARK_DATA = {
             "value": 6981.4813893636065,
             "unit": "ns",
             "range": "± 231.2762518594738"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a8d9f42364ffea159504e6f6bd6ff7daa07696db",
+          "message": "fix(loader): warn when a mapped type has no columns, only nested tables (#735) (#738)\n\n* fix(loader): warn when a mapped type has no columns, only nested tables (#735)\n\nA type that is not [NotMapped] but has no column properties and at least one\nnested table passed TypeMap validation and was bulk-copied with zero column\nmappings. The loader now logs a warning (event 108) for such a type, as #601\ndid for skipped properties; it becomes an error in the next breaking release.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs: describe the event 108 warning for columnless mapped types (#735)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T20:37:19-05:00",
+          "tree_id": "7c8ba6262528a029f7ab151ed7e81ece31e232a9",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/a8d9f42364ffea159504e6f6bd6ff7daa07696db"
+        },
+        "date": 1796780397445,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 79473.41951497395,
+            "unit": "ns",
+            "range": "± 1853.4770730543773"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7458591.6640625,
+            "unit": "ns",
+            "range": "± 32923.43404148919"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 8.100693677862486,
+            "unit": "ns",
+            "range": "± 0.0035486742029769603"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.7132550353805224,
+            "unit": "ns",
+            "range": "± 0.021449080578881112"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 12.979803999265036,
+            "unit": "ns",
+            "range": "± 0.09120062796464048"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 16.9085975587368,
+            "unit": "ns",
+            "range": "± 0.15054432534584325"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 2.752326255043348,
+            "unit": "ns",
+            "range": "± 0.05107787106083348"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 10716.498051961264,
+            "unit": "ns",
+            "range": "± 155.73338759335738"
           }
         ]
       }
