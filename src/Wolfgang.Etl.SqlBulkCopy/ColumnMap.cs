@@ -29,7 +29,8 @@ public sealed class ColumnMap
     /// The type being mapped (the type whose <see cref="TypeMap"/> is being built).
     /// Used to resolve the source-generated getter, which is registered under the
     /// mapped type — including inherited properties. When <c>null</c>, the getter
-    /// lookup falls back to <paramref name="propertyInfo"/>'s declaring type.
+    /// lookup falls back to <paramref name="propertyInfo"/>'s reflected type, then
+    /// its declaring type.
     /// </param>
     /// <exception cref="ArgumentNullException">
     /// Thrown when <paramref name="propertyInfo"/> is <c>null</c>.
