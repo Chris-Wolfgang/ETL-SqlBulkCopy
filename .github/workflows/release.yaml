@@ -402,8 +402,9 @@ jobs:
             11.0.x
 
       # Records the exact SDK and runner image that build the shipped assemblies, so
-      # the reproducible-build manifest can name them (#107). There is no global.json,
-      # so `10.0.x` above resolves to whatever SDK is current on the release day.
+      # the reproducible-build manifest can name them (#107). global.json pins 11.0.100
+      # with latestFeature roll-forward, so the SDK that builds is the newest 11.0 feature
+      # band installed above on the release day, not necessarily the pinned one.
       - name: Record build tooling
         id: build-tooling
         shell: pwsh
