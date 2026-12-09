@@ -3,8 +3,8 @@
 // The per-PR unit + conformance suites cover hand-picked shapes; this asks
 // CsCheck to generate large numbers of parameterised inputs ([Trait
 // "Category=Fuzz"]) and asserts per-input invariants that must hold across
-// every generated value. Case count comes from CsCheck_Iterations (set by
-// fuzz.yaml for the scheduled run; small by default for local iteration).
+// every generated value. Case count comes from CsCheck_Iter (set by
+// fuzz.yaml for the scheduled run; CsCheck's default of 100 when unset).
 // A failing input auto-shrinks to a minimal counter-example.
 //
 // Refs #81.
