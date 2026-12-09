@@ -139,6 +139,12 @@ jobs:
     if: needs.detect.outputs.run == 'true'
     runs-on: ${{ needs.detect.outputs.runner }}
     timeout-minutes: 120
+    # Non-PR runs push the score chart to gh-pages, so they join the repo-wide "gh-pages"
+    # group with benchmarks, shadow, docfx and build-all-versions (#709). PR runs never
+    # push and keep a per-ref group so they do not hold up a docs deploy.
+    concurrency:
+      group: ${{ github.event_name == 'pull_request' && format('stryker-job-{0}', github.ref) || 'gh-pages' }}
+      cancel-in-progress: false
     permissions:
       contents: write   # publish the score-history chart to gh-pages (non-PR runs only)
       issues: write     # upsert the single survivors tracking issue (non-PR runs only)
