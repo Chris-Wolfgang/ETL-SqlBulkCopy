@@ -64,11 +64,15 @@ jobs:
         # 0 and 1 both continue. Anything else (bad config, crash, network) fails the job
         # instead of silently uploading nothing.
         # --exclude-rule csharp-sqli: the only statement-execution site under src/ is
-        # SqlConnectionCommandExecutor, which runs the CALLER's own pre/post-load SQL by
-        # design (the same contract as Dapper's Execute or EF's ExecuteSqlRaw), so the rule
-        # can only ever report that one intended call. Excluding it here, rather than with an
-        # inline `nosemgrep` marker, keeps the waiver in reviewed configuration (#486).
-        # Revisit if src/ ever gains a second place that executes SQL text.
+        # SqlConnectionCommandExecutor. Its only caller passes library-built
+        # "DELETE FROM <table>" / "TRUNCATE TABLE <table>" text for the DeleteAllRecords /
+        # TruncateTable pre-actions (custom actions get the SqlConnection, not the executor).
+        # The one interpolated part is the table identifier, which TypeMap.BuildQualifiedTableName
+        # bracket-quotes with ']' doubled (pinned by the Snapshots project's
+        # Qualified_table_names_render_consistently); an identifier cannot be a parameter.
+        # Excluding the rule here, rather than with an inline `nosemgrep` marker, keeps the
+        # waiver in reviewed configuration (#486, #725). Revisit if src/ ever gains a second
+        # place that executes SQL text or stops quoting the identifier.
         run: |
           set +e
           semgrep scan \
