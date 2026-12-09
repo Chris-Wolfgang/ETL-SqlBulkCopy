@@ -10,7 +10,7 @@ consumers write no manual `ColumnMappings`. It builds on
 
 **Repository Type**: Library (ships one NuGet package)
 **Package ID**: `Wolfgang.Etl.SqlBulkCopy`
-**Target Frameworks**: `net462;net481;netstandard2.0;net5.0;net6.0;net7.0;net8.0;net10.0`
+**Target Frameworks**: `net462;net481;netstandard2.0;net5.0;net6.0;net7.0;net8.0;net10.0;net11.0`
 **Primary Language**: C#
 **Solution**: `ETL-SqlBulkCopy.slnx` (XML solution format — there is no `.sln`)
 
@@ -18,8 +18,10 @@ consumers write no manual `ColumnMappings`. It builds on
 
 ### Prerequisites
 
-- **.NET 10 SDK or later.** Required — the projects target `net10.0`, and older
-  SDKs cannot load the csproj.
+- **.NET 11 SDK.** Required to build — `global.json` pins `11.0.100` (`latestFeature`
+  roll-forward) and the library targets `net11.0`, so older SDKs cannot build the repo.
+  This is a build requirement only; consumers can target any shipped TFM (.NET 5 through 11,
+  `netstandard2.0`, .NET Framework 4.6.2+).
 - ReportGenerator (`dotnet tool install -g dotnet-reportgenerator-globaltool`)
 - DevSkim CLI (`dotnet tool install --global Microsoft.CST.DevSkim.CLI`)
 
