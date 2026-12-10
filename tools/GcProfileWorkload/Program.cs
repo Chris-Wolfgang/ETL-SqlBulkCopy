@@ -73,7 +73,7 @@ static async IAsyncEnumerable<Widget> GenerateAsync(int count)
 {
     for (var i = 0; i < count; i++)
     {
-        yield return new Widget { Id = i, WidgetName = "Widget-" + i, Price = i * 1.5m };
+        yield return new Widget(i, "Widget-" + i, i * 1.5m);
     }
 
     await Task.CompletedTask;
