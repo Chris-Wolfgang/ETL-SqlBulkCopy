@@ -30,6 +30,11 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="CsCheck" Version="5.0.2" />
+    <!-- FsCheck runs alongside CsCheck only so OpenSSF Scorecard's Fuzzing check, which
+         detects FsCheck but not CsCheck in C#, sees this project's fuzzing. Remove it
+         (and SliceListFsCheckProperties.cs) once a Scorecard release that detects CsCheck
+         reaches scorecard-action (issue #805). -->
+    <PackageReference Include="FsCheck" Version="3.6.0" />
   </ItemGroup>
 
 </Project>
