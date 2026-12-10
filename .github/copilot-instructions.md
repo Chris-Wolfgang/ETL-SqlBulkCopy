@@ -58,6 +58,7 @@ pwsh ./scripts/format.ps1
 | `tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit/` | Main unit suite; gates the coverage threshold. |
 | `tests/Wolfgang.Etl.SqlBulkCopy.Tests.Integration/` | Testcontainers + real SQL Server. Runs on the **Linux** CI stage only (Windows/macOS runners can't run Linux containers). |
 | `tests/Wolfgang.Etl.SqlBulkCopy.Tests.DocExamples/` | Compiles every XML-doc `<example><code>` block via Roslyn — guards against doc rot. |
+| `tests/Wolfgang.Etl.SqlBulkCopy.Tests.Generator/` | Runs the `[BulkCopyable]` source generator through `CSharpGeneratorDriver` over in-memory source and asserts the generated code compiles; `net10.0` only. |
 | `tests/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz/` | CsCheck property-based tests (weekly schedule). |
 | `tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/` | Coyote systematic-concurrency tests (weekly schedule). |
 | `tests/Wolfgang.Etl.SqlBulkCopy.AotSmoke/` | A `net10.0` **executable** (not a test project) published Native-AOT to prove the mapping path is AOT-clean. |
