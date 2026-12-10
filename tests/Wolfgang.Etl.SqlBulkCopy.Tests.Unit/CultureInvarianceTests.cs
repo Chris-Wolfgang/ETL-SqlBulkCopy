@@ -74,6 +74,64 @@ public class CultureInvarianceTests
 
 
 
+    // The two tests below are the ones that actually bite on the comparer choice (#732): the
+    // mapping tests above use names that never collide under any comparer, and the fake wrapper
+    // never calls GetOrdinal, so switching both comparers to CurrentCultureIgnoreCase left them
+    // green. Under tr-TR, "TITLE" / "title" and "id" / "Id" are equal only when compared ordinally.
+
+    [Fact]
+    public void TypeMap_Create_under_tr_TR_rejects_column_names_that_differ_only_by_case()
+    {
+        var ex = RunUnderCulture
+        (
+            "tr-TR",
+            () => Record.Exception(() => TypeMap.Create(typeof(TurkishIColumnRecord)))
+        );
+
+        Assert.IsType<InvalidOperationException>(ex);
+    }
+
+
+
+    [Fact]
+    public void TypeMapReader_GetOrdinal_under_tr_TR_finds_column_Id_by_the_name_id()
+    {
+        var ordinal = RunUnderCulture
+        (
+            "tr-TR",
+            () =>
+            {
+                var map = TypeMap.Create(typeof(TestRecord));
+                using var reader = new TypeMapReader(new object[] { new TestRecord { Id = 1 } }, map);
+                return reader.GetOrdinal("id");
+            }
+        );
+
+        Assert.Equal(0, ordinal);
+    }
+
+
+
+    private static T RunUnderCulture<T>(string cultureName, Func<T> action)
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            var culture = CultureInfo.GetCultureInfo(cultureName);
+            CultureInfo.CurrentCulture = culture;
+            CultureInfo.CurrentUICulture = culture;
+            return action();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+            CultureInfo.CurrentUICulture = originalUiCulture;
+        }
+    }
+
+
+
     private static async Task<IReadOnlyList<(string Source, string Destination)>> RunLoadAndCaptureMappingsAsync(string cultureName)
     {
         var originalCulture = CultureInfo.CurrentCulture;
