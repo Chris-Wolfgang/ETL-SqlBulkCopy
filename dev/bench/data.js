@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796852075153,
+  "lastUpdate": 1796912080605,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4536,6 +4536,78 @@ window.BENCHMARK_DATA = {
             "value": 7759.870712280273,
             "unit": "ns",
             "range": "± 157.1438714583534"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e28aee927ab979f0c1a555f438ed8374935a14dc",
+          "message": "fix(deps): pin System.Text.Json and Microsoft.Bcl.Cryptography to 11.0.1 (GHSA-jhxf-6qff-p2jg) (#796)\n\nMicrosoft.Data.SqlClient 7.1.2 resolves System.Text.Json 10.0.3 below net8.0\nand Microsoft.Bcl.Cryptography 11.0.0 below net10.0, both affected by\nCVE-2026-128145. NuGet audit fails restore (NU1903 as error), so every PR's\nAOT smoke and reproducible-build jobs fail. Both are pinned to the patched\n11.0.1 where those versions resolve; System.Text.Json 11.0.1 needs\nMicrosoft.Bcl.AsyncInterfaces 11.0.1, so that direct reference moves from\n11.0.0 (otherwise NU1605).\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T09:11:33-05:00",
+          "tree_id": "75fd73bdfab710e51a146eb7356fac76af08c179",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/e28aee927ab979f0c1a555f438ed8374935a14dc"
+        },
+        "date": 1796912077832,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 95835.13358561198,
+            "unit": "ns",
+            "range": "± 1134.021583293904"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7255416.260416667,
+            "unit": "ns",
+            "range": "± 6657.249740160315"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 6.044632787505786,
+            "unit": "ns",
+            "range": "± 0.021799374934940115"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.7275256514549255,
+            "unit": "ns",
+            "range": "± 0.01081591772919226"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 13.888012796640396,
+            "unit": "ns",
+            "range": "± 0.27455916365747274"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 9.03223509589831,
+            "unit": "ns",
+            "range": "± 0.14678238519099482"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 1.5124428148070972,
+            "unit": "ns",
+            "range": "± 0.027992390010172813"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 11463.118392944336,
+            "unit": "ns",
+            "range": "± 41.208883468648104"
           }
         ]
       }
