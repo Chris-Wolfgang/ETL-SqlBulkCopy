@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796789736054,
+  "lastUpdate": 1796876116683,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2262,6 +2262,64 @@ window.BENCHMARK_DATA = {
             "value": 457958832.1666667,
             "unit": "ns",
             "range": "± 25583719.62918884"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "d4d3de8653ba57ed849ed89c8dd160c1528de80a",
+          "message": "chore: review nits outside protected files - alert-script hint, unused NoWarn and package, stale marker comment (#736) (#780)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T03:51:30Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/d4d3de8653ba57ed849ed89c8dd160c1528de80a"
+        },
+        "date": 1796876114674,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 9853826.333333334,
+            "unit": "ns",
+            "range": "± 567872.0464632269"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 14241307.666666666,
+            "unit": "ns",
+            "range": "± 190338.32906782947"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 12896786.333333334,
+            "unit": "ns",
+            "range": "± 441436.6777073846"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 308252435.5,
+            "unit": "ns",
+            "range": "± 3870623.9389032614"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 346412727.1666667,
+            "unit": "ns",
+            "range": "± 15941268.461716412"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 358083598.6666667,
+            "unit": "ns",
+            "range": "± 91221830.38898104"
           }
         ]
       }
