@@ -587,7 +587,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -700,7 +700,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1160,8 +1160,8 @@ jobs:
 
             # Test each framework; collect coverage only for .NET 5.0+ TFMs.
             # netcoreapp3.1 and net4x are tested but excluded from coverage:
-            # netcoreapp3.1 has no matching test TFM on Linux (Stage 1) so its numbers
-            # would not be comparable; net4x cannot use the XPlat collector on Windows.
+            # netcoreapp3.1 also runs on Linux (it is on Stage 1's TFM allowlist), so its
+            # coverage is not re-collected here; net4x cannot use the XPlat collector on Windows.
             $collectedCoverage = $false
             foreach ($fw in $frameworks) {
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
@@ -1508,7 +1508,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1578,13 +1578,13 @@ jobs:
 
           # Report any integration test projects deliberately excluded from the
           # coverage gate, so the skip is visible rather than silent (they are
-          # expected to run in a separate workflow).
+          # run and coverage-gated in Stage 1, which has Docker).
           excluded_integration=()
           while IFS= read -r -d '' file; do
             excluded_integration+=("$file")
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -name "*.Tests.Integration.*" -print0)
           if [ ${#excluded_integration[@]} -gt 0 ]; then
-            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (expected to run in a separate workflow): ${excluded_integration[*]}"
+            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (Stage 1 runs and gates them): ${excluded_integration[*]}"
           fi
 
           if [ ${#test_projects[@]} -eq 0 ]; then
@@ -1613,7 +1613,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1949,7 +1949,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -2085,7 +2085,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -2291,7 +2291,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -2427,7 +2427,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which under the step's `set -e` (errexit) would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then

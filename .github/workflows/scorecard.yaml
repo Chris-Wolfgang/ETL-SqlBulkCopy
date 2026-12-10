@@ -16,7 +16,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions: read-all
+# Each job declares the permissions it needs; the workflow default grants nothing (#736).
+permissions: {}
 
 concurrency:
   group: scorecard-${{ github.ref }}

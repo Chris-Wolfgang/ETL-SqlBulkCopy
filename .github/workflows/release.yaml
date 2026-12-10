@@ -1108,7 +1108,9 @@ jobs:
 
   trigger-docs:
     name: Build & Deploy Documentation
-    needs: validate-release
+    # Deploy the versioned docs only once the package is on NuGet: a release whose pack,
+    # security scan or publish failed must not get docs for a version nobody can install (#736).
+    needs: [validate-release, publish-nuget]
     permissions:
       contents: write  # Required by docfx.yaml to push to gh-pages branch
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]

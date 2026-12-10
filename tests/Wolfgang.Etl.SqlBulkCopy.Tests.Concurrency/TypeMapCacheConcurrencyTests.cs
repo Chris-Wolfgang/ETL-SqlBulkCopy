@@ -37,6 +37,13 @@ internal sealed class ConcurrentProbe
 
 public class TypeMapCacheConcurrencyTests
 {
+    // Gives every Coyote iteration its own cache key (#730). TypeMap.Cache is process-wide,
+    // so with one fixed key only the first iteration found a cold cache; every later one took
+    // the TryGetValue hit path and never raced on GetOrAdd.
+    private static int _iterationKey;
+
+
+
     private static int Iterations =>
         int.TryParse(Environment.GetEnvironmentVariable("COYOTE_ITERATIONS"), out var n) && n > 0
             ? n
@@ -58,13 +65,14 @@ public class TypeMapCacheConcurrencyTests
             const int workers = 4;
             var results = new TypeMap[workers];
             var tasks = new Task[workers];
+            var tableName = $"concurrent_probe_{Interlocked.Increment(ref _iterationKey)}";
 
             for (var i = 0; i < workers; i++)
             {
                 var idx = i;
                 tasks[i] = Task.Run(() =>
                 {
-                    results[idx] = TypeMap.Create(typeof(ConcurrentProbe));
+                    results[idx] = TypeMap.Create(typeof(ConcurrentProbe), tableName: tableName);
                 });
             }
 
@@ -73,6 +81,11 @@ public class TypeMapCacheConcurrencyTests
 #pragma warning restore VSTHRD002
 
             var first = results[0];
+            Microsoft.Coyote.Specifications.Specification.Assert(
+                string.Equals(first.TableName, tableName, StringComparison.Ordinal),
+                "Worker 0 received a map for table '{0}', not this iteration's '{1}'.",
+                first.TableName,
+                tableName);
             for (var i = 1; i < workers; i++)
             {
                 Microsoft.Coyote.Specifications.Specification.Assert(

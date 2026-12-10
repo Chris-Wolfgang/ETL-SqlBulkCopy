@@ -148,6 +148,9 @@ function Get-Alerts
         {
             403
             {
+                # Code scanning is read with the workflow token, never SECURITY_ALERTS_TOKEN (see
+                # Get-AlertReadToken), so its fix is a permission on the job, not on the PAT (#736).
+                if ($Kind -eq 'code-scanning') { "workflow token lacks permission — the job needs 'security-events: read'"; break }
                 $perm = if ($Kind -eq 'secret-scanning') { 'Secret scanning alerts' } else { 'Dependabot alerts' }
                 if ($token) { "SECURITY_ALERTS_TOKEN is set but was denied — edit that PAT (Settings → Developer settings → Personal access tokens) and add '${perm}: Read-only', then re-run" }
                 else { "token lacks permission — set a SECURITY_ALERTS_TOKEN repository secret (fine-grained PAT with '${perm}: Read-only')" }
