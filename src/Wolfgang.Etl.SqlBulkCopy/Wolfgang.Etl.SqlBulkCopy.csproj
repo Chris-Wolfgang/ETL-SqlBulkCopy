@@ -58,7 +58,7 @@
 
   <ItemGroup>
     <PackageReference Include="Wolfgang.Etl.Abstractions" Version="0.29.0" />
-    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
@@ -73,6 +73,19 @@
        asset). Delete once SqlClient's own dependency is at or above it. -->
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+  </ItemGroup>
+
+  <!-- GHSA-jhxf-6qff-p2jg (CVE-2026-128145, .NET denial of service): Microsoft.Data.SqlClient
+       7.1.2 resolves System.Text.Json 10.0.3 below net8.0 and Microsoft.Bcl.Cryptography 11.0.0
+       below net10.0, both affected. 11.0.1 is patched and satisfies SqlClient's ranges. Pinned
+       only where those versions resolve: net8.0+ has System.Text.Json in the framework, and
+       net10.0+ resolves Microsoft.Bcl.Cryptography 9.0.21, which is not affected. Delete once
+       SqlClient's own dependencies are at or above 11.0.1. -->
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <PackageReference Include="System.Text.Json" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
 
   <!-- Source generator: built alongside the runtime, packed into the same
