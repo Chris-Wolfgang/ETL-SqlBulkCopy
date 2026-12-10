@@ -33,7 +33,7 @@ Publishing), matching the owner, repository, and workflow file name.
 
 **Location:** Settings → Branches → main (or Settings → Rules → Rulesets)
 
-> **Note:** This repository ships `scripts/Fix-BranchRuleset.ps1` for repairing an existing ruleset. There is no `Setup-BranchRuleset.ps1` here — configure the settings below manually, or via `gh api` against the rulesets endpoint.
+> **Note:** This repository ships no ruleset script. Configure the settings below manually, or via `gh api` against the rulesets endpoint.
 
 Ensure the following settings are enabled:
 
