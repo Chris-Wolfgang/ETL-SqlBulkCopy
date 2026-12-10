@@ -240,6 +240,58 @@ public class LoaderWritePathMutationHardeningTests
 
 
 
+    // Kills the NoCoverage statement mutant on the loop-top `break` in LoadWorkerAsync (#414).
+    // MaximumItemCount must be at least 1, and the end-of-loop check stops the loop as soon as
+    // the limit is reached, so the top check only fires when the limit is lowered while the
+    // loader waits for the next item. Without it, item 2 would be accepted before the
+    // end-of-loop check stopped the load.
+    [Fact]
+    public async Task LoadAsync_when_MaximumItemCount_is_lowered_mid_load_stops_before_accepting_the_next_item()
+    {
+        var factory = new FakeSqlBulkCopyWrapperFactory();
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            factory,
+            new ManualProgressTimer(),
+            options: new SqlBulkCopyLoaderOptions<TestRecord> { MaximumItemCount = 10 }
+        );
+
+        await sut.LoadAsync(LowerMaximumItemCountAfterFirstItemAsync(sut, CreateTestItems(3)));
+
+        Assert.Equal
+        (
+            new[] { 1 },
+            factory.CreatedWrappers.SelectMany(w => w.Rows).Select(r => (int)r[0]!)
+        );
+        Assert.Equal(1, sut.CurrentItemCount);
+    }
+
+
+
+#pragma warning disable CS0618 // the deprecated setter is the only way to change MaximumItemCount mid-load
+    private static async IAsyncEnumerable<TestRecord> LowerMaximumItemCountAfterFirstItemAsync
+    (
+        SqlBulkCopyLoader<TestRecord> sut,
+        IEnumerable<TestRecord> items
+    )
+    {
+        var first = true;
+        foreach (var item in items)
+        {
+            await Task.Yield();
+            yield return item;
+
+            if (first)
+            {
+                sut.MaximumItemCount = 1;
+                first = false;
+            }
+        }
+    }
+#pragma warning restore CS0618
+
+
+
     private static IEnumerable<TestRecord> CreateTestItems(int count) =>
         Enumerable
             .Range(1, count)
