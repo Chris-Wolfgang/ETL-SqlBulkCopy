@@ -24,6 +24,10 @@ public class DocExampleTests
         var srcDir = LocateLibrarySourceDirectory(AppContext.BaseDirectory);
         var examples = ExtractExamples(srcDir).ToList();
 
+        // src has <example> blocks today; an empty list means the extraction broke and
+        // the loop below would pass without compiling anything (#732).
+        Assert.NotEmpty(examples);
+
         // Sanity: the scanner must actually find the source. (If the library
         // ever ships zero <example> blocks this still passes — there is simply
         // nothing to compile — but a broken scan that found no .cs files is a

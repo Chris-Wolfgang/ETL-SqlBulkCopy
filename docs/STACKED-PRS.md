@@ -1,6 +1,6 @@
 # Stacked pull requests with linear history
 
-Repositories with **Require linear history** on `main` (baseline item 9; the `Setup-BranchRuleset.ps1` default, `-AllowMergeCommits` opts out)
+Repositories with **Require linear history** on `main` (set in the branch ruleset)
 accept only squash or rebase merges. That keeps `main` a straight line, one commit per PR, at the cost of one
 extra step when PRs are stacked. This page is the whole workflow.
 

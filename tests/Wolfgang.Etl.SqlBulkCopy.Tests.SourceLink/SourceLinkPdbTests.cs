@@ -99,9 +99,10 @@ public class SourceLinkPdbTests
     /// Probing the mapping value verbatim is useless: it still contains the
     /// literal <c>*</c> and would 404 for that reason alone. A real URL only
     /// exists once an actual document path is substituted into it, which is
-    /// what this test does. The HTTP probe is skipped when the SHA has not been
-    /// substituted (a local, unpushed build), since only a pushed commit
-    /// resolves; see <see cref="HasSubstitutedCommitSha"/>.
+    /// what this test does. The HTTP probe runs only when the URL carries the
+    /// commit CI checked out (<c>GITHUB_SHA</c>), the one SHA known to exist on
+    /// GitHub; a local build at an unpushed commit would 404 for that reason
+    /// alone (#733). See <see cref="IsProbeableFromThisRun"/>.
     /// </remarks>
     [Fact]
     public async Task Sourcelink_github_raw_url_resolves_for_a_real_source_file()
@@ -110,18 +111,19 @@ public class SourceLinkPdbTests
 
         Assert.True(probeUrl is not null, "No .cs document in the PDB matched one of this repo's SourceLink mapping prefixes.");
 
-        if (HasSubstitutedCommitSha(probeUrl))
+        if (IsProbeableFromThisRun(probeUrl, Environment.GetEnvironmentVariable("GITHUB_SHA")))
         {
-            // 404 means the SHA no longer resolves (force-push, repo rename).
-            // 403/429 is GitHub rate-limiting the runner, which is infra noise
-            // rather than a SourceLink defect; null means the network was
-            // unreachable (see TryGetStatusCodeAsync).
+            // 200 is the pass. 403/429 is GitHub rate-limiting the runner and 5xx is
+            // GitHub itself, infra noise rather than a SourceLink defect; null means the
+            // network was unreachable (see TryGetStatusCodeAsync). Anything else - 404
+            // (the SHA or path does not resolve), 401, 410, a redirect - fails (#733).
             var status = await TryGetStatusCodeAsync(probeUrl);
 
             Assert.True
             (
-                status != HttpStatusCode.NotFound,
-                $"SourceLink URL 404s — the commit SHA no longer resolves: {probeUrl}"
+                status is null or HttpStatusCode.OK or HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
+                    || (int)status >= 500,
+                $"SourceLink URL returned {status} — it does not resolve: {probeUrl}"
             );
         }
     }
@@ -238,19 +240,15 @@ public class SourceLinkPdbTests
 
 
     /// <summary>
-    /// Infrastructure check: <c>false</c> when the URL still carries the
-    /// unresolved <c>*</c> commit-SHA placeholder, which only happens for a
-    /// local build Microsoft.SourceLink.GitHub could not tie to a pushed commit.
-    /// CI builds always substitute the SHA.
+    /// <c>true</c> when <paramref name="url"/> names the commit this CI run checked
+    /// out. SourceLink writes HEAD's SHA into the PDB whether or not that commit
+    /// is pushed, so outside CI (no <c>GITHUB_SHA</c>) or at another commit the
+    /// probe could only report "unpushed", not a SourceLink defect (#733).
     /// </summary>
-    /// <remarks>
-    /// Excluded from coverage because its <c>false</c> branch never runs in CI;
-    /// it is the one exclusion the coverage policy allows (a dedicated
-    /// infrastructure check).
-    /// </remarks>
-    [ExcludeFromCodeCoverage]
-    private static bool HasSubstitutedCommitSha([NotNullWhen(true)] string? url) =>
-        url is not null && !url.Contains('*', StringComparison.Ordinal);
+    private static bool IsProbeableFromThisRun([NotNullWhen(true)] string? url, string? githubSha) =>
+        url is not null
+        && !string.IsNullOrEmpty(githubSha)
+        && url.Contains("/" + githubSha + "/", StringComparison.OrdinalIgnoreCase);
 
 
 

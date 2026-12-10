@@ -40,7 +40,6 @@
     <File Path="scripts/changelog.ps1" />
     <File Path="scripts/Validate-DocsDeploy.ps1" />
     <File Path="scripts/build-pr.ps1" />
-    <File Path="scripts/Fix-BranchRuleset.ps1" />
     <File Path="scripts/format.ps1" />
     <File Path="scripts/Setup-Labels.ps1" />
   </Folder>
@@ -66,5 +65,8 @@
     <Project Path="tests/Wolfgang.Etl.SqlBulkCopy.AotSmoke/Wolfgang.Etl.SqlBulkCopy.AotSmoke.csproj" />
     <Project Path="tests/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.csproj" />
     <Project Path="tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/GcProfileWorkload/GcProfileWorkload.csproj" />
   </Folder>
 </Solution>
