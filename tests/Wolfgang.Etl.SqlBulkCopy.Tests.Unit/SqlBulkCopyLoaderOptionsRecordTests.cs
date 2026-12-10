@@ -273,7 +273,9 @@ public class SqlBulkCopyLoaderOptionsRecordTests
     // `newobj <token>; ret`, so the metadata token sits in the four bytes before the final ret.
     private static Type[] BoundConstructorParameterTypes(Func<SqlConnection, SqlBulkCopyLoader<TestRecord>> factory)
     {
-        var il = factory.Method.GetMethodBody()!.GetILAsByteArray()!;
+        var il = factory.Method.GetMethodBody()?.GetILAsByteArray();
+
+        Assert.NotNull(il);
 
         Assert.Equal(0x73, il[il.Length - 6]); // newobj
         Assert.Equal(0x2A, il[il.Length - 1]); // ret
