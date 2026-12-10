@@ -71,7 +71,7 @@ public class BulkCopyableShapeTests
             .ToArray();
         Assert.Equal
         (
-            new[] { ("Inherited", (object?)7), ("Own", (object?)8) },
+            new (string, object?)[] { ("Inherited", 7), ("Own", 8) },
             values
         );
     }
