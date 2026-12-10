@@ -28,6 +28,8 @@
     - PR created               (green)  — a pull request is open for this issue
     - process                  (lilac)  — process or hygiene
     - baseline                 (green)  — repository hardening baseline gap
+    - performance-regression   (red)    — filed by shadow.yaml's nightly perf gate
+    - perf-impact-acknowledged (yellow) — override for pr-benchmarks.yaml's regression gate
     - thorough-review          (purple) — deferred deep-review tier
     - kind:mutation-survives   (pale)   — a mutant survived; filed by stryker.yaml, so it must exist
 
@@ -132,7 +134,11 @@ $labels = @(
     @{ name = "process";                  color = "c5def5"; description = "Process or hygiene" },
     @{ name = "baseline";                 color = "0e8a16"; description = "Repository hardening baseline gap" },
     @{ name = "thorough-review";          color = "5319e7"; description = "Deferred deep-review tier - work on canonical Tier-1 issues first" },
-    @{ name = "kind:mutation-survives";   color = "BFD4F2"; description = "A mutant survived - a test gap to close (filed by stryker.yaml)" }
+    @{ name = "kind:mutation-survives";   color = "BFD4F2"; description = "A mutant survived - a test gap to close (filed by stryker.yaml)" },
+
+    # Performance gates (#717)
+    @{ name = "performance-regression";   color = "D93F0B"; description = "Auto-filed by the nightly shadow-workload perf gate" },
+    @{ name = "perf-impact-acknowledged"; color = "FBCA04"; description = "A reviewed, deliberate benchmark regression: pr-benchmarks.yaml warns instead of failing" }
 )
 
 $created = 0
