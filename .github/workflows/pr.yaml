@@ -165,13 +165,15 @@ jobs:
             if [ "$found" -eq 0 ]; then
               missing+=("$csproj")
             fi
-          done < <(git ls-files 'src/**/*.csproj' 'src/*.csproj')
+          # tools/ too: its projects are built only by their own scheduled workflow
+          # otherwise, so a breaking API change would surface a week later on main (#715).
+          done < <(git ls-files 'src/**/*.csproj' 'src/*.csproj' 'tools/**/*.csproj' 'tools/*.csproj')
 
           if [ ${#missing[@]} -gt 0 ]; then
             echo ""
             echo "❌ SOLUTION CONSISTENCY FAILURE"
             echo ""
-            echo "The following src/**/*.csproj files are NOT referenced by any solution file:"
+            echo "The following src/ or tools/ csproj files are NOT referenced by any solution file:"
             for m in "${missing[@]}"; do
               echo "  - $m"
             done
@@ -186,7 +188,7 @@ jobs:
             done
             exit 1
           fi
-          echo "✅ All src csprojs are referenced by a solution file - solution-level builds will include them."
+          echo "✅ All src/ and tools/ csprojs are referenced by a solution file - solution-level builds will include them."
 
   # ============================================================================
   # CHANGELOG: every PR that touches src/ must add a fragment under
