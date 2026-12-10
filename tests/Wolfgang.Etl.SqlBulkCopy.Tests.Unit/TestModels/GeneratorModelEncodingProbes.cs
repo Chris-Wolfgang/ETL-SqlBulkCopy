@@ -7,6 +7,8 @@ namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
 
 [ExcludeFromCodeCoverage]
 [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "The nested enum is the shape under test.")]
+[SuppressMessage("Major Code Smell", "S2326:Unused type parameters should be removed", Justification = "Two type arguments put a comma in the nested type's name, the shape under test.")]
+// ReSharper disable UnusedTypeParameter -- both of the two type arguments put a comma in the nested type's name, the shape under test.
 public sealed class GenericEnumOuter<TA, TB>
 {
     public enum Kind
@@ -15,6 +17,7 @@ public sealed class GenericEnumOuter<TA, TB>
         B,
     }
 }
+// ReSharper restore UnusedTypeParameter
 
 
 
