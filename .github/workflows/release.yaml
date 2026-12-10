@@ -9,7 +9,10 @@ permissions:
   contents: read  # Default to read-only; individual jobs declare write where required
 
 env:
+  # Same gate as pr.yaml: 95% line coverage for production assemblies (src/), 100% for
+  # test assemblies (tests/) (#713).
   CODECOV_MINIMUM: 95
+  CODECOV_TEST_MINIMUM: 100
 
 concurrency:
   # Serialize releases so a duplicate / re-published Release event can't run two
@@ -113,9 +116,26 @@ jobs:
             exit 1
           }
 
+          # Every test assembly that collects coverage is recorded here, so the coverage step can
+          # check each one has a row in the report (as pr.yaml does, #713).
+          $ranFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          Set-Content -Path $ranFile -Value @()
+
+          # dotnet test exits 0 when the adapter finds no tests; fail instead (as pr.yaml does, #713).
+          function Assert-TestsRan([string]$log, [string]$what) {
+            if ((Select-String -Path $log -Pattern 'No test is available' -Quiet) -or
+                -not (Select-String -Path $log -Pattern 'total( tests)?:\s*[1-9][0-9]*' -Quiet)) {
+              Write-Host "::error::Zero tests ran for $what - the test adapter found nothing to execute. dotnet test exits 0 in this case, so this guard fails the job instead."
+              exit 1
+            }
+          }
+
           foreach ($testProj in $testProjects) {
             Write-Host "==========================================" -ForegroundColor Cyan
             Write-Host "Testing project: $($testProj.Name)" -ForegroundColor Cyan
+            $asmMatch = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+            $asmName = if ($asmMatch.Success) { $asmMatch.Groups[1].Value.Trim() } else { $testProj.BaseName }
+            $testLog = Join-Path $env:RUNNER_TEMP 'release-test.log'
             Write-Host "==========================================" -ForegroundColor Cyan
 
             # Projects that set <RequiresLinuxContainers>true</RequiresLinuxContainers> are skipped
@@ -251,12 +271,14 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" | Tee-Object -FilePath $testLog
 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
                 }
+                Assert-TestsRan $testLog $testProj.Name
+                Add-Content -Path $ranFile -Value $asmName
 
                 continue
               }
@@ -264,7 +286,8 @@ jobs:
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
 
               # Collect coverage only for .NET 5.0+ TFMs; still run tests for all frameworks
-              if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
+              $collects = $fw -match '^net([5-9]|[1-9][0-9]+)\.'
+              if ($collects) {
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --framework $fw `
@@ -273,7 +296,7 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" | Tee-Object -FilePath $testLog
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -282,7 +305,7 @@ jobs:
                   --no-build `
                   --no-restore `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" | Tee-Object -FilePath $testLog
               }
 
               if ($LASTEXITCODE -ne 0) {
@@ -293,6 +316,8 @@ jobs:
                 }
                 exit $LASTEXITCODE
               }
+              Assert-TestsRan $testLog "$fw in $($testProj.Name)"
+              if ($collects) { Add-Content -Path $ranFile -Value $asmName }
             }
             Write-Host ""
           }
@@ -305,7 +330,7 @@ jobs:
           $coverageFiles = Get-ChildItem -Path "TestResults" -Recurse -Filter "coverage.cobertura.xml" -ErrorAction SilentlyContinue
 
           if ($coverageFiles.Count -eq 0) {
-            Write-Error "❌ No coverage files found - coverage data is required to enforce the 90% threshold"
+            Write-Error "❌ No coverage files found - coverage data is required to enforce the coverage gate"
             exit 1
           }
 
@@ -322,26 +347,54 @@ jobs:
           Get-Content CoverageReport/Summary.txt
           Write-Host ""
 
-          # Parse coverage and enforce threshold per module (matching pr.yaml)
           $summaryContent = Get-Content CoverageReport/Summary.txt
-          $threshold = if ($env:CODECOV_MINIMUM) { [int]$env:CODECOV_MINIMUM } else { 90 }
+
+          # Every test assembly that ran with coverage must have a row: an assembly that ran
+          # and recorded nothing drops out of the report and the gate would pass while
+          # measuring less (same check as pr.yaml, #713).
+          $ranFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          $ran = @(Get-Content $ranFile -ErrorAction SilentlyContinue | Where-Object { $_.Trim() } | Sort-Object -Unique)
+          if ($ran.Count -eq 0) {
+            Write-Host "::error::No test assembly was recorded as having collected coverage - refusing to pass a gate that measured nothing."
+            exit 1
+          }
+          $rows = @($summaryContent | Where-Object { $_ -match '^\S' } | ForEach-Object { ($_ -split '\s+')[0] })
+          $missing = @($ran | Where-Object { $rows -notcontains $_ })
+          if ($missing.Count -gt 0) {
+            Write-Host "::error::These test assemblies ran but produced no coverage row: $($missing -join ', ')"
+            exit 1
+          }
+
+          # Parse coverage and enforce the threshold per module, matching pr.yaml: production
+          # assemblies at CODECOV_MINIMUM, assemblies built from projects under tests/ at
+          # CODECOV_TEST_MINIMUM (identified by location, never by name).
+          $threshold     = if ($env:CODECOV_MINIMUM) { [int]$env:CODECOV_MINIMUM } else { 95 }
+          $testThreshold = if ($env:CODECOV_TEST_MINIMUM) { [int]$env:CODECOV_TEST_MINIMUM } else { 100 }
+          $testAssemblies = @()
+          Get-ChildItem -Path "tests" -Recurse -File -Include *.csproj,*.vbproj,*.fsproj | ForEach-Object {
+            $m = [regex]::Match((Get-Content $_.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+            $testAssemblies += $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $_.BaseName })
+          }
           $failedModules = @()
           $coverageFound = $false
 
           foreach ($line in $summaryContent) {
-            # Match lines with module names and percentages (skip Summary line)
-            if ($line -match '^([^ ]+)\s+.*\s+(\d+(?:\.\d+)?)%$' -and $line -notmatch '^Summary') {
+            # Same parser as pr.yaml Stage 2: top-level rows only, whitespace before the final percent.
+            if ($line -match '^(\S+).*\s(\d+(?:\.\d+)?)%\s*$' -and $line -notmatch '^Summary') {
               $coverageFound = $true
               $module = $matches[1]
-              $coverage = [decimal]$matches[2]
+              $coverage = [int][math]::Floor([double]$matches[2])
+              $isTest = $testAssemblies -contains $module
+              $applies = if ($isTest) { $testThreshold } else { $threshold }
+              $kind = if ($isTest) { "test" } else { "src" }
 
-              Write-Host "Checking module: '$module' - Coverage: ${coverage}%" -ForegroundColor Cyan
+              Write-Host "Checking $kind module: '$module' - Coverage: ${coverage}%" -ForegroundColor Cyan
 
-              if ($coverage -lt $threshold) {
-                Write-Host "  ❌ FAIL: Below ${threshold}% threshold" -ForegroundColor Red
-                $failedModules += "$module (${coverage}%)"
+              if ($coverage -lt $applies) {
+                Write-Host "  ❌ FAIL: Below ${applies}% threshold" -ForegroundColor Red
+                $failedModules += "$module (${coverage}%, needs ${applies}%)"
               } else {
-                Write-Host "  ✅ PASS: Meets ${threshold}% threshold" -ForegroundColor Green
+                Write-Host "  ✅ PASS: Meets ${applies}% threshold" -ForegroundColor Green
               }
             }
           }
@@ -357,13 +410,13 @@ jobs:
             Write-Host "==========================================" -ForegroundColor Red
             Write-Host "❌ COVERAGE GATE FAILED" -ForegroundColor Red
             Write-Host "==========================================" -ForegroundColor Red
-            Write-Host "Modules below ${threshold}% coverage: $($failedModules -join ', ')" -ForegroundColor Red
+            Write-Host "Modules below their threshold: $($failedModules -join ', ')" -ForegroundColor Red
             exit 1
           }
 
           Write-Host ""
           Write-Host "==========================================" -ForegroundColor Green
-          Write-Host "✅ All modules meet ${threshold}% coverage threshold" -ForegroundColor Green
+          Write-Host "✅ All modules meet their threshold (src ${threshold}%, tests ${testThreshold}%)" -ForegroundColor Green
           Write-Host "==========================================" -ForegroundColor Green
 
       - name: Upload coverage report
