@@ -45,8 +45,8 @@ public class EnumIntegrationTests
 
         var items = new[]
         {
-            new EnumRecord { Id = 1, Status = OrderStatus.Pending, Priority = Priority.Low, Flags = LargeFlags.None },
-            new EnumRecord { Id = 2, Status = OrderStatus.Cancelled, Priority = Priority.High, Flags = LargeFlags.Big },
+            new EnumRecord { Id = 1, Status = OrderStatus.Pending, Priority = Priority.Low, Flags = LongBackedValue.None },
+            new EnumRecord { Id = 2, Status = OrderStatus.Cancelled, Priority = Priority.High, Flags = LongBackedValue.Big },
         };
 
         var sut = new SqlBulkCopyLoader<EnumRecord>(connection);

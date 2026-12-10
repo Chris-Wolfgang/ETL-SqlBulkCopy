@@ -12,5 +12,5 @@ public sealed record EnumRecord
 
     public Priority Priority { get; init; }
 
-    public LargeFlags Flags { get; init; }
+    public LongBackedValue Flags { get; init; }
 }
