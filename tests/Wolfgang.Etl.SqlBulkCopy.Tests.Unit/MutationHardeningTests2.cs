@@ -225,11 +225,15 @@ public class TypeMapMutationHardeningTests2
 
 
 
+    // The descriptor path exists only where module initializers run (NET5_0_OR_GREATER);
+    // on older TFMs these would exercise the reflection path under a descriptor name (#731).
+#if NET5_0_OR_GREATER
     [Fact]
     public void Create_from_descriptor_when_overrides_are_whitespace_falls_back_to_descriptor_names()
     {
         // BuildFromDescriptor resolves overrides with IsNullOrWhiteSpace: a
         // whitespace override must NOT win over the descriptor's own names.
+        Assert.True(GeneratedTypeMapRegistry.TryGet(typeof(BulkCopyableFixture), out _));
         var whitespaceOverride = TypeMap.Create(typeof(BulkCopyableFixture), schemaName: "   ", tableName: "   ");
         var noOverride = TypeMap.Create(typeof(BulkCopyableFixture));
 
@@ -262,4 +266,5 @@ public class TypeMapMutationHardeningTests2
         Assert.True(map.IsMappedToTable);
         Assert.False(string.IsNullOrEmpty(map.QualifiedTableName));
     }
+#endif
 }

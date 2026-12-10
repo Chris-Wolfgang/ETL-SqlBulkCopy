@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <IsPackable>false</IsPackable>
-    <!-- Needs Linux containers (Testcontainers). Marker for workflows that run container-backed suites only on Linux runners; nothing reads it until that workflow change is synced. -->
+    <!-- Needs Linux containers (Testcontainers). Read by pr.yaml Stages 4-5, release.yaml and scripts/build-pr.ps1 to skip this suite where Linux containers cannot run. -->
     <RequiresLinuxContainers>true</RequiresLinuxContainers>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <NoWarn>$(NoWarn);NU1701</NoWarn>

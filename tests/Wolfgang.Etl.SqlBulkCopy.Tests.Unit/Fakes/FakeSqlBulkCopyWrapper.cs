@@ -9,6 +9,7 @@ internal sealed class FakeSqlBulkCopyWrapper : ISqlBulkCopyWrapper
 {
     private readonly List<(string Source, string Destination)> _columnMappings = new();
     private readonly List<int> _batchRowCounts = new();
+    private readonly List<object?[]> _rows = new();
 
 
 
@@ -29,6 +30,13 @@ internal sealed class FakeSqlBulkCopyWrapper : ISqlBulkCopyWrapper
 
     public IReadOnlyList<int> BatchRowCounts => _batchRowCounts;
 
+    /// <summary>
+    /// Every row the reader produced, one value per field (<see cref="System.DBNull"/> read as
+    /// <see langword="null"/>). Reading the cells runs the column getters and enum converters,
+    /// as SqlBulkCopy does, so tests can assert the values written, not just the counts (#729).
+    /// </summary>
+    public IReadOnlyList<object?[]> Rows => _rows;
+
 
 
     public void AddColumnMapping(string sourceColumn, string destinationColumn)
@@ -48,6 +56,13 @@ internal sealed class FakeSqlBulkCopyWrapper : ISqlBulkCopyWrapper
         var rowCount = 0;
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
+            var row = new object?[reader.FieldCount];
+            for (var i = 0; i < row.Length; i++)
+            {
+                row[i] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+            }
+
+            _rows.Add(row);
             rowCount++;
         }
 
