@@ -751,12 +751,13 @@ jobs:
           fetch-depth: 0
 
       - name: Run gitleaks
-        # CLI rather than gitleaks-action, matching pr.yaml. Pinned version with
-        # a SHA-256 checksum so a compromised release asset cannot slip through.
+        # CLI rather than gitleaks-action, matching pr.yaml (same version, checksum and
+        # command; keep them in step when bumping). Pinned version with a SHA-256
+        # checksum so a compromised release asset cannot slip through.
         shell: bash
         run: |
-          GITLEAKS_VERSION="8.24.0"
-          GITLEAKS_SHA256="cb49b7de5ee986510fe8666ca0273a6cc15eb82571f2f14832c9e8920751f3a4"
+          GITLEAKS_VERSION="8.30.1"
+          GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
           mkdir -p "$HOME/.local/bin"
           TARBALL="$(mktemp)"
           curl -sSfL -o "$TARBALL" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
@@ -764,7 +765,9 @@ jobs:
           tar xzf "$TARBALL" -C "$HOME/.local/bin" gitleaks
           rm -f "$TARBALL"
           export PATH="$HOME/.local/bin:$PATH"
-          gitleaks detect --source . --verbose --redact
+          # Same command as pr.yaml: `gitleaks git` (8.19+) replaces the deprecated
+          # `detect --source` and scans the full history of the checkout.
+          gitleaks git --verbose --redact .
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
