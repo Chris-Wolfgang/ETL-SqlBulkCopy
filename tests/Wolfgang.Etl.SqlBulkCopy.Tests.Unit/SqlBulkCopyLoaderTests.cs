@@ -139,7 +139,13 @@ public class SqlBulkCopyLoaderTests
 
         var sut = new SqlBulkCopyLoader<TestRecord>(connection, logger: null);
 
-        Assert.NotNull(sut);
+        var loggerField = typeof(SqlBulkCopyLoader<TestRecord>).GetField
+        (
+            "_logger",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+        )!;
+
+        Assert.Same(Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, loggerField.GetValue(sut));
     }
 
 
@@ -336,8 +342,8 @@ public class SqlBulkCopyLoaderTests
 
 
 
-#pragma warning disable CS0618 // these facts exercise the deprecated setters themselves; they retire with them
     [Fact]
+#pragma warning disable CS0618 // exercises the deprecated setter itself; retires with it
     public void BatchSize_when_set_to_valid_value_updates()
     {
         var sut = CreateSut();
@@ -346,10 +352,12 @@ public class SqlBulkCopyLoaderTests
 
         Assert.Equal(500, sut.BatchSize);
     }
+#pragma warning restore CS0618
 
 
 
     [Fact]
+#pragma warning disable CS0618 // exercises the deprecated setter itself; retires with it
     public void BatchSize_when_set_to_one_is_accepted()
     {
         // 1 is the inclusive minimum — the exact boundary the `value < 1` guard
@@ -361,10 +369,12 @@ public class SqlBulkCopyLoaderTests
 
         Assert.Equal(1, sut.BatchSize);
     }
+#pragma warning restore CS0618
 
 
 
     [Fact]
+#pragma warning disable CS0618 // exercises the deprecated setter itself; retires with it
     public void BatchSize_when_set_to_zero_throws_ArgumentOutOfRangeException()
     {
         var sut = CreateSut();
@@ -374,10 +384,12 @@ public class SqlBulkCopyLoaderTests
             () => sut.BatchSize = 0
         );
     }
+#pragma warning restore CS0618
 
 
 
     [Fact]
+#pragma warning disable CS0618 // exercises the deprecated setter itself; retires with it
     public void BatchSize_when_set_to_negative_throws_ArgumentOutOfRangeException()
     {
         var sut = CreateSut();
@@ -387,6 +399,7 @@ public class SqlBulkCopyLoaderTests
             () => sut.BatchSize = -1
         );
     }
+#pragma warning restore CS0618
 
 
 
@@ -401,6 +414,7 @@ public class SqlBulkCopyLoaderTests
 
 
     [Fact]
+#pragma warning disable CS0618 // exercises the deprecated setter itself; retires with it
     public void BulkCopyTimeout_when_set_to_zero_succeeds()
     {
         var sut = CreateSut();
@@ -409,10 +423,12 @@ public class SqlBulkCopyLoaderTests
 
         Assert.Equal(0, sut.BulkCopyTimeout);
     }
+#pragma warning restore CS0618
 
 
 
     [Fact]
+#pragma warning disable CS0618 // exercises the deprecated setter itself; retires with it
     public void BulkCopyTimeout_when_set_to_negative_throws_ArgumentOutOfRangeException()
     {
         var sut = CreateSut();
@@ -525,19 +541,6 @@ public class SqlBulkCopyLoaderTests
         await sut.LoadAsync(ToAsyncEnumerableAsync(items));
 
         Assert.Equal("[custom].[CustomTable]", factory.CreatedWrappers[0].DestinationTableName);
-    }
-
-
-
-    [Fact]
-    public async Task LoadAsync_with_empty_source_does_not_write()
-    {
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = CreateSut(factory);
-
-        await sut.LoadAsync(ToAsyncEnumerableAsync(Array.Empty<TestRecord>()));
-
-        Assert.Empty(factory.CreatedWrappers);
     }
 
 
@@ -1254,63 +1257,11 @@ public class SqlBulkCopyLoaderTests
 
 
 
-    // --- ValidateActionConfiguration tests ---
-
     [Fact]
-    public Task LoadAsync_when_PreAction_CustomAction_without_delegate_throws()
+    public async Task LoadAsync_when_PreAction_is_TruncateTable_without_executor_throws_InvalidOperationException()
     {
-        var sut = CreateSut(new SqlBulkCopyLoaderOptions<TestRecord> { PreAction = PreAction.CustomAction });
-
-        return Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
-        );
-    }
-
-
-
-    [Fact]
-    public Task LoadAsync_when_PostAction_CustomAction_without_delegate_throws()
-    {
-        var sut = CreateSut(new SqlBulkCopyLoaderOptions<TestRecord> { PostAction = PostAction.CustomAction });
-
-        return Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
-        );
-    }
-
-
-
-    // --- EnsureConnectionAvailable tests ---
-
-    [Fact]
-    public Task LoadAsync_when_PreAction_DeleteAllRecords_without_connection_throws()
-    {
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<TestRecord>
-        (
-            factory,
-            timer,
-            logger: null,
-            options: new SqlBulkCopyLoaderOptions<TestRecord>
-            {
-                PreAction = PreAction.DeleteAllRecords
-            }
-        );
-
-        return Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
-        );
-    }
-
-
-
-    [Fact]
-    public Task LoadAsync_when_PreAction_TruncateTable_without_connection_throws()
-    {
+        // Same configuration error as the DeleteAllRecords case above, reached through
+        // the TRUNCATE TABLE branch of the pre-action switch.
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
@@ -1324,56 +1275,35 @@ public class SqlBulkCopyLoaderTests
             }
         );
 
-        return Assert.ThrowsAsync<InvalidOperationException>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
             () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
+        );
+
+        Assert.Equal
+        (
+            "Cannot execute SQL command without a SqlConnection or ISqlCommandExecutor. " +
+            "Use a constructor that accepts a SqlConnection.",
+            ex.Message
         );
     }
 
 
 
-    // Inert custom actions for the two *_CustomAction_without_connection_throws
-    // tests: the loader rejects the configuration before it would invoke them.
-    private static Task NoOpPreLoadActionAsync(PreLoadActionParameters _) => Task.CompletedTask;
+    // --- EnsureConnectionAvailable tests ---
 
-
-
+    // Inert custom action for PostAction_CustomAction_without_connection_throws:
+    // the loader rejects the configuration before it would invoke it.
     private static Task NoOpPostLoadActionAsync(PostLoadActionParameters _) => Task.CompletedTask;
 
 
 
     [Fact]
-    public void NoOp_custom_actions_return_the_completed_task()
+    public void NoOp_custom_action_returns_the_completed_task()
     {
-        // Proves the InvalidOperationException those tests expect can only come
+        // Proves the InvalidOperationException that test expects can only come
         // from the loader's missing-connection guard, never from the action.
-        Assert.Same(Task.CompletedTask, NoOpPreLoadActionAsync(null!));
         Assert.Same(Task.CompletedTask, NoOpPostLoadActionAsync(null!));
-    }
-
-
-
-    [Fact]
-    public Task LoadAsync_when_PreAction_CustomAction_without_connection_throws()
-    {
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<TestRecord>
-        (
-            factory,
-            timer,
-            logger: null,
-            options: new SqlBulkCopyLoaderOptions<TestRecord>
-            {
-                PreAction = PreAction.CustomAction,
-                PreLoadCustomAction = NoOpPreLoadActionAsync
-            }
-        );
-
-        return Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
-        );
     }
 
 

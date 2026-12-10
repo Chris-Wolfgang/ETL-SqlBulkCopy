@@ -187,21 +187,6 @@ public class LoaderMutationHardeningTests
 public class TypeMapMutationHardeningTests
 {
     [Fact]
-    public void Create_when_property_is_directly_typed_IEnumerable_detects_nested_table()
-    {
-        // The type is declared as IEnumerable<ChildRecord> directly. Type.GetInterfaces()
-        // does NOT include the type itself, so the direct IsGenericType/IEnumerable<>
-        // check is the only path that finds the element type — dropping it would
-        // mis-detect this property as a non-collection and lose the nested table.
-        var map = TypeMap.Create(typeof(ParentWithIEnumerableChildren));
-
-        var nested = Assert.Single(map.NestedTables);
-        Assert.Equal("ChildRecords", nested.ChildTypeMap.TableName);
-    }
-
-
-
-    [Fact]
     public void Create_when_schema_and_table_overrides_are_whitespace_shares_cache_instance_with_null()
     {
         // Whitespace/empty overrides are normalized to null so ("   "), ("") and

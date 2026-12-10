@@ -198,7 +198,6 @@ public class LoaderWritePathMutationHardeningTests
     // A batch only holds more rows than BatchSize when the deprecated setter lowers BatchSize
     // after the rows were buffered; the loader then splits the batch, and the last chunk is
     // the remainder. The mutant sizes that chunk at BatchSize and reads past the batch.
-#pragma warning disable CS0618 // the deprecated setter is the only way to change BatchSize mid-load
     [Fact]
     public async Task LoadAsync_when_BatchSize_is_lowered_mid_load_splits_the_pending_batch_with_a_remainder()
     {
@@ -221,6 +220,7 @@ public class LoaderWritePathMutationHardeningTests
 
 
 
+#pragma warning disable CS0618 // the deprecated setter is the only way to change BatchSize mid-load
     private static async IAsyncEnumerable<TestRecord> LowerBatchSizeAfterLastItemAsync
     (
         SqlBulkCopyLoader<TestRecord> sut,

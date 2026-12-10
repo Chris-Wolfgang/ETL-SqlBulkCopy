@@ -69,13 +69,28 @@ public class BulkCopyAccessorGeneratorTests
         var property = typeof(BulkCopyableFixture).GetProperty(nameof(BulkCopyableFixture.Id))!;
 
         var columnMap = new ColumnMap(property, ordinal: 0);
-        var value = columnMap.GetValue(new BulkCopyableFixture { Id = 123 });
 
-        // The generated getter and the reflection fallback return the same
-        // value; this asserts the read path is correct end-to-end. That the
-        // generated path was taken is proven by
-        // Generator_registers_a_getter_for_each_mappable_property.
-        Assert.Equal(123, value);
+        // The generated getter and the reflection fallback return the same value,
+        // so the value alone cannot tell the paths apart: the ColumnMap must hold
+        // the very delegate the generated module initializer registered.
+        Assert.True
+        (
+            GeneratedAccessorRegistry.TryGetGetter
+            (
+                typeof(BulkCopyableFixture),
+                nameof(BulkCopyableFixture.Id),
+                out var generated
+            )
+        );
+        var getterField = typeof(ColumnMap).GetField
+        (
+            "_getter",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+        )!;
+
+        Assert.Same(generated, getterField.GetValue(columnMap));
+
+        Assert.Equal(123, columnMap.GetValue(new BulkCopyableFixture { Id = 123 }));
     }
 
 

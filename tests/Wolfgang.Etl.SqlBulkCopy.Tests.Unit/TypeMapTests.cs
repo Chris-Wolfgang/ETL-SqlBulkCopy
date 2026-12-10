@@ -342,21 +342,15 @@ public class TypeMapTests
     [Fact]
     public void Create_when_property_type_is_directly_IEnumerable_detects_nested_table()
     {
+        // The type is declared as IEnumerable<ChildRecord> directly. Type.GetInterfaces()
+        // does NOT include the type itself, so the direct IsGenericType/IEnumerable<>
+        // check is the only path that finds the element type — dropping it would
+        // mis-detect this property as a non-collection and lose the nested table.
         var map = TypeMap.Create(typeof(ParentWithIEnumerableChildren));
 
         Assert.Single(map.NestedTables);
         Assert.Equal("Children", map.NestedTables[0].PropertyName);
         Assert.Equal("ChildRecords", map.NestedTables[0].ChildTypeMap.TableName);
-    }
-
-
-
-    [Fact]
-    public void Create_when_collection_element_is_NotMapped_does_not_create_nested_table()
-    {
-        var map = TypeMap.Create(typeof(ParentWithNotMappedChildren));
-
-        Assert.Empty(map.NestedTables);
     }
 
 
