@@ -10,10 +10,7 @@
 // Case count follows the suite's CsCheck_Iter (set by fuzz.yaml for the scheduled
 // run), so both libraries run the same number of cases; 100 when it is unset.
 
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using FsCheck;
 using FsCheck.Fluent;
 using Xunit;
