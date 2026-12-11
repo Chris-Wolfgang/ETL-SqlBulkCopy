@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Reflection.Emit;
 using System.Threading.Tasks;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
@@ -14,7 +12,8 @@ namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit;
 /// <summary>
 /// Fourth batch of mutation-hardening tests (#414). Each test pins behaviour that a surviving
 /// Stryker mutant of the current code left unobserved: log-only messages, empty-batch writes,
-/// per-load state reset, custom-action dispatch and the exact guard-clause exceptions.
+/// per-load state reset and custom-action dispatch. (The exact
+/// guard-clause exceptions of <see cref="ReflectionHelpers"/> are pinned in <c>ReflectionHelpersTests</c>.)
 /// </summary>
 public class MutationHardeningTests4
 {
@@ -231,85 +230,5 @@ public class MutationHardeningTests4
 
         Assert.Contains("Batch 1 written with 2 items.", logger.Entries);
         Assert.DoesNotContain(logger.Entries, e => e.StartsWith("Batch 3 ", StringComparison.Ordinal));
-    }
-
-
-
-    // --- Guard clauses: exact parameter and message ---
-
-    // A property with only a setter cannot be written in C# without tripping analyzers, so the
-    // fixture type is emitted at run time. The indexer comes from a BCL type.
-    private static PropertyInfo CreateSetOnlyProperty()
-    {
-        var assembly = AssemblyBuilder.DefineDynamicAssembly
-        (
-            new AssemblyName("SetOnlyFixture"),
-            AssemblyBuilderAccess.Run
-        );
-        var type = assembly
-            .DefineDynamicModule("SetOnlyFixture")
-            .DefineType("SetOnlySample", TypeAttributes.Public);
-        var field = type.DefineField("_value", typeof(string), FieldAttributes.Private);
-        var property = type.DefineProperty("SetOnly", PropertyAttributes.None, typeof(string), null);
-        var setter = type.DefineMethod
-        (
-            "set_SetOnly",
-            MethodAttributes.Public | MethodAttributes.SpecialName | MethodAttributes.HideBySig,
-            null,
-            new[] { typeof(string) }
-        );
-        var il = setter.GetILGenerator();
-        il.Emit(OpCodes.Ldarg_0);
-        il.Emit(OpCodes.Ldarg_1);
-        il.Emit(OpCodes.Stfld, field);
-        il.Emit(OpCodes.Ret);
-        property.SetSetMethod(setter);
-
-        var created = type.CreateType();
-        Assert.NotNull(created);
-
-        return created.GetProperty("SetOnly")!;
-    }
-
-
-
-    [Fact]
-    public void CompilePropertyGetter_when_property_has_no_getter_names_the_property_and_parameter()
-    {
-        var ex = Assert.Throws<ArgumentException>
-        (
-            () => ReflectionHelpers.CompilePropertyGetter(CreateSetOnlyProperty())
-        );
-
-        Assert.Equal("propertyInfo", ex.ParamName);
-        Assert.Contains("'SetOnly' has no readable getter", ex.Message, StringComparison.Ordinal);
-    }
-
-
-
-    [Fact]
-    public void CompilePropertyGetter_when_property_is_an_indexer_names_the_property_and_parameter()
-    {
-        var ex = Assert.Throws<ArgumentException>
-        (
-            () => ReflectionHelpers.CompilePropertyGetter(typeof(List<int>).GetProperty("Item")!)
-        );
-
-        Assert.Equal("propertyInfo", ex.ParamName);
-        Assert.Contains("'Item' is an indexer", ex.Message, StringComparison.Ordinal);
-    }
-
-
-
-    [Fact]
-    public void CompileEnumToUnderlyingConverter_when_type_is_not_an_enum_names_the_type_and_parameter()
-    {
-        var ex = Assert.Throws<ArgumentException>
-        (
-            () => ReflectionHelpers.CompileEnumToUnderlyingConverter(typeof(int))
-        );
-
-        Assert.Equal("enumType", ex.ParamName);
-        Assert.Contains("'Int32' is not an enum", ex.Message, StringComparison.Ordinal);
     }
 }

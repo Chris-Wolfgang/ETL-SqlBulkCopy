@@ -54,54 +54,11 @@ public class BoundaryCoverageTests
 
 
     [Fact]
-    public async Task LoadAsync_when_cancelled_during_nested_traversal_throws_OperationCanceledException()
-    {
-        // WriteNestedTableStreamingAsync polls the token at both the parent and
-        // child boundaries. The root loop's check is covered by the TestKit
-        // contract base, but neither nested check had a test.
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<ParentRecord>
-        (
-            factory,
-            new ManualProgressTimer(),
-            logger: null,
-            options: new SqlBulkCopyLoaderOptions<ParentRecord>
-            {
-                BatchSize = 1
-            }
-        );
-
-        using var cts = new CancellationTokenSource();
-
-        var parents = Enumerable.Range(1, 50)
-            .Select(i => new ParentRecord
-            {
-                ParentId = i,
-                Name = $"p{i}",
-                Children = Enumerable.Range(1, 20)
-                    .Select(c => new ChildRecord { ChildId = c, Description = $"c{c}" })
-                    .ToList()
-            })
-            .ToList();
-
-        // Cancel immediately: the loader must observe the token rather than run
-        // the whole graph to completion.
-        cts.Cancel();
-
-        await Assert.ThrowsAnyAsync<OperationCanceledException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(parents), cts.Token)
-        );
-    }
-
-
-
-    [Fact]
     public async Task LoadAsync_when_not_cancelled_writes_every_parent_and_child_row()
     {
-        // Counterpart to the cancellation test above: the same nested graph, fed
-        // through the same async source, runs to completion when nothing cancels,
-        // so the cancellation test's exception is down to the token alone.
+        // Baseline for the nested-traversal cancellation checks (pinned by
+        // LoaderWritePathMutationHardeningTests): with nothing cancelling, a
+        // nested graph runs to completion and every row is written.
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (

@@ -90,14 +90,30 @@ public class LoaderIntegrationTests
         await using var connection = await _fixture.OpenConnectionAsync();
         await CreateWidgetsTableAsync(connection);
 
-        var sut = new SqlBulkCopyLoader<WidgetRecord>
-        (
-            connection,
-            SqlBulkCopyOptions.Default,
-            transaction: null
-        );
+        using (var transaction = (SqlTransaction)await connection.BeginTransactionAsync())
+        {
+            var sut = new SqlBulkCopyLoader<WidgetRecord>
+            (
+                connection,
+                SqlBulkCopyOptions.Default,
+                transaction
+            );
 
-        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new WidgetRecord { Id = 1, Name = "X", Price = 1m } }));
+            // SqlBulkCopy on a connection with an open transaction fails unless it is
+            // enlisted in that transaction, so a loader that dropped the argument throws here.
+            await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new WidgetRecord { Id = 1, Name = "X", Price = 1m } }));
+
+            // The row is visible inside the transaction before it commits.
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = "SELECT COUNT(*) FROM [dbo].[Widgets]";
+
+                Assert.Equal(1, (int)(await command.ExecuteScalarAsync())!);
+            }
+
+            await transaction.CommitAsync();
+        }
 
         Assert.Equal(1, await TestSchema.CountRowsAsync(connection, "[dbo].[Widgets]"));
     }

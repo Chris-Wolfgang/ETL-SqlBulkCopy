@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Single modern TFM on purpose, like Tests.DocExamples: these tests drive the
+         [BulkCopyable] source generator through Roslyn's CSharpGeneratorDriver over
+         in-memory source, resolving framework references from the running runtime's
+         TRUSTED_PLATFORM_ASSEMBLIES. That needs neither the 14-TFM matrix of
+         Tests.Unit nor .NET Framework, where there is no such list (#734). -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <!-- The generator itself pins Microsoft.CodeAnalysis.CSharp 4.11.0 as a compatibility
+         floor for consumers' compilers (see its csproj). The test host may run a newer
+         Roslyn, and uses the same version as Tests.DocExamples. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The generator as an ordinary assembly reference, so the tests can instantiate
+         BulkCopyAccessorGenerator and hand it to CSharpGeneratorDriver. -->
+    <ProjectReference Include="..\..\src\Wolfgang.Etl.SqlBulkCopy.SourceGenerator\Wolfgang.Etl.SqlBulkCopy.SourceGenerator.csproj" />
+    <!-- The runtime library, whose assembly is the MetadataReference that gives the
+         in-memory compilations BulkCopyableAttribute and the registries the generated
+         code calls. -->
+    <ProjectReference Include="..\..\src\Wolfgang.Etl.SqlBulkCopy\Wolfgang.Etl.SqlBulkCopy.csproj" />
+  </ItemGroup>
+
+</Project>

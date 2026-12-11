@@ -4,12 +4,13 @@ This guide explains how to configure a repository to use the standard `release.y
 
 ## Overview
 
-The release workflow triggers when you **publish a GitHub Release** and implements a comprehensive validation and automatic deployment process that:
+The release workflow triggers when you **push a `v*` tag** (`push: tags: ['v*']`) and implements a comprehensive validation and automatic deployment process that:
 - ✅ Tests all target frameworks per test project on Windows
 - ✅ Enforces the coverage gate: 95% line coverage for production assemblies, 100% for test assemblies
 - ✅ Validates NuGet package integrity with smoke tests
 - ✅ Automatically publishes to NuGet.org after validation passes
 - ✅ Eliminates duplicate build work for faster releases
+- ✅ Attaches every asset to a **draft** release and only then publishes it, so the release is complete before it becomes immutable
 
 ## Required Configuration
 
@@ -54,16 +55,13 @@ Ensure the following settings are enabled:
 
 ## Testing the Release Workflow
 
-After completing the setup, test the workflow by creating a GitHub Release:
+After completing the setup, test the workflow by pushing a prerelease tag. The tag has to match the csproj: set `<Version>0.0.1-test</Version>` under `src/` and tag `v0.0.1-test`, or the run stops at the version check.
 
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create a tag (e.g., `v0.0.1-test`)
-4. Add a title and description (optional for a test)
-5. Check **"Set as a pre-release"** for test releases
-6. Click **"Publish release"**
-
-The workflow triggers automatically when the release is published.
+1. Push the tag. `release.yaml` triggers on `push: tags: ['v*']`, attaches the assets to a draft release, and only then publishes it. Either:
+   - **CLI:** `git tag v0.0.1-test origin/main` then `git push origin v0.0.1-test`. The workflow creates the draft with generated notes.
+   - **UI notes first:** on the **Releases** page choose **Draft a new release**, enter the tag targeting `main`, write the title and notes, and click **Save draft** (*not* **Publish release**). Then push the tag as above; the workflow reuses your draft and appends the generated notes.
+2. Do **not** click **Publish release** in the UI. A release published from the UI fails the first step of `validate-release` by design: an immutable release cannot take assets after it is published.
+3. A tag containing `-` (such as `v0.0.1-test`) is published as a prerelease and never marked latest.
 
 ### Expected Workflow Behavior
 
@@ -87,13 +85,14 @@ The workflow triggers automatically when the release is published.
 Additional jobs run alongside these: `verify-docs-build`, `aot-smoke` (calls `aot-smoke.yaml`; a
 release gate — `publish-nuget` depends on it), `trigger-docs` (builds and deploys
 the versioned documentation), `attest-build-provenance` (SLSA provenance
-attestation via Sigstore), and `update-release-artifacts`.
+attestation via Sigstore), and `update-release-artifacts` (attaches the packages, SBOM, reproducible-build manifest and zipped
+coverage report to the draft release, then publishes it and reports whether it is immutable).
 
 ### Monitoring the Workflow
 
 - **Actions Tab:** Shows workflow progress in real-time
 - **Artifacts:** Each job uploads artifacts (coverage reports, packages)
-- **Releases:** Check the Releases page after successful completion
+- **Releases:** the assets are attached to the draft release by `update-release-artifacts`, which then publishes it
 
 ## Troubleshooting
 
@@ -106,7 +105,7 @@ attestation via Sigstore), and `update-release-artifacts`.
    repository owner, name, **and** workflow file (`release.yaml`).
 2. Confirm the job still declares `permissions: id-token: write` — without it no
    OIDC token is issued.
-3. Re-run the workflow from the Actions tab (do not re-publish the release).
+3. Re-run the workflow from the Actions tab (do not re-push the tag or publish the release from the UI).
 
 There is no API-key secret involved, so "secret not configured" is not a failure
 mode of this pipeline.
@@ -119,7 +118,7 @@ mode of this pipeline.
 1. Check the test logs for framework-specific issues
 2. Fix compatibility issues in your code
 3. Test locally: `dotnet test --framework net462`
-4. Push fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Push the fix, then delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Coverage Below the Threshold (95% production, 100% test assemblies)
 
@@ -129,7 +128,7 @@ mode of this pipeline.
 1. Review `CoverageReport/Summary.txt` artifact
 2. Add tests for uncovered code paths
 3. Ensure tests run on all frameworks
-4. Push fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Push the fix, then delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
 
 ### Smoke Test Fails to Install Package
 
@@ -139,11 +138,17 @@ mode of this pipeline.
 1. Check package dependencies in `.csproj`
 2. Verify framework compatibility in `<TargetFrameworks>`
 3. Test locally: `dotnet pack` then try installing in a test project
-4. Fix packaging issues and re-publish the release (or re-run the workflow from the Actions tab)
+4. Fix the packaging issue, then delete the draft release and the tag, then push the tag again on the fixed commit (re-running the workflow only rebuilds the old tagged commit)
+
+### Assets Not Attached to the Release
+
+**Problem:** `update-release-artifacts` fails with "already published", or `validate-release` fails at its first step.
+
+**Solution:** The workflow only uploads to a *draft*. Either failure means the release was published before the workflow attached the assets (for example with **Publish release** in the UI); an immutable release cannot take assets after that. Delete the release and the tag, then push the tag again. Turn on **Immutable releases** (Settings → General → Releases) so the publish step reports the release as immutable.
 
 ## Production Release Checklist
 
-Before creating a production GitHub Release (e.g., `v1.0.0`):
+Before pushing a production release tag (e.g., `v1.0.0`):
 
 - [ ] All tests pass on all platforms (pr.yaml workflow)
 - [ ] Code coverage meets the gate (95% production, 100% test assemblies)
@@ -155,11 +160,9 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 - [ ] Local tests pass: `dotnet test --configuration Release`
 
 **Create a production release:**
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create the version tag (e.g., `v1.0.0`) targeting `main`
-4. Add a title and release notes
-5. Click **"Publish release"**
+1. Push the tag: `git tag v1.0.0 origin/main` then `git push origin v1.0.0`. The workflow creates a draft release with generated notes, attaches the assets and publishes it as latest.
+2. To write the notes yourself first: on the **Releases** page choose **Draft a new release**, enter the tag `v1.0.0` targeting `main`, add a title and notes (the new CHANGELOG section is a good body) and click **Save draft**. Then push the tag as in step 1; the workflow reuses your draft.
+3. Never click **"Publish release"** in the UI — the workflow publishes the release itself once the assets are attached.
 
 **After workflow completes:**
 - [ ] Verify packages appear on NuGet.org
@@ -170,7 +173,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  Trigger: Published GitHub Release                          │
+│  Trigger: push of a v* tag (git push origin vX.Y.Z)         │
 └─────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -209,7 +212,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 | **Code Coverage** | Not enforced | 95% gate (100% for test assemblies) |
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
-| **GitHub Releases** | Not used as trigger | Workflow triggered by published release |
+| **GitHub Releases** | Not used as trigger | Tag push; assets attached to a draft, then published (immutable-ready) |
 | **Build Efficiency** | Duplicate builds in each job | Build once per job with dependencies |
 | **Test Logging** | No logger parameter | Console logging with verbosity |
 | **Permissions** | Read-only | Write access for releases |

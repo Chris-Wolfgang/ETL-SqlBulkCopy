@@ -270,7 +270,7 @@ docfx build     # Build HTML documentation
 # Documentation is generated in docfx_project/_site
 ```
 
-The documentation is built and deployed to GitHub Pages when a release is published (`release.yaml` calls `docfx.yaml`), or on demand by running `docfx.yaml` from the Actions tab. A plain push to `main` does not redeploy it.
+The documentation is built and deployed to GitHub Pages when a `v*` release tag is pushed (`release.yaml` calls `docfx.yaml`), or on demand by running `docfx.yaml` from the Actions tab. A plain push to `main` does not redeploy it.
 
 **Local Preview:**
 ```bash
