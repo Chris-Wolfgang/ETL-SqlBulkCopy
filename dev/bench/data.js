@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796916084187,
+  "lastUpdate": 1796958437258,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4680,6 +4680,78 @@ window.BENCHMARK_DATA = {
             "value": 9568.405548095703,
             "unit": "ns",
             "range": "± 45.606257073521554"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1147e608d940cebd13155a3ee819f78181de8bb5",
+          "message": "fix!: built-in pre-actions clear nested-collection tables too (#606) (#808)\n\nPreAction.DeleteAllRecords and PreAction.TruncateTable cleared only the\ndestination table, so a re-run truncate-and-load job duplicated child rows\nand a child FK to the parent made the parent clear fail. They now issue one\nstatement per table the load writes, children before parents, each table\nonce, and work on a [NotMapped] root that only carries nested collections.\n\nTRUNCATE still cannot clear a table an FK references; the docs point FK\nschemas to DeleteAllRecords, and an integration test pins SQL Server's\nrefusal (error 4712).\n\nCloses #606\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-10T22:04:22-05:00",
+          "tree_id": "6bfb2773bc6bb462884b2ee6f9058af9d02d0d64",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/1147e608d940cebd13155a3ee819f78181de8bb5"
+        },
+        "date": 1796958434540,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 67438.64725748698,
+            "unit": "ns",
+            "range": "± 419.32702525937964"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 6180147.328125,
+            "unit": "ns",
+            "range": "± 21510.280237429757"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 6.158600429693858,
+            "unit": "ns",
+            "range": "± 0.13058829000309521"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.5398264899849892,
+            "unit": "ns",
+            "range": "± 0.004538255442981968"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 11.696726699670156,
+            "unit": "ns",
+            "range": "± 0.10382243114994241"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 5.815728177626927,
+            "unit": "ns",
+            "range": "± 0.22774256815300545"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 1.666466772556305,
+            "unit": "ns",
+            "range": "± 0.028941518097724873"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 10354.855021158854,
+            "unit": "ns",
+            "range": "± 914.5491369097263"
           }
         ]
       }
