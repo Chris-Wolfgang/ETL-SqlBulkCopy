@@ -1,0 +1,3 @@
+type: breaking
+
+A public, readable property that is not `[NotMapped]` and whose type is not a supported column type (for example `uint`, `ulong`, a `uint`-backed enum, `Uri`, `char[]`, a single complex object, or a collection of a struct, interface, `string` or `[NotMapped]` class) now makes building the column map throw `InvalidOperationException` naming the type and the properties, on both the reflection and the `[BulkCopyable]` paths. Until now such properties were skipped and logged as warning event 107, which is removed. To migrate, mark each named property `[NotMapped]` or change it to a supported type.

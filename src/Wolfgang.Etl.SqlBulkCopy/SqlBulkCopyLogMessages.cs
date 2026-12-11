@@ -108,13 +108,8 @@ internal static class SqlBulkCopyLogMessages
 
 
 
-    private static readonly Action<ILogger, string, string, Exception?> UnsupportedPropertiesSkippedMessage =
-        LoggerMessage.Define<string, string>
-        (
-            LogLevel.Warning,
-            new EventId(107, nameof(UnsupportedPropertiesSkipped)),
-            "Type '{RecordType}' has properties that are not loaded because their type is not a supported column type: {PropertyNames}. Mark them [NotMapped] to exclude them explicitly."
-        );
+    // Event 107 (UnsupportedPropertiesSkipped) is retired: since #658 building the map
+    // throws for an unsupported property type instead of skipping it. Do not reuse the id.
 
 
 
@@ -157,9 +152,6 @@ internal static class SqlBulkCopyLogMessages
 
     internal static void ExecutingPostAction(ILogger logger, string postAction, Exception? exception) =>
         ExecutingPostActionMessage(logger, postAction, exception);
-
-    internal static void UnsupportedPropertiesSkipped(ILogger logger, string recordType, string propertyNames, Exception? exception) =>
-        UnsupportedPropertiesSkippedMessage(logger, recordType, propertyNames, exception);
 
     internal static void MappedTypeHasNoColumns(ILogger logger, string recordType, string tableName, Exception? exception) =>
         MappedTypeHasNoColumnsMessage(logger, recordType, tableName, exception);

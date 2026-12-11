@@ -66,12 +66,10 @@ internal sealed class TypeMap
         string tableName,
         IReadOnlyList<ColumnMap> columns,
         IReadOnlyList<NestedTableMap> nestedTables,
-        bool isMappedToTable,
-        IReadOnlyList<string> skippedPropertyNames
+        bool isMappedToTable
     )
     {
         RecordType = recordType;
-        SkippedPropertyNames = skippedPropertyNames;
         SchemaName = schemaName;
         TableName = tableName;
         Columns = columns;
@@ -109,16 +107,6 @@ internal sealed class TypeMap
     /// Gets the record type this map describes.
     /// </summary>
     public Type RecordType { get; }
-
-
-
-    /// <summary>
-    /// Gets the names of the public readable, non-<c>[NotMapped]</c> properties that map to
-    /// neither a column nor a nested table because their type is not supported (#601).
-    /// The loader logs one warning per record type naming them; the map is still built.
-    /// Empty for a type marked <see cref="NotMappedAttribute"/>, whose properties are never columns.
-    /// </summary>
-    public IReadOnlyList<string> SkippedPropertyNames { get; }
 
 
 
@@ -193,7 +181,9 @@ internal sealed class TypeMap
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// Thrown when a circular type reference is detected (e.g., a self-referential
-    /// or mutually-recursive collection property).
+    /// or mutually-recursive collection property), or when a mapped type has a public
+    /// readable, non-<c>[NotMapped]</c> property whose type is not a supported column type
+    /// and is not a collection of a mappable class (#658).
     /// </exception>
     [UnconditionalSuppressMessage
     (
@@ -259,6 +249,8 @@ internal sealed class TypeMap
         var schema = schemaOverride ?? descriptor.SchemaName;
         var table = tableOverride ?? descriptor.TableName;
 
+        ThrowIfPropertiesSkipped(type, descriptor.SkippedPropertyNames);
+
         var columns = new ColumnMap[descriptor.Columns.Count];
         for (var i = 0; i < descriptor.Columns.Count; i++)
         {
@@ -292,8 +284,7 @@ internal sealed class TypeMap
             table,
             columns,
             nestedTables,
-            isMappedToTable: true,
-            descriptor.SkippedPropertyNames
+            isMappedToTable: true
         );
     }
 
@@ -306,7 +297,9 @@ internal sealed class TypeMap
     /// </summary>
     /// <exception cref="InvalidOperationException">
     /// Thrown when a circular type reference is detected (e.g., a self-referential
-    /// or mutually-recursive collection property).
+    /// or mutually-recursive collection property), or when a mapped type has a public
+    /// readable, non-<c>[NotMapped]</c> property whose type is not a supported column type
+    /// and is not a collection of a mappable class (#658).
     /// </exception>
     [RequiresUnreferencedCode(ReflectionMappingMessage)]
     private static TypeMap Create
@@ -379,9 +372,10 @@ internal sealed class TypeMap
 
         var nestedTables = BuildNestedTableMaps(properties, typesInProgress);
 
-        var skippedPropertyNames = isMapped
-            ? FindSkippedPropertyNames(properties, columns, nestedTables)
-            : Array.Empty<string>();
+        if (isMapped)
+        {
+            ThrowIfPropertiesSkipped(type, FindSkippedPropertyNames(properties, columns, nestedTables));
+        }
 
         if (isMapped && columns.Length == 0 && nestedTables.Length == 0)
         {
@@ -400,8 +394,7 @@ internal sealed class TypeMap
             resolvedNames.Table,
             columns,
             nestedTables,
-            isMapped,
-            skippedPropertyNames
+            isMapped
         );
     }
 
@@ -441,6 +434,31 @@ internal sealed class TypeMap
             )
             .Select(p => p.Name)
             .ToArray();
+    }
+
+
+
+    /// <summary>
+    /// Rejects a mapped type that has properties which are neither a column nor a nested table
+    /// (#658). Through 0.11 they were skipped with warning event 107; a skipped property is now
+    /// an error so data is never dropped without the caller opting out with <c>[NotMapped]</c>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <paramref name="skippedPropertyNames"/> is not empty.
+    /// </exception>
+    private static void ThrowIfPropertiesSkipped(Type type, IReadOnlyList<string> skippedPropertyNames)
+    {
+        if (skippedPropertyNames.Count == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException
+        (
+            $"Type '{type.Name}' has properties whose type is not a supported column type: " +
+            $"{string.Join(", ", skippedPropertyNames)}. Mark them [NotMapped] to exclude them, " +
+            "or change them to a supported type."
+        );
     }
 
 

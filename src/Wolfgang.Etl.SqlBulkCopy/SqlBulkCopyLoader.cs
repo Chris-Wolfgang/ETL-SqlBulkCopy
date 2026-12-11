@@ -747,7 +747,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         );
 
         ValidateActionConfiguration(typeMap);
-        LogSkippedProperties(typeMap, new HashSet<Type>());
+        LogColumnlessMappedTypes(typeMap, new HashSet<Type>());
 
         return typeMap;
     }
@@ -756,26 +756,15 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
     /// <summary>
     /// Logs one warning per record type in the map graph (root and nested children) that
-    /// has properties skipped because their type is not supported (#601), and one per
-    /// type that maps to a table but has no columns, only nested tables (#735). Each type
-    /// is reported once per load even when it appears under several nested properties.
+    /// maps to a table but has no columns, only nested tables (#735). Each type is reported
+    /// once per load even when it appears under several nested properties. (Unsupported
+    /// property types no longer reach here: building the map rejects them, #658.)
     /// </summary>
-    private void LogSkippedProperties(TypeMap typeMap, HashSet<Type> reported)
+    private void LogColumnlessMappedTypes(TypeMap typeMap, HashSet<Type> reported)
     {
         if (!reported.Add(typeMap.RecordType))
         {
             return;
-        }
-
-        if (typeMap.SkippedPropertyNames.Count > 0)
-        {
-            SqlBulkCopyLogMessages.UnsupportedPropertiesSkipped
-            (
-                _logger,
-                typeMap.RecordType.Name,
-                string.Join(", ", typeMap.SkippedPropertyNames),
-                exception: null
-            );
         }
 
         if (typeMap.IsMappedToTable && typeMap.Columns.Count == 0)
@@ -791,7 +780,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
         foreach (var nested in typeMap.NestedTables)
         {
-            LogSkippedProperties(nested.ChildTypeMap, reported);
+            LogColumnlessMappedTypes(nested.ChildTypeMap, reported);
         }
     }
 

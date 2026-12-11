@@ -28,26 +28,21 @@ public class BoundaryCoverageTests
 
 
     [Fact]
-    public void Create_when_enum_has_an_unsupported_underlying_type_does_not_map_the_column()
+    public void Create_when_enum_has_an_unsupported_underlying_type_rejects_only_that_property()
     {
         // TypeMap gates enum columns on the underlying integral type being in
         // SupportedColumnTypes. sbyte/ushort/uint/ulong are deliberately absent
         // (SQL Server has no unsigned integer types), but nothing asserted it —
-        // a mutation to `return true` would have gone unnoticed.
-        var map = TypeMap.Create(typeof(UnsupportedEnumRecord));
+        // a mutation to `return true` would have gone unnoticed. Since #658 the
+        // rejected property makes the map throw; the message names only Unsigned,
+        // so the supported sibling Id passed the same gate.
+        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(UnsupportedEnumRecord)));
 
-        Assert.DoesNotContain
+        Assert.Equal
         (
-            map.Columns,
-            c => string.Equals(c.PropertyName, nameof(UnsupportedEnumRecord.Unsigned), StringComparison.Ordinal)
-        );
-
-        // The supported sibling on the same type still maps, so this is proving
-        // the underlying-type gate rather than the whole type being skipped.
-        Assert.Contains
-        (
-            map.Columns,
-            c => string.Equals(c.PropertyName, nameof(UnsupportedEnumRecord.Id), StringComparison.Ordinal)
+            "Type 'UnsupportedEnumRecord' has properties whose type is not a supported column type: " +
+            "Unsigned. Mark them [NotMapped] to exclude them, or change them to a supported type.",
+            ex.Message
         );
     }
 

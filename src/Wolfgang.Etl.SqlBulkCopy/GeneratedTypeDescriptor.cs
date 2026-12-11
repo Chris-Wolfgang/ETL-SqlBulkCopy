@@ -86,7 +86,9 @@ public sealed class GeneratedTypeDescriptor
     /// <summary>
     /// Gets the names of the public readable, non-<c>[NotMapped]</c> properties that map to
     /// neither a column nor a nested table because their type is not supported. Empty when
-    /// every such property maps.
+    /// every such property maps. Building the column map rejects a type whose descriptor lists
+    /// any, with an <see cref="InvalidOperationException"/> naming them, the same as the
+    /// reflection path.
     /// </summary>
     public IReadOnlyList<string> SkippedPropertyNames { get; }
 }
