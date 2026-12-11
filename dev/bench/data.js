@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796958437258,
+  "lastUpdate": 1796996569612,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4752,6 +4752,102 @@ window.BENCHMARK_DATA = {
             "value": 10354.855021158854,
             "unit": "ns",
             "range": "± 914.5491369097263"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fc2ab8ee2ef1c77de637b1576605e72c97998394",
+          "message": "perf: start row buffers small and reuse the nested-table buffer (#607) (#814)\n\n* perf: start row buffers small and reuse the nested-table buffer (#607)\n\nRow buffers were allocated at BatchSize capacity before the first row, and\nthe nested-table buffer was re-created at that size for every parent batch\nand after every flush. Buffers now start at min(BatchSize, 1024), double up\nto BatchSize (never past it, and never shrinking below a buffer a lowered\nBatchSize left larger), and the nested buffer is created at the first child\nand cleared after each flush. Value-type batches are boxed into an\nexact-size array instead of Cast<object>().ToArray().\n\nNew BufferAllocationBenchmarks measure a small load with a huge BatchSize\nand a parent/child load across many parent batches.\n\nCloses #607\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* perf: record the #607 allocation measurements\n\nBenchmarkDotNet ShortRun, --memory, net10.0, NoOp wrapper, same machine,\nbefore = main 1147e60, after = this branch (3a2f370):\n\n  Benchmark                                   Children  Before      After\n  ------------------------------------------  --------  ----------  ---------\n  SmallLoad_with_large_BatchSize                     0  15,627 KB     9.4 KB\n    (10 rows, BatchSize 1,000,000)\n  SmallLoad_with_large_BatchSize                     3  15,629 KB    19.5 KB\n  ParentChild_load_over_many_parent_batches          0     642 KB     485 KB\n    (20,000 parents, BatchSize 1,000)\n  ParentChild_load_over_many_parent_batches          3   4,570 KB   4,098 KB\n  LoaderBenchmarks.LoadAsync (1,000 rows)            -   157.6 KB    87.5 KB\n  LoaderBenchmarks.LoadAsync (100,000 rows)          -   7,897 KB   8,017 KB\n\nThe only increase (+120 KB, +1.5%) is a one-time cost on loads that fill a\nwhole default batch: the first batch grows 1,024 -> 2,048 -> 4,096 ->\n8,192 -> 10,000 slots, then the buffer is reused at full size. Mean times\nwere within ShortRun noise in both directions, so no time change is claimed.\n\nRefs #607\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T08:39:32-05:00",
+          "tree_id": "cbd7eb2d3926215bb5326a1ea199933e2e4f1733",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/fc2ab8ee2ef1c77de637b1576605e72c97998394"
+        },
+        "date": 1796996567333,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 0)",
+            "value": 1488.4134146372478,
+            "unit": "ns",
+            "range": "± 47.0033194697551"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 0)",
+            "value": 845084.8365885416,
+            "unit": "ns",
+            "range": "± 5973.948628339322"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 3)",
+            "value": 3455.4621912638345,
+            "unit": "ns",
+            "range": "± 149.64874290285206"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 3)",
+            "value": 3038377.4869791665,
+            "unit": "ns",
+            "range": "± 16602.006839008773"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 63547.8505452474,
+            "unit": "ns",
+            "range": "± 235.8981436563628"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 6289015.158854167,
+            "unit": "ns",
+            "range": "± 29908.48150489438"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 6.177130413552125,
+            "unit": "ns",
+            "range": "± 0.05030708436534488"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.5281056476136049,
+            "unit": "ns",
+            "range": "± 0.028362644376646266"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 10.38387223581473,
+            "unit": "ns",
+            "range": "± 0.0898420368873602"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 6.19264521698157,
+            "unit": "ns",
+            "range": "± 0.38490777194080966"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 1.5681058938304584,
+            "unit": "ns",
+            "range": "± 0.046647105286410605"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 9712.858759562174,
+            "unit": "ns",
+            "range": "± 144.20307597259472"
           }
         ]
       }
