@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796996569612,
+  "lastUpdate": 1797005069760,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -4848,6 +4848,102 @@ window.BENCHMARK_DATA = {
             "value": 9712.858759562174,
             "unit": "ns",
             "range": "± 144.20307597259472"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5a6e87b79fc423a958023dd9c308c1ce43c7247d",
+          "message": "chore: clear InspectCode alerts 1322-1324 and 1331 (#816)\n\n1331 (RedundantUsingDirective, SqlBulkCopyLoader.cs:5): #814 replaced the\nloader's last LINQ call, Cast<object>().ToArray(), with BoxBatch, which\nleft `using System.Linq;` unused. Removed.\n\n1322-1324 (NotAccessedPositionalProperty.Global, tools/GcProfileWorkload/\nWidget.cs): #797 made Widget a positional record to clear\nUnusedAutoPropertyAccessor.Global, and InspectCode then reported the same\nfact - nothing reads the properties at compile time - under this rule.\nThe loader reads them through reflection, so Widget now carries\n[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)] (JetBrains.Annotations\n2026.2.0, PrivateAssets=all, the version Tests.Concurrency already uses),\nwhich scopes the exemption to this one type.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T11:01:16-05:00",
+          "tree_id": "6161857da4376e4f1ab321fbe9270f6b7c846b27",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/5a6e87b79fc423a958023dd9c308c1ce43c7247d"
+        },
+        "date": 1797005067213,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 0)",
+            "value": 1518.755635579427,
+            "unit": "ns",
+            "range": "± 13.886145743381858"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 0)",
+            "value": 1084696.6907552083,
+            "unit": "ns",
+            "range": "± 18196.471800901214"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 3)",
+            "value": 3456.6068572998047,
+            "unit": "ns",
+            "range": "± 6.592362121017903"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 3)",
+            "value": 3762421.9388020835,
+            "unit": "ns",
+            "range": "± 58998.07058933922"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 75234.28784179688,
+            "unit": "ns",
+            "range": "± 154.00884913604233"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 7599273.354166667,
+            "unit": "ns",
+            "range": "± 27096.803131410226"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 8.16306401292483,
+            "unit": "ns",
+            "range": "± 0.0856118883111356"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.6625510007143021,
+            "unit": "ns",
+            "range": "± 0.006793705302218498"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 12.792681823174158,
+            "unit": "ns",
+            "range": "± 0.08854740043703517"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 6.60051092505455,
+            "unit": "ns",
+            "range": "± 0.031268681547934135"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 2.737528224786123,
+            "unit": "ns",
+            "range": "± 0.014887007110645027"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 10558.949412027994,
+            "unit": "ns",
+            "range": "± 47.541547044466796"
           }
         ]
       }
