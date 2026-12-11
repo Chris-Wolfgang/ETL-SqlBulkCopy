@@ -5,8 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
 
-// Fixtures for #601: public properties whose type is not a supported column type
-// are skipped, and both mapping paths report their names.
+// Fixtures for #601 / #658: public properties whose type is not a supported column type
+// make building the map throw, naming them, on both mapping paths.
 
 /// <summary>
 /// A <c>[BulkCopyable]</c> type with two unsupported properties (a <c>uint</c> and a
@@ -81,8 +81,8 @@ public sealed class SkippedPropertyParent
 
 
 /// <summary>
-/// A <c>[NotMapped]</c> container: its properties are never columns, so nothing on it
-/// is reported as skipped.
+/// A <c>[NotMapped]</c> container: its properties are never columns, so its unsupported
+/// <c>uint</c> is not an error. Its children are a fully supported type.
 /// </summary>
 [NotMapped]
 [ExcludeFromCodeCoverage]
@@ -90,7 +90,7 @@ public sealed class NotMappedContainerWithScalar
 {
     public uint Ignored { get; set; }
 
-    public List<SkippedPropertyChild> Children { get; set; } = new();
+    public List<ChildRecord> Children { get; set; } = new();
 }
 
 
@@ -104,4 +104,22 @@ public sealed class NotMappedContainerWithScalar
 public sealed class ColumnlessMappedEnvelope
 {
     public List<ChildRecord> Lines { get; set; } = new();
+}
+
+
+
+/// <summary>
+/// A fully mapped parent holding two collections of the same columnless child type, so the
+/// child's no-columns warning must come from the nested walk and be logged once, not once
+/// per collection.
+/// </summary>
+[Table("ColumnlessParents")]
+[ExcludeFromCodeCoverage]
+public sealed class ParentOfColumnlessEnvelopes
+{
+    public int Id { get; set; }
+
+    public List<ColumnlessMappedEnvelope> First { get; set; } = new();
+
+    public List<ColumnlessMappedEnvelope> Second { get; set; } = new();
 }

@@ -156,15 +156,19 @@ public class TypeMapMutationHardeningTests3
 
 
     // Kills TypeMap.cs:561 (&& to ||): string is a class but a supported column type,
-    // so a List<string> must not become a child table.
+    // so a List<string> must not become a child table. Since #658 the unmapped collection
+    // makes the map throw naming it (the mutant would build a string child table instead).
     [Fact]
-    public void Create_when_collection_element_is_string_maps_no_nested_table()
+    public void Create_when_collection_element_is_string_rejects_the_collection()
     {
-        var map = TypeMap.Create(typeof(ParentWithStringList));
+        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(ParentWithStringList)));
 
-        Assert.Empty(map.NestedTables);
-        Assert.DoesNotContain(nameof(ParentWithStringList.Tags), map.NestedTables.Select(nested => nested.PropertyName));
-        Assert.Contains(nameof(ParentWithStringList.Id), map.Columns.Select(column => column.PropertyName));
+        Assert.Equal
+        (
+            "Type 'ParentWithStringList' has properties whose type is not a supported column type: " +
+            "Tags. Mark them [NotMapped] to exclude them, or change them to a supported type.",
+            ex.Message
+        );
     }
 
 
@@ -188,17 +192,19 @@ public class TypeMapMutationHardeningTests3
 
     // Kills TypeMap.cs:628 and :638 (&& to ||, which call GetGenericTypeDefinition on a
     // non-generic type) and :634 (FirstOrDefault to First, which throws when no
-    // IEnumerable<T> is implemented): an ArrayList property is skipped, not fatal.
+    // IEnumerable<T> is implemented): an ArrayList property is rejected by name (#658),
+    // not by an exception from inspecting the non-generic type.
     [Fact]
-    public void Create_when_property_is_a_non_generic_collection_skips_it()
+    public void Create_when_property_is_a_non_generic_collection_rejects_it_by_name()
     {
-        var map = TypeMap.Create(typeof(ParentWithArrayList));
+        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(ParentWithArrayList)));
 
-        Assert.Empty(map.NestedTables);
-        Assert.DoesNotContain(nameof(ParentWithArrayList.Items), map.NestedTables.Select(nested => nested.PropertyName));
-
-        var column = Assert.Single(map.Columns);
-        Assert.Equal(nameof(ParentWithArrayList.Id), column.PropertyName);
+        Assert.Equal
+        (
+            "Type 'ParentWithArrayList' has properties whose type is not a supported column type: " +
+            "Items. Mark them [NotMapped] to exclude them, or change them to a supported type.",
+            ex.Message
+        );
     }
 
 

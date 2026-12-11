@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-#if NET5_0_OR_GREATER
-using System.Linq;
-#endif
 using System.Threading.Tasks;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
@@ -14,13 +11,15 @@ using Xunit;
 namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit;
 
 /// <summary>
-/// #601: a public readable, non-<c>[NotMapped]</c> property whose type is not a supported
-/// column type is still skipped, but no longer silently: the map records its name and the
-/// loader logs one warning per record type.
+/// #601 / #658: a public readable, non-<c>[NotMapped]</c> property whose type is not a
+/// supported column type makes building the map throw, naming the type and the properties,
+/// on both the reflection and the generated path.
 /// </summary>
 public class SkippedPropertyTests
 {
-    private const string WarningMarker = "not a supported column type";
+    private const string PlainFixtureMessage =
+        "Type 'PlainSkippedPropertyFixture' has properties whose type is not a supported column type: " +
+        "Counter, Link, Numbers. Mark them [NotMapped] to exclude them, or change them to a supported type.";
 
 
 
@@ -36,43 +35,39 @@ public class SkippedPropertyTests
 
 
 
-    private static bool IsSkipWarning(string entry)
+    [Fact]
+    public void Create_when_a_property_type_is_unsupported_throws_naming_the_type_and_properties()
     {
-        return entry.IndexOf(WarningMarker, StringComparison.Ordinal) >= 0;
+        // [NotMapped] IgnoredLink is not named: an explicit opt-out is not an error.
+        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(PlainSkippedPropertyFixture)));
+
+        Assert.Equal(PlainFixtureMessage, ex.Message);
     }
 
 
 
     [Fact]
-    public void Create_when_a_property_type_is_unsupported_lists_it_in_SkippedPropertyNames()
+    public void Create_when_type_is_NotMapped_does_not_throw_for_its_unsupported_property()
     {
-        var map = TypeMap.Create(typeof(PlainSkippedPropertyFixture));
-
-        Assert.Equal
-        (
-            new[] { "Counter", "Link", "Numbers" },
-            map.SkippedPropertyNames
-        );
-    }
-
-
-
-    [Fact]
-    public void Create_when_every_property_maps_returns_empty_SkippedPropertyNames()
-    {
-        var map = TypeMap.Create(typeof(TestRecord));
-
-        Assert.Empty(map.SkippedPropertyNames);
-    }
-
-
-
-    [Fact]
-    public void Create_when_type_is_NotMapped_returns_empty_SkippedPropertyNames()
-    {
+        // A [NotMapped] container's properties are never columns, so its uint is not an error.
         var map = TypeMap.Create(typeof(NotMappedContainerWithScalar));
 
-        Assert.Empty(map.SkippedPropertyNames);
+        Assert.False(map.IsMappedToTable);
+    }
+
+
+
+    [Fact]
+    public void Create_when_a_nested_child_type_has_an_unsupported_property_throws_naming_the_child()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(SkippedPropertyParent)));
+
+        Assert.StartsWith
+        (
+            "Type 'SkippedPropertyChild' has properties whose type is not a supported column type: Big.",
+            ex.Message,
+            StringComparison.Ordinal
+        );
     }
 
 
@@ -80,9 +75,9 @@ public class SkippedPropertyTests
     [Fact]
     public void Create_records_the_record_type()
     {
-        var map = TypeMap.Create(typeof(PlainSkippedPropertyFixture));
+        var map = TypeMap.Create(typeof(TestRecord));
 
-        Assert.Equal(typeof(PlainSkippedPropertyFixture), map.RecordType);
+        Assert.Equal(typeof(TestRecord), map.RecordType);
     }
 
 
@@ -158,16 +153,14 @@ public class SkippedPropertyTests
 
 
     [Fact]
-    public void Generated_descriptor_skipped_names_match_reflection()
+    public void Create_on_the_generated_path_throws_the_same_message_as_reflection()
     {
-        var generated = TypeMap.Create(typeof(BulkCopyableSkippedPropertyFixture));
-        var reflection = TypeMap.Create(typeof(PlainSkippedPropertyFixture));
+        var generated = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(BulkCopyableSkippedPropertyFixture)));
 
-        Assert.Equal(reflection.SkippedPropertyNames, generated.SkippedPropertyNames);
         Assert.Equal
         (
-            reflection.Columns.Select(c => c.ColumnName),
-            generated.Columns.Select(c => c.ColumnName)
+            PlainFixtureMessage.Replace("PlainSkippedPropertyFixture", "BulkCopyableSkippedPropertyFixture"),
+            generated.Message
         );
     }
 
@@ -185,51 +178,18 @@ public class SkippedPropertyTests
 
 
     [Fact]
-    public async Task LoadAsync_when_a_property_is_skipped_logs_one_warning_naming_it()
+    public async Task LoadAsync_when_a_property_type_is_unsupported_throws_before_writing_any_row()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<PlainSkippedPropertyFixture>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<PlainSkippedPropertyFixture>(factory, new ManualProgressTimer());
 
-        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new PlainSkippedPropertyFixture { Id = 1 } }));
-
-        var warning = Assert.Single(logger.Entries, IsSkipWarning);
-        Assert.Equal
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
-            "Type 'PlainSkippedPropertyFixture' has properties that are not loaded because their type is not a " +
-            "supported column type: Counter, Link, Numbers. Mark them [NotMapped] to exclude them explicitly.",
-            warning
+            () => sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new PlainSkippedPropertyFixture { Id = 1 } }))
         );
-    }
 
-
-
-    [Fact]
-    public async Task LoadAsync_when_no_property_is_skipped_logs_no_warning()
-    {
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, new ManualProgressTimer(), logger: logger);
-
-        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new TestRecord { Id = 1, Name = "a" } }));
-
-        Assert.DoesNotContain(logger.Entries, IsSkipWarning);
-    }
-
-
-
-    [Fact]
-    public async Task LoadAsync_when_a_nested_child_type_skips_a_property_logs_it_once()
-    {
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<SkippedPropertyParent>(factory, new ManualProgressTimer(), logger: logger);
-
-        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new SkippedPropertyParent { Id = 1 } }));
-
-        var warning = Assert.Single(logger.Entries, IsSkipWarning);
-        Assert.Contains("'SkippedPropertyChild'", warning, StringComparison.Ordinal);
-        Assert.Contains(": Big.", warning, StringComparison.Ordinal);
+        Assert.Equal(PlainFixtureMessage, ex.Message);
+        Assert.Empty(factory.CreatedWrappers);
     }
 
 
@@ -258,6 +218,21 @@ public class SkippedPropertyTests
             "is only a container for its nested tables. This becomes an error in the next breaking release.",
             warning
         );
+    }
+
+
+
+    [Fact]
+    public async Task LoadAsync_when_a_nested_columnless_type_appears_twice_logs_its_warning_once()
+    {
+        var factory = new FakeSqlBulkCopyWrapperFactory();
+        var logger = new RecordingLogger();
+        var sut = new SqlBulkCopyLoader<ParentOfColumnlessEnvelopes>(factory, new ManualProgressTimer(), logger: logger);
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ParentOfColumnlessEnvelopes { Id = 1 } }));
+
+        var warning = Assert.Single(logger.Entries, IsNoColumnsWarning);
+        Assert.StartsWith("Type 'ColumnlessMappedEnvelope' maps to table", warning, StringComparison.Ordinal);
     }
 
 

@@ -144,13 +144,13 @@ A public, readable, non-`[NotMapped]` property becomes a column when its type is
 underlying type is one of the integral types above (`byte`, `short`, `int`, `long`).
 
 A property that is an `IEnumerable` of a class (other than `string` / `byte[]`) becomes a
-nested child table. Everything else is skipped without an error, including `sbyte`,
-`ushort`, `uint`, `ulong`, enums backed by those, `char[]`, a single complex-object
-property, and collections whose element type is a struct or an interface. Each load
-logs one warning (event id 107) per record type that has such properties, naming them,
-on both the reflection and the `[BulkCopyable]` paths. Mark such a property
-`[NotMapped]` to make the omission explicit and silence the warning. A later breaking
-release will reject these properties when the map is built.
+nested child table. Any other public, readable, non-`[NotMapped]` property is an error:
+building the map throws `InvalidOperationException` naming the type and the properties,
+on both the reflection and the `[BulkCopyable]` paths. That covers `sbyte`, `ushort`,
+`uint`, `ulong`, enums backed by those, `char[]`, a single complex-object property, and
+collections whose element type is a struct or an interface. Mark such a property
+`[NotMapped]` to leave it out of the load. (Before 0.12 these properties were skipped
+with warning event 107, which no longer exists.)
 
 ## Additional Resources
 

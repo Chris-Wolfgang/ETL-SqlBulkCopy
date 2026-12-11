@@ -214,13 +214,19 @@ public class LoaderMutationHardeningTests2
 public class TypeMapMutationHardeningTests2
 {
     [Fact]
-    public void Create_when_collection_element_type_is_NotMapped_excludes_the_nested_table()
+    public void Create_when_collection_element_type_is_NotMapped_rejects_the_collection()
     {
         // Pins the `pair.ElementType.GetCustomAttribute<NotMappedAttribute>() is null`
-        // filter: a `true` mutant would map NotMappedChild as a child table.
-        var map = TypeMap.Create(typeof(ParentWithNotMappedChildren));
+        // filter: a `true` mutant would map NotMappedChild as a child table, so the map
+        // would build. Since #658 the excluded collection makes the map throw instead.
+        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(ParentWithNotMappedChildren)));
 
-        Assert.Empty(map.NestedTables);
+        Assert.Equal
+        (
+            "Type 'ParentWithNotMappedChildren' has properties whose type is not a supported column type: " +
+            "Children. Mark them [NotMapped] to exclude them, or change them to a supported type.",
+            ex.Message
+        );
     }
 
 

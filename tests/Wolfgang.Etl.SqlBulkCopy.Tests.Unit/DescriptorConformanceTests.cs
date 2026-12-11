@@ -72,17 +72,21 @@ public class DescriptorConformanceTests
     public void Every_supported_column_type_is_a_column_on_both_paths()
     {
         // #734: TypeMap.SupportedColumnTypes and the generator's IsSupportedColumnType are two
-        // hand-kept lists. A type missing from either one would surface here as a skipped
-        // property (or a column-count mismatch in the theory above) on that path only.
+        // hand-kept lists. A type missing from either one would surface here as a map-build
+        // exception for the unsupported property (#658) on that path only, or as a column-count
+        // mismatch in the theory above.
         var generated = TypeMap.Create(typeof(BulkCopyableAllTypesFixture));
         var reflection = TypeMap.Create(typeof(PlainAllTypesFixture));
 
-        Assert.Empty(generated.SkippedPropertyNames);
-        Assert.Empty(reflection.SkippedPropertyNames);
         Assert.Equal
         (
             typeof(PlainAllTypesFixture).GetProperties().Length,
             reflection.Columns.Count
+        );
+        Assert.Equal
+        (
+            typeof(BulkCopyableAllTypesFixture).GetProperties().Length,
+            generated.Columns.Count
         );
     }
 
