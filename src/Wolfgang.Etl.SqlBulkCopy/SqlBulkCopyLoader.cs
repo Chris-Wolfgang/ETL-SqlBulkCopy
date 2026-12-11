@@ -53,6 +53,9 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     private readonly ISqlCommandExecutor? _commandExecutor;
     private Action? _progressTimerHandler;
     private int _batchSize = 10_000;
+
+    // Largest capacity a row buffer starts at; it grows toward BatchSize as rows arrive (#607).
+    internal const int MaxInitialBufferCapacity = 1024;
     private int _bulkCopyTimeout = 30;
     private int _batchCount;
 
@@ -534,7 +537,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         Volatile.Write(ref _batchCount, 0); // paired with Volatile.Read in CreateProgressReport
         _acceptedItemCount = 0;
         var skipCounter = 0;
-        var batch = new List<TRecord>(_batchSize);
+        var batch = new List<TRecord>(InitialBufferCapacity(_batchSize));
         var factory = _wrapperFactory!; // every constructor sets this
 
         await foreach (var item in items.WithCancellation(token).ConfigureAwait(false))
@@ -558,7 +561,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                 continue;
             }
 
-            batch.Add(item);
+            AddToBuffer(batch, item, _batchSize);
             _acceptedItemCount++;
 
             if (batch.Count >= _batchSize)
@@ -835,10 +838,54 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         // Stryker disable once Conditional : forcing the copy for reference types only adds an
         // allocation with the same contents; the forced-false mutant is killed by a value-type test (#414)
         IReadOnlyList<object> rootItems = typeof(TRecord).IsValueType
-            ? batch.Cast<object>().ToArray()
+            ? BoxBatch(batch)
             : (IReadOnlyList<object>)batch;
 
         return WriteRecursiveAsync(rootItems, typeMap, factory, isRoot: true, token);
+    }
+
+
+
+    // Boxes a value-type batch into an exact-size array; Cast<object>().ToArray() grows a
+    // buffer by doubling because the size of the cast sequence is not known up front.
+    private static object[] BoxBatch(List<TRecord> batch)
+    {
+        var boxed = new object[batch.Count];
+        for (var i = 0; i < boxed.Length; i++)
+        {
+            boxed[i] = batch[i];
+        }
+
+        return boxed;
+    }
+
+
+
+    /// <summary>
+    /// The capacity a row buffer starts at: <paramref name="batchSize"/>, but no more than
+    /// <see cref="MaxInitialBufferCapacity"/>, so a small load with a very large BatchSize does
+    /// not allocate a BatchSize-sized array (8 MB for 1,000,000) before the first row (#607).
+    /// </summary>
+    internal static int InitialBufferCapacity(int batchSize) => Math.Min(batchSize, MaxInitialBufferCapacity);
+
+
+
+    /// <summary>
+    /// Adds <paramref name="item"/>, growing <paramref name="buffer"/> by doubling but never past
+    /// <paramref name="batchSize"/>. A buffer is flushed at BatchSize, so List's own doubling would
+    /// overshoot it (10,000 rows would grow the array to 16,384 slots, onto the large object heap).
+    /// </summary>
+    internal static void AddToBuffer<T>(List<T> buffer, T item, int batchSize)
+    {
+        if (buffer.Count == buffer.Capacity)
+        {
+            // Double, capped at batchSize, but never shrink: a BatchSize lowered mid-load can leave
+            // the buffer above it, and assigning the current capacity is a no-op. long: doubling a
+            // capacity above int.MaxValue / 2 would overflow.
+            buffer.Capacity = (int)Math.Max(buffer.Capacity, Math.Min(buffer.Capacity * 2L, batchSize));
+        }
+
+        buffer.Add(item);
     }
 
 
@@ -911,7 +958,11 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         CancellationToken token
     )
     {
-        var buffer = new List<object>(_batchSize);
+        // Created at the first child, so a parent batch with no children allocates nothing,
+        // and cleared after each flush rather than replaced (#607). WriteRecursiveAsync has
+        // finished with the rows when it returns: the reader over them is disposed in
+        // WriteToTableAsync and the nested recursion below it has completed.
+        List<object>? buffer = null;
 
         foreach (var parent in parents)
         {
@@ -939,19 +990,20 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                     continue;
                 }
 
-                buffer.Add(child);
+                buffer ??= new List<object>(InitialBufferCapacity(_batchSize));
+                AddToBuffer(buffer, child, _batchSize);
 
                 if (buffer.Count >= _batchSize)
                 {
                     await WriteRecursiveAsync(buffer, nestedMap.ChildTypeMap, factory, isRoot: false, token)
                         .ConfigureAwait(false);
-                    buffer = new List<object>(_batchSize);
+                    buffer.Clear();
                 }
             }
         }
 
         // Stryker disable once Equality : writing an empty buffer creates no wrapper and writes nothing (#414)
-        if (buffer.Count > 0)
+        if (buffer is { Count: > 0 })
         {
             await WriteRecursiveAsync(buffer, nestedMap.ChildTypeMap, factory, isRoot: false, token)
                 .ConfigureAwait(false);
