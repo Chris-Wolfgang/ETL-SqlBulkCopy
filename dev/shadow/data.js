@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796876116683,
+  "lastUpdate": 1796962518501,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2320,6 +2320,64 @@ window.BENCHMARK_DATA = {
             "value": 358083598.6666667,
             "unit": "ns",
             "range": "± 91221830.38898104"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "1147e608d940cebd13155a3ee819f78181de8bb5",
+          "message": "fix!: built-in pre-actions clear nested-collection tables too (#606) (#808)\n\nPreAction.DeleteAllRecords and PreAction.TruncateTable cleared only the\ndestination table, so a re-run truncate-and-load job duplicated child rows\nand a child FK to the parent made the parent clear fail. They now issue one\nstatement per table the load writes, children before parents, each table\nonce, and work on a [NotMapped] root that only carries nested collections.\n\nTRUNCATE still cannot clear a table an FK references; the docs point FK\nschemas to DeleteAllRecords, and an integration test pins SQL Server's\nrefusal (error 4712).\n\nCloses #606\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T03:04:22Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/1147e608d940cebd13155a3ee819f78181de8bb5"
+        },
+        "date": 1796962515688,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 12935306,
+            "unit": "ns",
+            "range": "± 265070.0783792845"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 17963260.333333332,
+            "unit": "ns",
+            "range": "± 441807.93068293075"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 15562350.666666666,
+            "unit": "ns",
+            "range": "± 733740.6169657867"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 417561820.6666667,
+            "unit": "ns",
+            "range": "± 22745106.269777823"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 475264188.5,
+            "unit": "ns",
+            "range": "± 13798840.03527206"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 423690761.5,
+            "unit": "ns",
+            "range": "± 8079187.274784574"
           }
         ]
       }
