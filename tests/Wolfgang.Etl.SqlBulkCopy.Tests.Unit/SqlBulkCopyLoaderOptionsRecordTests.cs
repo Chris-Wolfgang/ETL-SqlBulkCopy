@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Logging;
 using Wolfgang.Etl.Abstractions;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
@@ -234,15 +235,55 @@ public class SqlBulkCopyLoaderOptionsRecordTests
         // Compile-time guards: the shipped (connection, logger) overload keeps winning a two-argument
         // call with a positional null (all arguments supplied beats default substitution), and the
         // three-argument null shape reaches the options constructor because null is not convertible
-        // to the SqlBulkCopyOptions enum of the older four-parameter overload.
+        // to the SqlBulkCopyOptions enum of the older four-parameter overload. Each shape sits in its
+        // own lambda, and the constructor named by that lambda's newobj instruction is the overload
+        // the compiler bound.
         using var connection = NewConnection();
 
-        var viaLogger = new SqlBulkCopyLoader<TestRecord>(connection, null);
-        var viaOptions = new SqlBulkCopyLoader<TestRecord>(connection, null, null);
-        var viaTransaction = new SqlBulkCopyLoader<TestRecord>(connection, transaction: null);
+        Func<SqlConnection, SqlBulkCopyLoader<TestRecord>> viaLogger = c => new SqlBulkCopyLoader<TestRecord>(c, null);
+        Func<SqlConnection, SqlBulkCopyLoader<TestRecord>> viaOptions = c => new SqlBulkCopyLoader<TestRecord>(c, null, null);
+        Func<SqlConnection, SqlBulkCopyLoader<TestRecord>> viaTransaction = c => new SqlBulkCopyLoader<TestRecord>(c, transaction: null);
 
-        Assert.NotNull(viaLogger);
-        Assert.NotNull(viaOptions);
-        Assert.NotNull(viaTransaction);
+        var connectionAndLogger = new[]
+        {
+            typeof(SqlConnection),
+            typeof(ILogger<SqlBulkCopyLoader<TestRecord>>)
+        };
+        var connectionOptionsTransactionAndLogger = new[]
+        {
+            typeof(SqlConnection),
+            typeof(SqlBulkCopyLoaderOptions<TestRecord>),
+            typeof(SqlTransaction),
+            typeof(ILogger<SqlBulkCopyLoader<TestRecord>>)
+        };
+
+        Assert.Equal(connectionAndLogger, BoundConstructorParameterTypes(viaLogger));
+        Assert.Equal(connectionOptionsTransactionAndLogger, BoundConstructorParameterTypes(viaOptions));
+        Assert.Equal(connectionOptionsTransactionAndLogger, BoundConstructorParameterTypes(viaTransaction));
+
+        // Each shape still constructs a loader.
+        Assert.NotNull(viaLogger(connection));
+        Assert.NotNull(viaOptions(connection));
+        Assert.NotNull(viaTransaction(connection));
+    }
+
+
+
+    // Reads the constructor a one-expression `c => new T(...)` lambda calls: its IL ends with
+    // `newobj <token>; ret`, so the metadata token sits in the four bytes before the final ret.
+    private static Type[] BoundConstructorParameterTypes(Func<SqlConnection, SqlBulkCopyLoader<TestRecord>> factory)
+    {
+        var il = factory.Method.GetMethodBody()?.GetILAsByteArray();
+
+        Assert.NotNull(il);
+
+        Assert.Equal(0x73, il[il.Length - 6]); // newobj
+        Assert.Equal(0x2A, il[il.Length - 1]); // ret
+
+        var constructor = factory.Method.Module.ResolveMethod(BitConverter.ToInt32(il, il.Length - 5))!;
+
+        Assert.Equal(typeof(SqlBulkCopyLoader<TestRecord>), constructor.DeclaringType);
+
+        return Array.ConvertAll(constructor.GetParameters(), parameter => parameter.ParameterType);
     }
 }

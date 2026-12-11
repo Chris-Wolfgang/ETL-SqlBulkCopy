@@ -99,7 +99,7 @@ public class ReflectionHelpersTests
 
 
     [Fact]
-    public void CompilePropertyGetter_when_property_has_no_getter_throws_ArgumentException()
+    public void CompilePropertyGetter_when_property_has_no_getter_names_the_property_and_parameter()
     {
         var prop = typeof(Sample).GetProperty
         (
@@ -107,16 +107,19 @@ public class ReflectionHelpersTests
             BindingFlags.Public | BindingFlags.Instance
         )!;
 
-        Assert.Throws<ArgumentException>
+        var ex = Assert.Throws<ArgumentException>
         (
             () => ReflectionHelpers.CompilePropertyGetter(prop)
         );
+
+        Assert.Equal("propertyInfo", ex.ParamName);
+        Assert.Contains("'SetOnly' has no readable getter", ex.Message, StringComparison.Ordinal);
     }
 
 
 
     [Fact]
-    public void CompilePropertyGetter_when_property_is_indexer_throws_ArgumentException()
+    public void CompilePropertyGetter_when_property_is_an_indexer_names_the_property_and_parameter()
     {
         // Sample exposes `string this[int i]` — an indexer that PropertyInfo
         // can find via the indexer's compiler-emitted name. Compiling it
@@ -128,10 +131,13 @@ public class ReflectionHelpersTests
             BindingFlags.Public | BindingFlags.Instance
         )!;
 
-        Assert.Throws<ArgumentException>
+        var ex = Assert.Throws<ArgumentException>
         (
             () => ReflectionHelpers.CompilePropertyGetter(indexer)
         );
+
+        Assert.Equal("propertyInfo", ex.ParamName);
+        Assert.Contains("'Item' is an indexer", ex.Message, StringComparison.Ordinal);
     }
 
 
@@ -263,12 +269,15 @@ public class ReflectionHelpersTests
 
 
     [Fact]
-    public void CompileEnumToUnderlyingConverter_when_type_is_not_enum_throws_ArgumentException()
+    public void CompileEnumToUnderlyingConverter_when_type_is_not_an_enum_names_the_type_and_parameter()
     {
-        Assert.Throws<ArgumentException>
+        var ex = Assert.Throws<ArgumentException>
         (
             () => ReflectionHelpers.CompileEnumToUnderlyingConverter(typeof(int))
         );
+
+        Assert.Equal("enumType", ex.ParamName);
+        Assert.Contains("'Int32' is not an enum", ex.Message, StringComparison.Ordinal);
     }
 
 
