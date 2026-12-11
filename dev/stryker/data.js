@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796537821833,
+  "lastUpdate": 1796957520256,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "Mutation score": [
@@ -242,6 +242,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
             "value": 98.56,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "ab174a46d49d8cf322be5b1071fc1b00646e5183",
+          "message": "test: cover the last Stryker NoCoverage mutants (#414) (#807)\n\nColumnMapNullGuardTests pins the four argument guards of the generated-code\nColumnMap constructor, which generated code never trips. A new\nLoaderWritePathMutationHardeningTests case lowers MaximumItemCount while the\nloader waits for the next item, the only way to reach the loop-top break in\nLoadWorkerAsync.\n\nRefs #414\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T02:32:00Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/ab174a46d49d8cf322be5b1071fc1b00646e5183"
+        },
+        "date": 1796957517053,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
+            "value": 100,
             "unit": "%"
           }
         ]
