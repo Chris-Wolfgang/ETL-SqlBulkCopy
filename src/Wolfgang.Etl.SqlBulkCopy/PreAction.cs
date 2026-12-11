@@ -11,19 +11,25 @@ public enum PreAction
     None = 0,
 
     /// <summary>
-    /// Executes <c>DELETE FROM [Schema].[Table]</c> to remove all records
-    /// from the destination table before loading. Only the root table is cleared;
-    /// tables written for nested collections are left untouched (use
-    /// <see cref="CustomAction"/> to clear those).
+    /// Executes <c>DELETE FROM [Schema].[Table]</c> before loading, once for every table the
+    /// load writes: the destination table and the table of every nested collection, at any
+    /// depth. Child tables are cleared before their parents, so a foreign key from a child
+    /// table to its parent does not block the delete. A record type that is not mapped to a
+    /// table itself but carries nested collections clears only those collections' tables.
     /// </summary>
     DeleteAllRecords = 1,
 
     /// <summary>
-    /// Executes <c>TRUNCATE TABLE [Schema].[Table]</c> to remove all records
-    /// and reset identity columns before loading. Only the root table is truncated;
-    /// tables written for nested collections are left untouched (use
-    /// <see cref="CustomAction"/> to clear those).
+    /// Executes <c>TRUNCATE TABLE [Schema].[Table]</c> before loading, removing all records and
+    /// resetting identity columns, once for every table the load writes: the destination table
+    /// and the table of every nested collection, at any depth, children before parents.
     /// </summary>
+    /// <remarks>
+    /// SQL Server refuses to truncate a table that any foreign key references, even an empty
+    /// one. When a child table has a foreign key to its parent, use
+    /// <see cref="DeleteAllRecords"/> instead, or <see cref="CustomAction"/> for a tailored
+    /// clean-up.
+    /// </remarks>
     TruncateTable = 2,
 
     /// <summary>

@@ -95,7 +95,7 @@ the loader are deprecated and will be removed in a later release.
 | **Streaming bulk load** | Consumes `IAsyncEnumerable<T>` and writes to SQL Server via `SqlBulkCopy` |
 | **Type-driven mapping** | `[Table]` / `[Column]` / `[NotMapped]` attributes drive schema/table/column names — no manual `ColumnMappings` |
 | **Nested tables** | Recursively writes child collections to their own tables, on the same connection and transaction (each chunk uses its own `SqlBulkCopy` instance) |
-| **Pre/post actions** | Built-in `TruncateTable` / `DeleteAllRecords`; custom-action delegates for schema-aware work |
+| **Pre/post actions** | Built-in `TruncateTable` / `DeleteAllRecords` clear the destination table and every nested-collection table (children first); custom-action delegates for schema-aware work |
 | **Progress reporting** | `IProgress<SqlBulkCopyReport>` — items written (`CurrentItemCount`, advanced after each batch is written), items skipped, batch count |
 | **Data validation** | Opt in with `EnableDataValidation`; DataAnnotations failures throw or skip per `ValidationFailureBehavior`, with `OnValidationFailed` / `OnNestedValidationFailed` callbacks |
 | **Transactions** | Optional `SqlTransaction` participates in the bulk load and pre/post commands |
@@ -105,7 +105,7 @@ the loader are deprecated and will be removed in a later release.
 | **Multi-targeted** | `net462`, `net481`, `netstandard2.0`, `net5.0`, `net6.0`, `net7.0`, `net8.0`, `net10.0`, `net11.0` |
 
 **Examples:**
-- **Truncate before load:** `PreAction = PreAction.TruncateTable` on the options record (shown above).
+- **Truncate before load:** `PreAction = PreAction.TruncateTable` on the options record (shown above). With nested collections it truncates the child tables too, children first; SQL Server will not truncate a table a foreign key references, so use `PreAction.DeleteAllRecords` for a parent/child schema with foreign keys.
 - **Custom pre-action:** `PreAction = PreAction.CustomAction` and `PreLoadCustomAction = async p => { /* p.Connection, p.Transaction, p.ColumnMappings, p.CancellationToken */ }` on the options record.
 - **Nested table:** decorate a `[NotMapped]`-free `IEnumerable<TChild>` property; the child rows write to the child's `[Table]` in the same session.
 - **Transaction across multiple files:** build each loader with `new SqlBulkCopyLoader<T>(connection, options, transaction)` and either `Commit()` once for all-or-nothing, or commit per file for restartability (worked examples on the constructor's XML docs).

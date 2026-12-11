@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Integration.Fixtures;
@@ -100,6 +101,104 @@ public class PreActionIntegrationTests
         await sut.LoadAsync(ToAsyncEnumerableAsync(newItems));
 
         Assert.Equal(1, await TestSchema.CountRowsAsync(connection, "[dbo].[Widgets]"));
+    }
+
+
+
+    // Parent and child tables with a foreign key from the child to the parent, each
+    // seeded with one row, so a parent-first delete would hit the constraint (#606).
+    private static async Task CreateParentChildTablesWithForeignKeyAsync(SqlConnection connection)
+    {
+        await TestSchema.DropIfExistsAsync(connection, "[dbo].[FkChildren]").ConfigureAwait(false);
+        await TestSchema.DropIfExistsAsync(connection, "[dbo].[FkParents]").ConfigureAwait(false);
+        await TestSchema.ExecuteAsync
+        (
+            connection,
+            "CREATE TABLE [dbo].[FkParents] (Id INT NOT NULL PRIMARY KEY)"
+        ).ConfigureAwait(false);
+        await TestSchema.ExecuteAsync
+        (
+            connection,
+            @"CREATE TABLE [dbo].[FkChildren] (
+                Id INT NOT NULL,
+                ParentId INT NOT NULL CONSTRAINT FK_FkChildren_FkParents REFERENCES [dbo].[FkParents] (Id)
+            )"
+        ).ConfigureAwait(false);
+        await TestSchema.ExecuteAsync(connection, "INSERT INTO [dbo].[FkParents] (Id) VALUES (1)").ConfigureAwait(false);
+        await TestSchema.ExecuteAsync(connection, "INSERT INTO [dbo].[FkChildren] (Id, ParentId) VALUES (10, 1)").ConfigureAwait(false);
+    }
+
+
+
+    private static FkParentRecord[] CreateFreshParentWithTwoChildren() =>
+        new[]
+        {
+            new FkParentRecord
+            {
+                Id = 2,
+                Children = new List<FkChildRecord>
+                {
+                    new() { Id = 20, ParentId = 2 },
+                    new() { Id = 21, ParentId = 2 },
+                },
+            },
+        };
+
+
+
+    [SkippableFact]
+    public async Task PreAction_DeleteAllRecords_clears_a_child_table_with_a_foreign_key_before_its_parent()
+    {
+        Skip.IfNot(_fixture.IsAvailable, _fixture.UnavailableReason ?? "SQL Server container unavailable.");
+
+        await using var connection = await _fixture.OpenConnectionAsync();
+        await CreateParentChildTablesWithForeignKeyAsync(connection);
+
+        var sut = new SqlBulkCopyLoader<FkParentRecord>
+        (
+            connection,
+            new SqlBulkCopyLoaderOptions<FkParentRecord>
+            {
+                PreAction = PreAction.DeleteAllRecords
+            }
+        );
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(CreateFreshParentWithTwoChildren()));
+
+        Assert.Equal(1, await TestSchema.CountRowsAsync(connection, "[dbo].[FkParents]"));
+        Assert.Equal(2, await TestSchema.CountRowsAsync(connection, "[dbo].[FkChildren]"));
+    }
+
+
+
+    [SkippableFact]
+    public async Task PreAction_TruncateTable_on_a_parent_referenced_by_a_foreign_key_is_refused_by_SQL_Server()
+    {
+        Skip.IfNot(_fixture.IsAvailable, _fixture.UnavailableReason ?? "SQL Server container unavailable.");
+
+        await using var connection = await _fixture.OpenConnectionAsync();
+        await CreateParentChildTablesWithForeignKeyAsync(connection);
+
+        var sut = new SqlBulkCopyLoader<FkParentRecord>
+        (
+            connection,
+            new SqlBulkCopyLoaderOptions<FkParentRecord>
+            {
+                PreAction = PreAction.TruncateTable
+            }
+        );
+
+        // The child table truncates first; the parent then fails because a foreign key
+        // references it, even with the child table empty. The docs point FK schemas to
+        // DeleteAllRecords for this reason.
+        var ex = await Assert.ThrowsAsync<SqlException>
+        (
+            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateFreshParentWithTwoChildren()))
+        );
+
+        Assert.Equal(4712, ex.Number);
+        Assert.Equal(0, await TestSchema.CountRowsAsync(connection, "[dbo].[FkChildren]"));
+        Assert.Equal(1, await TestSchema.CountRowsAsync(connection, "[dbo].[FkParents]"));
     }
 
 
