@@ -101,9 +101,11 @@ Meziantou.Analyzer, SonarAnalyzer.CSharp, and Microsoft.CodeAnalysis.PublicApiAn
   changes a protected file (`.editorconfig`, `Directory.Build.*`, `BannedSymbols.txt`,
   `*.globalconfig`, `*.ruleset`, `.github/workflows/*`, ...) together with anything
   else — those need their own maintainer-reviewed PR. See `docs/WORKFLOW_SECURITY.md`.
-- **`release.yaml`** — triggered on `release: published`; packs, validates, publishes
+- **`release.yaml`** — triggered by pushing a `v*` tag (`push: tags: ['v*']`; never click
+  **Publish release** in the UI); packs, validates, publishes
   to NuGet via **Trusted Publishing (OIDC — no API-key secret)**, attests SLSA
-  provenance, and calls `docfx.yaml`. It runs from the **tag's** commit, not `main`.
+  provenance, calls `docfx.yaml`, then attaches the assets to a draft release and publishes it
+  (immutable-ready). It runs from the **tag's** commit, not `main`.
 - Scheduled/specialised: `codeql`, `scorecard`, `stryker` (mutation), `fuzz`,
   `concurrency`, `benchmarks`, `pr-benchmarks`, `aot-smoke`, `sourcelink`,
   `reproducible-build`, `cross-platform-differential`, `license-audit`,
