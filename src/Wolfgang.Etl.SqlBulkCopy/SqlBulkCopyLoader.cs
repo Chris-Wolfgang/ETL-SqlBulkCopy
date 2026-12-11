@@ -1162,11 +1162,11 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
             case PreAction.DeleteAllRecords:
             case PreAction.TruncateTable:
-                if (!typeMap.IsMappedToTable)
+                if (CollectPreActionTables(typeMap).Count == 0)
                 {
                     throw new InvalidOperationException
                     (
-                        $"PreAction is {PreAction} but the type is not mapped to a table."
+                        $"PreAction is {PreAction} but neither the type nor any nested collection is mapped to a table."
                     );
                 }
                 break;
@@ -1216,6 +1216,37 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
 
 
+    /// <summary>
+    /// Lists every table a load of <paramref name="typeMap"/> writes — the root table, if it is
+    /// mapped, and every nested-collection table at any depth — for the built-in pre-actions.
+    /// Children come before their parents, so a <c>DELETE</c> never removes a parent row while a
+    /// child row still references it. A table reached through more than one collection is listed
+    /// once, at its first (deepest-first) position, which still precedes every parent of it.
+    /// </summary>
+    private static List<string> CollectPreActionTables(TypeMap typeMap)
+    {
+        var tables = new List<string>();
+        AddPreActionTables(typeMap, tables, new HashSet<string>(StringComparer.Ordinal));
+        return tables;
+    }
+
+
+
+    private static void AddPreActionTables(TypeMap typeMap, List<string> tables, HashSet<string> seen)
+    {
+        foreach (var nestedMap in typeMap.NestedTables)
+        {
+            AddPreActionTables(nestedMap.ChildTypeMap, tables, seen);
+        }
+
+        if (typeMap.IsMappedToTable && seen.Add(typeMap.QualifiedTableName))
+        {
+            tables.Add(typeMap.QualifiedTableName);
+        }
+    }
+
+
+
     private async Task ExecutePreActionAsync(TypeMap typeMap, CancellationToken token)
     {
         if (PreAction == PreAction.None)
@@ -1228,19 +1259,25 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         switch (PreAction)
         {
             case PreAction.DeleteAllRecords:
-                await ExecuteSqlCommandAsync
-                (
-                    $"DELETE FROM {typeMap.QualifiedTableName}",
-                    token
-                ).ConfigureAwait(false);
+                foreach (var table in CollectPreActionTables(typeMap))
+                {
+                    await ExecuteSqlCommandAsync
+                    (
+                        $"DELETE FROM {table}",
+                        token
+                    ).ConfigureAwait(false);
+                }
                 break;
 
             case PreAction.TruncateTable:
-                await ExecuteSqlCommandAsync
-                (
-                    $"TRUNCATE TABLE {typeMap.QualifiedTableName}",
-                    token
-                ).ConfigureAwait(false);
+                foreach (var table in CollectPreActionTables(typeMap))
+                {
+                    await ExecuteSqlCommandAsync
+                    (
+                        $"TRUNCATE TABLE {table}",
+                        token
+                    ).ConfigureAwait(false);
+                }
                 break;
 
             case PreAction.CustomAction:

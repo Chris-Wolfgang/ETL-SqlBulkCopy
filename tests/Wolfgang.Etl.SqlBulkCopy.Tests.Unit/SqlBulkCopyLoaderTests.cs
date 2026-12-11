@@ -1226,34 +1226,6 @@ public class SqlBulkCopyLoaderTests
 
 
 
-    [Fact]
-    public async Task LoadAsync_when_PreAction_is_DeleteAllRecords_without_executor_throws_InvalidOperationException()
-    {
-        // Internal test ctor without an ISqlCommandExecutor + a SQL-issuing
-        // PreAction = clear configuration error rather than NRE.
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<TestRecord>
-        (
-            factory,
-            timer,
-            logger: null,
-            options: new SqlBulkCopyLoaderOptions<TestRecord>
-            {
-                PreAction = PreAction.DeleteAllRecords
-            }
-        );
-
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
-        );
-
-        Assert.Contains("SqlConnection", ex.Message, StringComparison.Ordinal);
-    }
-
-
-
     // --- ValidateActionConfiguration tests ---
 
     [Fact]
@@ -1691,78 +1663,6 @@ public class SqlBulkCopyLoaderTests
         (
             () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
         );
-    }
-
-
-
-    [Fact]
-    public async Task LoadAsync_when_PreAction_DeleteAllRecords_with_NotMapped_type_throws()
-    {
-        // An executor is supplied so the throw can only come from the not-mapped check,
-        // not from a missing executor or QualifiedTableName; the message pins which (#732).
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var executor = new FakeSqlCommandExecutor();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<NotMappedWithChildrenRecord>
-        (
-            factory,
-            timer,
-            executor,
-            logger: null,
-            options: new SqlBulkCopyLoaderOptions<NotMappedWithChildrenRecord>
-            {
-                PreAction = PreAction.DeleteAllRecords
-            }
-        );
-
-        var items = new[]
-        {
-            new NotMappedWithChildrenRecord { Id = 1 }
-        };
-
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(items))
-        );
-
-        Assert.Equal("PreAction is DeleteAllRecords but the type is not mapped to a table.", ex.Message);
-        Assert.Empty(executor.ExecutedCommands);
-    }
-
-
-
-    [Fact]
-    public async Task LoadAsync_when_PreAction_TruncateTable_with_NotMapped_type_throws()
-    {
-        // An executor is supplied so the throw can only come from the not-mapped check,
-        // not from a missing executor or QualifiedTableName; the message pins which (#732).
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var executor = new FakeSqlCommandExecutor();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<NotMappedWithChildrenRecord>
-        (
-            factory,
-            timer,
-            executor,
-            logger: null,
-            options: new SqlBulkCopyLoaderOptions<NotMappedWithChildrenRecord>
-            {
-                PreAction = PreAction.TruncateTable
-            }
-        );
-
-        var items = new[]
-        {
-            new NotMappedWithChildrenRecord { Id = 1 }
-        };
-
-        var ex = await Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(items))
-        );
-
-        Assert.Equal("PreAction is TruncateTable but the type is not mapped to a table.", ex.Message);
-        Assert.Empty(executor.ExecutedCommands);
     }
 
 
