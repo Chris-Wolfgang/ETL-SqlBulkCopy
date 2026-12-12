@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796962518501,
+  "lastUpdate": 1797048857455,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2378,6 +2378,64 @@ window.BENCHMARK_DATA = {
             "value": 423690761.5,
             "unit": "ns",
             "range": "± 8079187.274784574"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "3fc97b0ce5a65e364f9b81f4b3e6b6054e58dc12",
+          "message": "feat!: reject unsupported property types when the map is built (#658) (#817)\n\nA public readable, non-[NotMapped] property that is neither a supported\ncolumn type nor a collection of a mappable class used to be skipped and\nreported as warning event 107 (#601, #657). The owner's 2026-11-20 decision\nwas to make it an error in the next breaking release; #808 already made the\nnext release breaking.\n\nTypeMap.Create now throws InvalidOperationException naming the type and the\nproperties, on the reflection path and the [BulkCopyable] descriptor path\n(from GeneratedTypeDescriptor.SkippedPropertyNames), so the two paths still\nagree. TypeMap.SkippedPropertyNames (internal) and event 107 are removed;\nthe loader's map walk now only emits the #735 no-columns warning.\ngetting-started.md and the GeneratedTypeDescriptor docs describe the throw.\n\nTests that built maps from such types now pin the throw and its message,\nwhich still kills the mutants they were written for; a new test covers the\nno-columns warning's nested walk and its once-per-type dedup.\n\nCloses #658\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T20:33:18Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/3fc97b0ce5a65e364f9b81f4b3e6b6054e58dc12"
+        },
+        "date": 1797048854281,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 13473400.5,
+            "unit": "ns",
+            "range": "± 774713.4966753839"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 16812970.666666668,
+            "unit": "ns",
+            "range": "± 404534.8748974967"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 15519768.666666666,
+            "unit": "ns",
+            "range": "± 530814.8799434068"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 460045443.8333333,
+            "unit": "ns",
+            "range": "± 22324138.44803325"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 486288683,
+            "unit": "ns",
+            "range": "± 39818727.47755763"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 462259560.8333333,
+            "unit": "ns",
+            "range": "± 8635016.874842882"
           }
         ]
       }
