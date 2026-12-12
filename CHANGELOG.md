@@ -23,6 +23,27 @@ so it can be one day earlier than the GitHub release, which is timestamped in UT
 ### Security
 
 
+## [0.12.0] - 2026-12-12
+
+### Breaking changes
+
+- `PreAction.DeleteAllRecords` and `PreAction.TruncateTable` now clear every table the load writes, the destination table and each nested-collection table (children before parents), instead of the destination table only; they also work on a `[NotMapped]` record type that only carries nested collections. (#606)
+- A public, readable property that is not `[NotMapped]` and whose type is not a supported column type (for example `uint`, `ulong`, a `uint`-backed enum, `Uri`, `char[]`, a single complex object, or a collection of a struct, interface, `string` or `[NotMapped]` class) now makes building the column map throw `InvalidOperationException` naming the type and the properties, on both the reflection and the `[BulkCopyable]` paths. Until now such properties were skipped and logged as warning event 107, which is removed. To migrate, mark each named property `[NotMapped]` or change it to a supported type. (#658)
+
+### Fixed
+
+- The `[BulkCopyable]` source generator no longer emits code that fails to compile for a type that inherits `internal` or `protected internal` properties from a base class in another assembly (CS0122), or for a `file`-local type (CS0234). Such properties are left to the reflection path, and a `file`-local type is mapped by reflection. (#704)
+- The `[BulkCopyable]` source generator now emits compilable code for an enum property whose type is nested in a generic type with two or more type arguments, and for `[Column]` / `[Table]` names containing control characters such as a newline (string literals are escaped with Roslyn's `SymbolDisplay.FormatLiteral`). A name containing one of the generator's internal separator characters (U+001C-U+001F) makes the type fall back to the reflection map. (#705)
+- The package now depends on the patched `System.Text.Json` 11.0.1 (below `net8.0`) and `Microsoft.Bcl.Cryptography` 11.0.1 (below `net10.0`) instead of the versions affected by CVE-2026-128145 (GHSA-jhxf-6qff-p2jg) that `Microsoft.Data.SqlClient` brings in. (#796)
+- The loader no longer allocates `BatchSize`-sized row buffers up front: buffers start at 1,024 rows and grow to `BatchSize` as rows arrive, and a nested-table buffer is created only for the first child and reused across flushes, so a 10-row load with `BatchSize = 1_000_000` allocates about 9 KB instead of about 15 MB. (#607)
+- The loader now logs a warning when a mapped type (not `[NotMapped]`) has no column properties, only nested tables, instead of silently bulk-copying its rows with no columns; mark such container types `[NotMapped]`. This becomes an error in the next breaking release. (#735)
+
+### Internal
+
+- Update `Wolfgang.Etl.Abstractions`, `Wolfgang.Etl.TestKit` and `Wolfgang.Etl.TestKit.Xunit` to 0.29.0. No source or test changes were required. (#700)
+- `PackageValidationBaselineVersion` advances to 0.11.0 now that the release is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#702)
+- Removed a `using System.Linq;` from `SqlBulkCopyLoader.cs` that became unused when value-type batches stopped going through `Cast<object>()`. (#816)
+
 ## [0.11.0] - 2026-12-07
 
 ### Added
@@ -496,7 +517,8 @@ Initial release.
 - `SqlBulkCopyValidationException` for column-map / type-map validation failures.
 - Async-only I/O — banned-symbol analyzer enforces `WriteToServerAsync` / `ExecuteNonQueryAsync`; no sync fallbacks.
 
-[Unreleased]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/compare/v0.8.0...v0.9.0
