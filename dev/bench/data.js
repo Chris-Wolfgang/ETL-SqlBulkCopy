@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797091396536,
+  "lastUpdate": 1797097675065,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -5136,6 +5136,102 @@ window.BENCHMARK_DATA = {
             "value": 11473.557678222656,
             "unit": "ns",
             "range": "± 115.82074087866627"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a510313de89677b31cba235382b0dabce9d11a44",
+          "message": "chore(pack): advance PackageValidation baseline to 0.12.0 (#820)\n\nv0.12.0 is on nuget.org (flatcontainer 200), so the next release validates\nits API surface against what actually shipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T12:44:32-05:00",
+          "tree_id": "28bbfcbb9a00640b6be5dba640c233af71e52808",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/a510313de89677b31cba235382b0dabce9d11a44"
+        },
+        "date": 1797097672430,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 0)",
+            "value": 1394.2692375183105,
+            "unit": "ns",
+            "range": "± 41.799705983112226"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 0)",
+            "value": 834263.1090494791,
+            "unit": "ns",
+            "range": "± 6824.9990916563365"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 3)",
+            "value": 2966.9705530802407,
+            "unit": "ns",
+            "range": "± 9.734003166054569"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 3)",
+            "value": 2965974.7291666665,
+            "unit": "ns",
+            "range": "± 13713.284273708961"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 64777.82287597656,
+            "unit": "ns",
+            "range": "± 148.8356979180067"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 6186774.4375,
+            "unit": "ns",
+            "range": "± 19446.937661096985"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 6.0933262556791306,
+            "unit": "ns",
+            "range": "± 0.03750873075095716"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.5324817237754663,
+            "unit": "ns",
+            "range": "± 0.013974972767764599"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 10.087572276592255,
+            "unit": "ns",
+            "range": "± 0.05453514309226686"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 5.6101633707682295,
+            "unit": "ns",
+            "range": "± 0.1610579170832368"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 1.383914940059185,
+            "unit": "ns",
+            "range": "± 0.0032212450531645537"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 9810.142659505209,
+            "unit": "ns",
+            "range": "± 44.240556335979505"
           }
         ]
       }
