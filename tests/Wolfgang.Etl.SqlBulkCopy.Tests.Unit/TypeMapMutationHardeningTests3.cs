@@ -166,9 +166,12 @@ public class TypeMapMutationHardeningTests3
         Assert.Equal
         (
             "Type 'ParentWithStringList' has properties whose type is not a supported column type: " +
-            "Tags. Mark them [NotMapped] to exclude them, or change them to a supported type.",
+            $"{nameof(ParentWithStringList.Tags)}. Mark them [NotMapped] to exclude them, or change them to a supported type.",
             ex.Message
         );
+
+        // The supported scalar column is not reported.
+        Assert.DoesNotContain(nameof(ParentWithStringList.Id), ex.Message, StringComparison.Ordinal);
     }
 
 
@@ -202,9 +205,12 @@ public class TypeMapMutationHardeningTests3
         Assert.Equal
         (
             "Type 'ParentWithArrayList' has properties whose type is not a supported column type: " +
-            "Items. Mark them [NotMapped] to exclude them, or change them to a supported type.",
+            $"{nameof(ParentWithArrayList.Items)}. Mark them [NotMapped] to exclude them, or change them to a supported type.",
             ex.Message
         );
+
+        // The supported scalar column is not reported.
+        Assert.DoesNotContain(nameof(ParentWithArrayList.Id), ex.Message, StringComparison.Ordinal);
     }
 
 
