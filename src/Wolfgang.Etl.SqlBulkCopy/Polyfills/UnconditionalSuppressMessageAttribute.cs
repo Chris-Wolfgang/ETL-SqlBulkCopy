@@ -3,6 +3,8 @@
 // net5.0; the #if guard emits an internal copy only on the older targets
 // (net462 / net481 / netstandard2.0) that lack it.
 #if !NET5_0_OR_GREATER
+using JetBrains.Annotations;
+
 // ReSharper disable once CheckNamespace -- polyfill mirrors BCL type location.
 namespace System.Diagnostics.CodeAnalysis;
 
@@ -18,14 +20,15 @@ internal sealed class UnconditionalSuppressMessageAttribute : Attribute
 
 
     // Getters below are read by tooling (trim/AOT analyzers) cross-assembly,
-    // not by source in this DLL.
+    // not by source in this DLL. [UsedImplicitly] tells InspectCode so; a
+    // "ReSharper disable once" comment was not honoured on every CI run.
 
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global
+    [UsedImplicitly]
     public string Category { get; }
 
 
 
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global
+    [UsedImplicitly]
     public string CheckId { get; }
 
 
@@ -42,7 +45,7 @@ internal sealed class UnconditionalSuppressMessageAttribute : Attribute
 
 
 
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global
+    [UsedImplicitly]
     public string? Justification { get; set; }
 }
 #endif
