@@ -1,26 +1,26 @@
 Summary
-  Generated on: 12/7/2026 - 6:15:55 PM
-  Coverage date: 12/7/2026 - 6:15:50 PM - 12/7/2026 - 6:15:53 PM
-  Parser: MultiReport (6x Cobertura)
-  Assemblies: 7
-  Classes: 127
-  Files: 114
-  Line coverage: 94.9%
-  Covered lines: 5516
-  Uncovered lines: 294
-  Coverable lines: 5810
-  Total lines: 15448
-  Branch coverage: 86.4% (563 of 651)
-  Covered branches: 563
-  Total branches: 651
-  Method coverage: 98.6% (904 of 916)
-  Full method coverage: 96.9% (888 of 916)
-  Covered methods: 904
-  Fully covered methods: 888
-  Total methods: 916
+  Generated on: 12/12/2026 - 4:33:42 PM
+  Coverage date: 12/12/2026 - 4:33:26 PM - 12/12/2026 - 4:33:39 PM
+  Parser: MultiReport (8x Cobertura)
+  Assemblies: 10
+  Classes: 156
+  Files: 141
+  Line coverage: 88.8%
+  Covered lines: 6868
+  Uncovered lines: 864
+  Coverable lines: 7732
+  Total lines: 19503
+  Branch coverage: 83.1% (899 of 1081)
+  Covered branches: 899
+  Total branches: 1081
+  Method coverage: 93% (1047 of 1125)
+  Full method coverage: 90.3% (1016 of 1125)
+  Covered methods: 1047
+  Fully covered methods: 1016
+  Total methods: 1125
 
-Wolfgang.Etl.SqlBulkCopy                                                                97%
-  Wolfgang.Etl.SqlBulkCopy.ColumnMap                                                  94.6%
+Wolfgang.Etl.SqlBulkCopy                                                              97.4%
+  Wolfgang.Etl.SqlBulkCopy.ColumnMap                                                   100%
   Wolfgang.Etl.SqlBulkCopy.EtlPipelineSqlBulkCopyExtensions                            100%
   Wolfgang.Etl.SqlBulkCopy.GeneratedAccessorRegistry                                   100%
   Wolfgang.Etl.SqlBulkCopy.GeneratedColumnDescriptor                                   100%
@@ -31,7 +31,7 @@ Wolfgang.Etl.SqlBulkCopy                                                        
   Wolfgang.Etl.SqlBulkCopy.PostLoadActionParameters                                    100%
   Wolfgang.Etl.SqlBulkCopy.PreLoadActionParameters                                     100%
   Wolfgang.Etl.SqlBulkCopy.ReflectionHelpers                                           100%
-  Wolfgang.Etl.SqlBulkCopy.SqlBulkCopyLoader<T>                                         92%
+  Wolfgang.Etl.SqlBulkCopy.SqlBulkCopyLoader<T>                                       92.5%
   Wolfgang.Etl.SqlBulkCopy.SqlBulkCopyLoaderOptions<T>                                 100%
   Wolfgang.Etl.SqlBulkCopy.SqlBulkCopyLogMessages                                      100%
   Wolfgang.Etl.SqlBulkCopy.SqlBulkCopyReport                                           100%
@@ -39,23 +39,49 @@ Wolfgang.Etl.SqlBulkCopy                                                        
   Wolfgang.Etl.SqlBulkCopy.TypeMap                                                     100%
   Wolfgang.Etl.SqlBulkCopy.TypeMapReader                                               100%
 
+Wolfgang.Etl.SqlBulkCopy.SourceGenerator                                              95.5%
+  Wolfgang.Etl.SqlBulkCopy.SourceGenerator.BulkCopyAccessorGenerator                  95.5%
+
 Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency                                             100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.ConcurrentProbe                           100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.TypeMapCacheConcurrencyTests              100%
 
+Wolfgang.Etl.SqlBulkCopy.Tests.DocExamples                                             100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.DocExamples.DocExampleTests                           100%
+
 Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz                                                    100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.FuzzRecord                                       100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.MappingFuzz                                      100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.SliceListFsCheckProperties                       100%
 
-Wolfgang.Etl.SqlBulkCopy.Tests.Integration                                              26%
+Wolfgang.Etl.SqlBulkCopy.Tests.Generator                                               100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Generator.BulkCopyAccessorGeneratorDriverTests        100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Generator.GeneratedType                               100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Generator.GeneratorHarness                            100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Generator.GeneratorRun                                100%
+
+Wolfgang.Etl.SqlBulkCopy.Tests.Integration                                            12.1%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.EnumIntegrationTests                     10.2%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.Fixtures.AsyncEnumerableHelpers             0%
-  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.Fixtures.SqlServerFixture                64.5%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.Fixtures.RowReader                          0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.Fixtures.SqlServerFixture                61.2%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.Fixtures.TestSchema                         0%
-  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.LoaderIntegrationTests                   10.3%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.LoaderIntegrationTests                    9.4%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.NestedTableIntegrationTests               4.8%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.PostActionIntegrationTests                9.7%
-  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.PreActionIntegrationTests                 7.5%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.PreActionIntegrationTests                 5.5%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.PreActionTransactionIntegrationTests      7.4%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.SqlBulkCopyWrapperTests                   100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.SqlServerFixtureTests                     100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.SupportedTypesIntegrationTests            2.4%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.AllTypesRecord                   0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.EnumRecord                       0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.FkChildRecord                    0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.FkParentRecord                   0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.NullableTypesRecord              0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.OrderLineNoteRecord              0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.OrderLineRecord                  0%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.OrderRecord                      0%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TestModels.WidgetRecord                     0%
   Wolfgang.Etl.SqlBulkCopy.Tests.Integration.TransactionIntegrationTests               8.4%
 
@@ -68,9 +94,12 @@ Wolfgang.Etl.SqlBulkCopy.Tests.SourceLink                                       
 Wolfgang.Etl.SqlBulkCopy.Tests.Unit                                                    100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.AllocationTests                                  100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.BoundaryCoverageTests                            100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.BufferAllocationTests                            100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.BulkCopyableShapeTests                           100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.BulkCopyAccessorConformanceTests                 100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.BulkCopyAccessorGeneratorTests                   100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.ColumnMapMutationHardeningTests                  100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.ColumnMapNullGuardTests                          100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.ColumnMapTests                                   100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.CultureInvarianceTests                           100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.DescriptorConformanceTests                       100%
@@ -82,6 +111,9 @@ Wolfgang.Etl.SqlBulkCopy.Tests.Unit                                             
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.GeneratedAccessorRegistryTests                   100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.GeneratedTypeMapRegistryTests                    100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.GeneratorAccessibilityTests                      100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.GeneratorFileLocalTypeTests                      100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.GeneratorModelEncodingTests                      100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.LoaderCombinationTests                           100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.LoaderMutationHardeningTests                     100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.LoaderMutationHardeningTests2                    100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.LoaderWritePathMutationHardeningTests            100%
@@ -91,6 +123,7 @@ Wolfgang.Etl.SqlBulkCopy.Tests.Unit                                             
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.MutationHardeningTests6                          100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.NestedTableMapTests                              100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.PostLoadActionParametersTests                    100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.PreActionNestedTableTests                        100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.PreLoadActionParametersTests                     100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.RecordingLoggerTests                             100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.ReflectionHelpersTests                           100%
@@ -149,6 +182,7 @@ Wolfgang.Etl.SqlBulkCopy.Tests.Unit                                             
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.ReflectedSchemaProbe                  100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.SimpleRecord                          100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.TestRecord                            100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.TwinChildCollectionsRecord            100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.UnsupportedEnumRecord                 100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.ValidatableChild                      100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels.ValidatableGrandchild                 100%
@@ -159,3 +193,4 @@ Wolfgang.Etl.SqlBulkCopy.Tests.Unit                                             
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TypeMapReaderCellCachingTests                    100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TypeMapReaderTests                               100%
   Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TypeMapTests                                     100%
+  Wolfgang.Etl.SqlBulkCopy.Tests.Unit.WrittenValueTests                                100%

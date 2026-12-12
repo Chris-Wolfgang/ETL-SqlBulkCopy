@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/new/v0.11.0/apiSpec/new?filename=Wolfgang_Etl_SqlBulkCopy_PreAction.md&amp;value=---%0Auid%3A%20Wolfgang.Etl.SqlBulkCopy.PreAction%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/new/v0.12.0/apiSpec/new?filename=Wolfgang_Etl_SqlBulkCopy_PreAction.md&amp;value=---%0Auid%3A%20Wolfgang.Etl.SqlBulkCopy.PreAction%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -83,7 +83,7 @@
 
   <h1 id="Wolfgang_Etl_SqlBulkCopy_PreAction" data-uid="Wolfgang.Etl.SqlBulkCopy.PreAction" class="text-break">
     <span dir="auto">Enum PreAction</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.11.0/src/Wolfgang.Etl.SqlBulkCopy/PreAction.cs/#L6"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.12.0/src/Wolfgang.Etl.SqlBulkCopy/PreAction.cs/#L6"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -117,22 +117,26 @@ delegate before loading.</p>
 </dd>
     <dt id="Wolfgang_Etl_SqlBulkCopy_PreAction_DeleteAllRecords"><code>DeleteAllRecords = 1</code></dt>
   
-  <dd><p>Executes <code>DELETE FROM [Schema].[Table]</code> to remove all records
-from the destination table before loading. Only the root table is cleared;
-tables written for nested collections are left untouched (use
-<a class="xref" href="Wolfgang.Etl.SqlBulkCopy.PreAction.html#Wolfgang_Etl_SqlBulkCopy_PreAction_CustomAction">CustomAction</a> to clear those).</p>
+  <dd><p>Executes <code>DELETE FROM [Schema].[Table]</code> before loading, once for every table the
+load writes: the destination table and the table of every nested collection, at any
+depth. Child tables are cleared before their parents, so a foreign key from a child
+table to its parent does not block the delete. A record type that is not mapped to a
+table itself but carries nested collections clears only those collections' tables.</p>
 </dd>
     <dt id="Wolfgang_Etl_SqlBulkCopy_PreAction_None"><code>None = 0</code></dt>
   
   <dd><p>No pre-load action is executed.</p>
 </dd>
     <dt id="Wolfgang_Etl_SqlBulkCopy_PreAction_TruncateTable"><code>TruncateTable = 2</code></dt>
-  
-  <dd><p>Executes <code>TRUNCATE TABLE [Schema].[Table]</code> to remove all records
-and reset identity columns before loading. Only the root table is truncated;
-tables written for nested collections are left untouched (use
-<a class="xref" href="Wolfgang.Etl.SqlBulkCopy.PreAction.html#Wolfgang_Etl_SqlBulkCopy_PreAction_CustomAction">CustomAction</a> to clear those).</p>
+  <dd><p>Executes <code>TRUNCATE TABLE [Schema].[Table]</code> before loading, removing all records and
+resetting identity columns, once for every table the load writes: the destination table
+and the table of every nested collection, at any depth, children before parents.</p>
+<p>SQL Server refuses to truncate a table that any foreign key references, even an empty
+one. When a child table has a foreign key to its parent, use
+<a class="xref" href="Wolfgang.Etl.SqlBulkCopy.PreAction.html#Wolfgang_Etl_SqlBulkCopy_PreAction_DeleteAllRecords">DeleteAllRecords</a> instead, or <a class="xref" href="Wolfgang.Etl.SqlBulkCopy.PreAction.html#Wolfgang_Etl_SqlBulkCopy_PreAction_CustomAction">CustomAction</a> for a tailored
+clean-up.</p>
 </dd>
+  
   </dl>
 
 
@@ -140,7 +144,7 @@ tables written for nested collections are left untouched (use
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.11.0/src/Wolfgang.Etl.SqlBulkCopy/PreAction.cs/#L6" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/blob/v0.12.0/src/Wolfgang.Etl.SqlBulkCopy/PreAction.cs/#L6" class="edit-link">Edit this page</a>
         </div>
 
 
