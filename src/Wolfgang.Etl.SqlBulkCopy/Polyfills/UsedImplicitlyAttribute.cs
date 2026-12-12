@@ -7,7 +7,6 @@
 using System;
 using System.Diagnostics;
 
-// ReSharper disable once CheckNamespace -- must match JetBrains' annotation namespace.
 namespace JetBrains.Annotations;
 
 /// <summary>
