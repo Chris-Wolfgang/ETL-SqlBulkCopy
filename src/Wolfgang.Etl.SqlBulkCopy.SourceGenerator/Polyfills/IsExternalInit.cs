@@ -4,7 +4,6 @@
 
 using System.ComponentModel;
 
-// ReSharper disable once CheckNamespace -- polyfill mirrors BCL type location.
 namespace System.Runtime.CompilerServices
 {
     [EditorBrowsable(EditorBrowsableState.Never)]

@@ -5,7 +5,6 @@
 #if !NET5_0_OR_GREATER
 using JetBrains.Annotations;
 
-// ReSharper disable once CheckNamespace -- polyfill mirrors BCL type location.
 namespace System.Diagnostics.CodeAnalysis;
 
 [AttributeUsage(AttributeTargets.All, AllowMultiple = true, Inherited = false)]
