@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796957520256,
+  "lastUpdate": 1797142890963,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "Mutation score": [
@@ -264,6 +264,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/ab174a46d49d8cf322be5b1071fc1b00646e5183"
         },
         "date": 1796957517053,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "7610695266a5354f4b74a8bc1348cb3e61ec936a",
+          "message": "fix(inspectcode): mark polyfill getters [UsedImplicitly] (alerts 1279-1281) (#821)\n\nThe UnconditionalSuppressMessageAttribute polyfill's Category, CheckId and\nJustification getters are read by trim/AOT tooling, never by source here.\nThey carried \"// ReSharper disable once UnusedAutoPropertyAccessor.Global\",\nbut InspectCode did not honour it on every run: main f7d2e84's SARIF reported\nall three with no suppressions, while #820's run on the same commit reported 0.\n\nUse an in-source JetBrains.Annotations.UsedImplicitlyAttribute instead:\ninternal, [Conditional(\"JETBRAINS_ANNOTATIONS\")] so nothing reaches the\ncompiled assembly, and compiled only under the polyfill's own\n#if !NET5_0_OR_GREATER. No package dependency is added.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T18:17:49Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/7610695266a5354f4b74a8bc1348cb3e61ec936a"
+        },
+        "date": 1797142888170,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
