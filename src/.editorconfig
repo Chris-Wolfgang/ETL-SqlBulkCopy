@@ -1,0 +1,12 @@
+# Overrides shared by every src/ project. Solution-wide rules live in the root
+# .editorconfig; per-project ones in src/<project>/.editorconfig.
+
+# Polyfills declare types in the namespace they stand in for, not in the one
+# that matches their folder: BCL attributes (System.Diagnostics.CodeAnalysis,
+# System.Runtime.CompilerServices) and the in-source JetBrains.Annotations
+# [UsedImplicitly]. Matching the folder would defeat the polyfill. Kept here
+# instead of "// ReSharper disable once CheckNamespace" comments because CI
+# InspectCode did not honour those comments on every run (code-scanning
+# alert 1332). Scoped to Polyfills/ only; the inspection stays on elsewhere.
+[**/Polyfills/*.cs]
+resharper_check_namespace_highlighting = none
