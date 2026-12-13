@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797191538182,
+  "lastUpdate": 1797200858578,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -5424,6 +5424,102 @@ window.BENCHMARK_DATA = {
             "value": 11125.930557250977,
             "unit": "ns",
             "range": "± 154.85155042095258"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "eab9bee902547ca2718b4b0629313a36ac1ddbef",
+          "message": "fix(inspectcode): scope CheckNamespace off for Polyfills (alert 1332) (#823)\n\n* ci(inspectcode): src/.editorconfig scopes CheckNamespace off for Polyfills — protected-only\n\nPolyfills declare the namespace they stand in for, not their folder's. The\nper-file \"// ReSharper disable once CheckNamespace\" comments are not honoured\non every CI InspectCode run (main 7610695 raised alert 1332), so the exception\nmoves to config: resharper_check_namespace_highlighting = none scoped to\n[**/Polyfills/*.cs], the mechanism the root .editorconfig uses for tests/ and\nexamples/. Protected-only so the Protected Files Guard passes; the comment\nremovals follow in #822.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(inspectcode): scope CheckNamespace off for Polyfills in src/.editorconfig (alert 1332) (#822)\n\n* fix(inspectcode): scope CheckNamespace off for Polyfills in src/.editorconfig (alert 1332)\n\nPolyfills must declare the namespace they stand in for (System.Diagnostics.\nCodeAnalysis, System.Runtime.CompilerServices, JetBrains.Annotations), not the\none matching their folder. Each file carried \"// ReSharper disable once\nCheckNamespace\", but CI InspectCode does not honour those comments on every\nrun: main 7610695 reported CheckNamespace on UsedImplicitlyAttribute.cs:11\n(alert 1332) although #821's own run on the same code reported nothing.\n\nMove the exception to config: a new src/.editorconfig with\nresharper_check_namespace_highlighting = none scoped to **/Polyfills/*.cs (the\nsame mechanism the root .editorconfig uses for tests/ and examples/), and drop\nthe five per-file comments so there is one spelling.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(inspectcode): mark RequiresUnreferencedCode polyfill's Message [UsedImplicitly]\n\n#822's InspectCode run reported UnusedAutoPropertyAccessor.Global on\nRequiresUnreferencedCodeAttribute.Message: its \"disable once\" comment ran on\nto a second comment line and was not honoured. Same fix as #821.\nsrc/.editorconfig now comes from the protected-only #823 (merged into this\nbranch); this PR keeps only the comment removals, this getter and the fragment.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-13T17:24:24-05:00",
+          "tree_id": "8e22256650b2f547daf38749781a90f057647ee4",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/eab9bee902547ca2718b4b0629313a36ac1ddbef"
+        },
+        "date": 1797200856120,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 0)",
+            "value": 989.025520324707,
+            "unit": "ns",
+            "range": "± 8.022917227549348"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 0)",
+            "value": 599286.2298177084,
+            "unit": "ns",
+            "range": "± 15996.124295178446"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 3)",
+            "value": 2012.9077123006184,
+            "unit": "ns",
+            "range": "± 160.5051259796224"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 3)",
+            "value": 2157488.3828125,
+            "unit": "ns",
+            "range": "± 116008.52143152656"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 54919.91286214193,
+            "unit": "ns",
+            "range": "± 765.0411346489323"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 4316655.802083333,
+            "unit": "ns",
+            "range": "± 74134.73990821172"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 4.266039632260799,
+            "unit": "ns",
+            "range": "± 0.05478434673556609"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 0.44755252699057263,
+            "unit": "ns",
+            "range": "± 0.0037398317490041576"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 7.876800999045372,
+            "unit": "ns",
+            "range": "± 0.2735072816173918"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 4.154325028260549,
+            "unit": "ns",
+            "range": "± 0.22563367887524716"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 0.9803238039215406,
+            "unit": "ns",
+            "range": "± 0.018668146107647283"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 6683.088340759277,
+            "unit": "ns",
+            "range": "± 98.87267545898061"
           }
         ]
       }
