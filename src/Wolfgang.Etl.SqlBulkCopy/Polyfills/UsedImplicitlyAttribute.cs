@@ -2,12 +2,11 @@
 // recognise it by its full name, JetBrains.Annotations.UsedImplicitlyAttribute, so
 // the library needs no JetBrains.Annotations package. [Conditional] keeps it out of
 // the compiled assembly: it exists only for the analysers. Compiled only where the
-// UnconditionalSuppressMessageAttribute polyfill (its sole user) is compiled.
+// polyfills that use it (UnconditionalSuppressMessage, RequiresUnreferencedCode) are compiled.
 #if !NET5_0_OR_GREATER
 using System;
 using System.Diagnostics;
 
-// ReSharper disable once CheckNamespace -- must match JetBrains' annotation namespace.
 namespace JetBrains.Annotations;
 
 /// <summary>

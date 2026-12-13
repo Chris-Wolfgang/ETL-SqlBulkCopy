@@ -3,7 +3,6 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
-// ReSharper disable once CheckNamespace -- polyfill mirrors BCL type location.
 namespace System.Runtime.CompilerServices;
 
 /// <summary>

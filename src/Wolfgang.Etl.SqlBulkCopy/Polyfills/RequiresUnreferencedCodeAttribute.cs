@@ -3,7 +3,8 @@
 // the BCL from net5.0; the #if guard emits an internal copy only on the older
 // targets (net462 / net481 / netstandard2.0) that lack it.
 #if !NET5_0_OR_GREATER
-// ReSharper disable once CheckNamespace -- polyfill mirrors BCL type location.
+using JetBrains.Annotations;
+
 namespace System.Diagnostics.CodeAnalysis;
 
 [AttributeUsage
@@ -20,8 +21,8 @@ internal sealed class RequiresUnreferencedCodeAttribute : Attribute
 
 
 
-    // ReSharper disable once UnusedAutoPropertyAccessor.Global -- read by
-    // the trim/AOT analyzers cross-assembly, not from source in this DLL.
+    // Read by the trim/AOT analyzers cross-assembly, not from source in this DLL.
+    [UsedImplicitly]
     public string Message { get; }
 
 
