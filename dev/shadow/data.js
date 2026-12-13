@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797048857455,
+  "lastUpdate": 1797135272465,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2436,6 +2436,64 @@ window.BENCHMARK_DATA = {
             "value": 462259560.8333333,
             "unit": "ns",
             "range": "± 8635016.874842882"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "7610695266a5354f4b74a8bc1348cb3e61ec936a",
+          "message": "fix(inspectcode): mark polyfill getters [UsedImplicitly] (alerts 1279-1281) (#821)\n\nThe UnconditionalSuppressMessageAttribute polyfill's Category, CheckId and\nJustification getters are read by trim/AOT tooling, never by source here.\nThey carried \"// ReSharper disable once UnusedAutoPropertyAccessor.Global\",\nbut InspectCode did not honour it on every run: main f7d2e84's SARIF reported\nall three with no suppressions, while #820's run on the same commit reported 0.\n\nUse an in-source JetBrains.Annotations.UsedImplicitlyAttribute instead:\ninternal, [Conditional(\"JETBRAINS_ANNOTATIONS\")] so nothing reaches the\ncompiled assembly, and compiled only under the polyfill's own\n#if !NET5_0_OR_GREATER. No package dependency is added.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T18:17:49Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/7610695266a5354f4b74a8bc1348cb3e61ec936a"
+        },
+        "date": 1797135269766,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 12738084.833333334,
+            "unit": "ns",
+            "range": "± 697562.047985936"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 15947667.333333334,
+            "unit": "ns",
+            "range": "± 86151.8938232546"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 14183492.666666666,
+            "unit": "ns",
+            "range": "± 133610.15436834632"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 439088804.3333333,
+            "unit": "ns",
+            "range": "± 25805861.27562683"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 511366310,
+            "unit": "ns",
+            "range": "± 27074659.322537523"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 452685963.1666667,
+            "unit": "ns",
+            "range": "± 18368885.529219847"
           }
         ]
       }
