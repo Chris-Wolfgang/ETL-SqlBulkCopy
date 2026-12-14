@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797135272465,
+  "lastUpdate": 1797221781327,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2494,6 +2494,64 @@ window.BENCHMARK_DATA = {
             "value": 452685963.1666667,
             "unit": "ns",
             "range": "± 18368885.529219847"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "eab9bee902547ca2718b4b0629313a36ac1ddbef",
+          "message": "fix(inspectcode): scope CheckNamespace off for Polyfills (alert 1332) (#823)\n\n* ci(inspectcode): src/.editorconfig scopes CheckNamespace off for Polyfills — protected-only\n\nPolyfills declare the namespace they stand in for, not their folder's. The\nper-file \"// ReSharper disable once CheckNamespace\" comments are not honoured\non every CI InspectCode run (main 7610695 raised alert 1332), so the exception\nmoves to config: resharper_check_namespace_highlighting = none scoped to\n[**/Polyfills/*.cs], the mechanism the root .editorconfig uses for tests/ and\nexamples/. Protected-only so the Protected Files Guard passes; the comment\nremovals follow in #822.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(inspectcode): scope CheckNamespace off for Polyfills in src/.editorconfig (alert 1332) (#822)\n\n* fix(inspectcode): scope CheckNamespace off for Polyfills in src/.editorconfig (alert 1332)\n\nPolyfills must declare the namespace they stand in for (System.Diagnostics.\nCodeAnalysis, System.Runtime.CompilerServices, JetBrains.Annotations), not the\none matching their folder. Each file carried \"// ReSharper disable once\nCheckNamespace\", but CI InspectCode does not honour those comments on every\nrun: main 7610695 reported CheckNamespace on UsedImplicitlyAttribute.cs:11\n(alert 1332) although #821's own run on the same code reported nothing.\n\nMove the exception to config: a new src/.editorconfig with\nresharper_check_namespace_highlighting = none scoped to **/Polyfills/*.cs (the\nsame mechanism the root .editorconfig uses for tests/ and examples/), and drop\nthe five per-file comments so there is one spelling.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(inspectcode): mark RequiresUnreferencedCode polyfill's Message [UsedImplicitly]\n\n#822's InspectCode run reported UnusedAutoPropertyAccessor.Global on\nRequiresUnreferencedCodeAttribute.Message: its \"disable once\" comment ran on\nto a second comment line and was not honoured. Same fix as #821.\nsrc/.editorconfig now comes from the protected-only #823 (merged into this\nbranch); this PR keeps only the comment removals, this getter and the fragment.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-13T22:24:24Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/eab9bee902547ca2718b4b0629313a36ac1ddbef"
+        },
+        "date": 1797221778851,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 7252561.833333333,
+            "unit": "ns",
+            "range": "± 288236.4739520891"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 9309187.333333334,
+            "unit": "ns",
+            "range": "± 224203.12545844077"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 9184063,
+            "unit": "ns",
+            "range": "± 381439.55302642647"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 312480677.8333333,
+            "unit": "ns",
+            "range": "± 65435825.958975025"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 275471516.5,
+            "unit": "ns",
+            "range": "± 10782037.759220796"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 368086506.8333333,
+            "unit": "ns",
+            "range": "± 73277120.41433778"
           }
         ]
       }
