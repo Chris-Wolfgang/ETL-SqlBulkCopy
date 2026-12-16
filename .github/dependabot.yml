@@ -39,6 +39,12 @@ updates:
       #   already rejected as incompatible with those slots, so blocking 2.5-2.x leaves no candidate.
       - dependency-name: "xunit.runner.visualstudio"
         versions: [">= 2.5.0, < 3.0.0"]
+      #   nuget-license 4.0.21 (upstream #749, "preserve SPDX license exceptions") rejects the
+      #   custom LicenseRef-Microsoft-SqlClient-SNI entry in allowed-licenses.json with "not found
+      #   in list of supported licenses", so the License audit fails on the SNI packages (#829).
+      #   4.0.19 and 4.0.20 pass on the same tree. Skip only 4.0.21 so a later fix still arrives.
+      - dependency-name: "nuget-license"
+        versions: ["4.0.21"]
     groups:
       dotnet-dependencies:
         patterns:
