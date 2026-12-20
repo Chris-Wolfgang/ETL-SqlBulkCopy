@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797142890963,
+  "lastUpdate": 1797747353500,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "Mutation score": [
@@ -291,6 +291,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/7610695266a5354f4b74a8bc1348cb3e61ec936a"
         },
         "date": 1797142888170,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.SqlBulkCopy.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "3d99115e89877d7ff392d9782c52281a6e10c954",
+          "message": "build(semgrep): recompile semgrep.txt with the overrides file (#832)\n\nDependabot's semgrep 1.188.0 -> 1.189.0 bump (#828) regenerated\nsemgrep.txt without --override semgrep-overrides.txt, so mcp fell back\nto 1.29.0 and wcmatch to 8.5.2, reopening the mcp and wcmatch\nDependabot alerts. Recompiled with the command in the file header:\n\n  uv pip compile --universal --generate-hashes semgrep.in -o semgrep.txt --override semgrep-overrides.txt\n\nmcp 1.29.0 -> 1.30.0, wcmatch 8.5.2 -> 13.0.1 (bracex 3.3), semgrep stays 1.189.0.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T15:14:11Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/3d99115e89877d7ff392d9782c52281a6e10c954"
+        },
+        "date": 1797747350809,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
