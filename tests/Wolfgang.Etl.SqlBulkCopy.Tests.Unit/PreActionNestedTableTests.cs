@@ -39,7 +39,6 @@ public class PreActionNestedTableTests
         var sut = new SqlBulkCopyLoader<TRecord>
         (
             new FakeSqlBulkCopyWrapperFactory(),
-            new ManualProgressTimer(),
             executor,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TRecord> { PreAction = preAction }

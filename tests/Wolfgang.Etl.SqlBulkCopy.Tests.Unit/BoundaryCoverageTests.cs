@@ -58,7 +58,6 @@ public class BoundaryCoverageTests
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentRecord>
             {

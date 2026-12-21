@@ -65,7 +65,7 @@ public class MutationHardeningTests6
         RecordingLogger? logger = null
     )
     {
-        return new SqlBulkCopyLoader<TestRecord>(factory, new ManualProgressTimer(), logger: logger, options: options);
+        return new SqlBulkCopyLoader<TestRecord>(factory, logger: logger, options: options);
     }
 
 

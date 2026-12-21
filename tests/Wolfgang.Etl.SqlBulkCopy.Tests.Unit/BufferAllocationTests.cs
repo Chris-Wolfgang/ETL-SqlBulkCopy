@@ -85,7 +85,6 @@ public class BufferAllocationTests
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<ParentRecord> { BatchSize = 2 }
         );
         var parent = new ParentRecord
@@ -123,7 +122,6 @@ public class BufferAllocationTests
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<ParentRecord> { BatchSize = 2 }
         );
         var parents = Enumerable

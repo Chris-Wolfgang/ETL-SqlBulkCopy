@@ -35,7 +35,6 @@ public class WrittenValueTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord> { BatchSize = 3 }
         );
@@ -69,7 +68,7 @@ public class WrittenValueTests
     public async Task LoadAsync_with_nested_tables_writes_child_values_to_the_child_wrapper()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, new ManualProgressTimer(), logger: null);
+        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, logger: null);
         var items = new[]
         {
             new ParentRecord

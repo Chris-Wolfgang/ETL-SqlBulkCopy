@@ -30,7 +30,6 @@ public class SqlBulkCopyLoaderIdempotentTests
         return new SqlBulkCopyLoader<TestRecord>
         (
             new FakeSqlBulkCopyWrapperFactory(),
-            timer: null,
             logger: null
         );
     }

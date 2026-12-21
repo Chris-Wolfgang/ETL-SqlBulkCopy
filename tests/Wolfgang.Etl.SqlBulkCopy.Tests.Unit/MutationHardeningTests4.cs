@@ -49,7 +49,6 @@ public class MutationHardeningTests4
         return new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             commandExecutor: executor,
             logger: logger,
             options: options
@@ -133,7 +132,6 @@ public class MutationHardeningTests4
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             new FakeSqlBulkCopyWrapperFactory(),
-            new ManualProgressTimer(),
             logger: logger,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -197,7 +195,6 @@ public class MutationHardeningTests4
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null
         );
 

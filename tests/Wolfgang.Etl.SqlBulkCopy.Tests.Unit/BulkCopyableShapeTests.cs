@@ -36,7 +36,7 @@ public class BulkCopyableShapeTests
         Assert.True(GeneratedTypeMapRegistry.TryGet(typeof(BulkCopyableStructFixture), out _));
 
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<BulkCopyableStructFixture>(factory, new ManualProgressTimer(), logger: null);
+        var sut = new SqlBulkCopyLoader<BulkCopyableStructFixture>(factory, logger: null);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new BulkCopyableStructFixture { Id = 1, Name = "a" } }));
 
@@ -59,7 +59,7 @@ public class BulkCopyableShapeTests
         Assert.True(GeneratedAccessorRegistry.TryGetGetter(typeof(BulkCopyableDerivedFixture), nameof(BulkCopyableDerivedFixture.Own), out _));
 
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<BulkCopyableDerivedFixture>(factory, new ManualProgressTimer(), logger: null);
+        var sut = new SqlBulkCopyLoader<BulkCopyableDerivedFixture>(factory, logger: null);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new BulkCopyableDerivedFixture { Inherited = 7, Own = 8 } }));
 

@@ -59,7 +59,6 @@ public class LoaderMutationHardeningTests2
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentRecord>
             {
@@ -98,7 +97,6 @@ public class LoaderMutationHardeningTests2
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -124,7 +122,6 @@ public class LoaderMutationHardeningTests2
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -151,7 +148,6 @@ public class LoaderMutationHardeningTests2
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -190,7 +186,6 @@ public class LoaderMutationHardeningTests2
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {

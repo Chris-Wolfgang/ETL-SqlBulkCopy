@@ -60,7 +60,6 @@ public class LoaderMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -84,7 +83,6 @@ public class LoaderMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -109,7 +107,6 @@ public class LoaderMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -133,7 +130,6 @@ public class LoaderMutationHardeningTests
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentRecord>
             {
@@ -168,7 +164,7 @@ public class LoaderMutationHardeningTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: logger);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)));
 

@@ -15,7 +15,6 @@ public class SqlBulkCopyLoaderDisposableTests
         return new SqlBulkCopyLoader<TestRecord>
         (
             new FakeSqlBulkCopyWrapperFactory(),
-            timer: null,
             logger: null,
             options: null
         );
