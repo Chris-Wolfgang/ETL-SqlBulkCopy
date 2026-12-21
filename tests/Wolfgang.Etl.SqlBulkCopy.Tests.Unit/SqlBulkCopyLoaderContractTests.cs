@@ -34,7 +34,7 @@ public class SqlBulkCopyLoaderContractTests
             SkipItemCount = skipItemCount,
             ReportingInterval = reportingInterval,
         };
-        return new SqlBulkCopyLoader<TestRecord>(factory, timer: null, logger: null, options: options);
+        return new SqlBulkCopyLoader<TestRecord>(factory, logger: null, options: options);
     }
 
 

@@ -181,7 +181,7 @@ public class SkippedPropertyTests
     public async Task LoadAsync_when_a_property_type_is_unsupported_throws_before_writing_any_row()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<PlainSkippedPropertyFixture>(factory, new ManualProgressTimer());
+        var sut = new SqlBulkCopyLoader<PlainSkippedPropertyFixture>(factory);
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
@@ -206,7 +206,7 @@ public class SkippedPropertyTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<ColumnlessMappedEnvelope>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<ColumnlessMappedEnvelope>(factory, logger: logger);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ColumnlessMappedEnvelope() }));
 
@@ -227,7 +227,7 @@ public class SkippedPropertyTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<ParentOfColumnlessEnvelopes>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<ParentOfColumnlessEnvelopes>(factory, logger: logger);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ParentOfColumnlessEnvelopes { Id = 1 } }));
 
@@ -242,7 +242,7 @@ public class SkippedPropertyTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<NotMappedWithChildrenRecord>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<NotMappedWithChildrenRecord>(factory, logger: logger);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new NotMappedWithChildrenRecord() }));
 
@@ -256,7 +256,7 @@ public class SkippedPropertyTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: logger);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new TestRecord { Id = 1, Name = "a" } }));
 

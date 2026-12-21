@@ -220,7 +220,7 @@ public class SqlBulkCopyLoaderOptionsRecordTests
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var options = new SqlBulkCopyLoaderOptions<TestRecord> { IsDryRun = true, BatchSize = 7, SkipItemCount = 1 };
 
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, timer: null, options: options);
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, options: options);
 
         Assert.True(sut.IsDryRun);
         Assert.Equal(7, sut.BatchSize);

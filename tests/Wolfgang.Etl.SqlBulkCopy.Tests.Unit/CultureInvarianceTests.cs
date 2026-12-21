@@ -144,8 +144,7 @@ public class CultureInvarianceTests
             CultureInfo.CurrentUICulture = culture;
 
             var factory = new FakeSqlBulkCopyWrapperFactory();
-            var timer = new ManualProgressTimer();
-            var sut = new SqlBulkCopyLoader<TestRecord>(factory, timer, logger: null);
+            var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: null);
 
             await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)));
 

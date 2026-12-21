@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Wolfgang.Etl.Abstractions;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
+using Wolfgang.Etl.TestKit;
 using Wolfgang.Etl.TestKit.Xunit;
 using Xunit;
 #if NETCOREAPP3_1
@@ -62,16 +63,14 @@ public class SqlBulkCopyLoaderTests
     private static SqlBulkCopyLoader<TestRecord> CreateSut(SqlBulkCopyLoaderOptions<TestRecord>? options = null)
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        return new SqlBulkCopyLoader<TestRecord>(factory, timer, logger: null, options: options);
+        return new SqlBulkCopyLoader<TestRecord>(factory, logger: null, options: options);
     }
 
 
 
     private static SqlBulkCopyLoader<TestRecord> CreateSut(FakeSqlBulkCopyWrapperFactory factory, SqlBulkCopyLoaderOptions<TestRecord>? options = null)
     {
-        var timer = new ManualProgressTimer();
-        return new SqlBulkCopyLoader<TestRecord>(factory, timer, logger: null, options: options);
+        return new SqlBulkCopyLoader<TestRecord>(factory, logger: null, options: options);
     }
 
 
@@ -552,7 +551,6 @@ public class SqlBulkCopyLoaderTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord> { BatchSize = 3 }
         );
@@ -588,11 +586,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_validation_enabled_skips_invalid_items()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -620,12 +616,10 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_validation_enabled_invokes_callback()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var capturedErrors = new List<ICollection<ValidationResult>>();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -654,11 +648,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_validation_enabled_skips_invalid_nested_children()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -698,13 +690,11 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_validation_enabled_invokes_OnNestedValidationFailed_for_invalid_children()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var capturedChildren = new List<object>();
         var capturedErrorCounts = new List<int>();
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -749,11 +739,9 @@ public class SqlBulkCopyLoaderTests
         // own [Required] Label; an empty Label must be dropped from the
         // grandchild table without affecting the parent or its valid child.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -802,7 +790,6 @@ public class SqlBulkCopyLoaderTests
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -842,7 +829,6 @@ public class SqlBulkCopyLoaderTests
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -885,7 +871,6 @@ public class SqlBulkCopyLoaderTests
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -919,8 +904,7 @@ public class SqlBulkCopyLoaderTests
         // Sanity: with EnableDataValidation = false, invalid children are
         // still written. This is the existing default behavior.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>(factory, timer, logger: null);
+        var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>(factory, logger: null);
 
         var items = new[]
         {
@@ -955,11 +939,9 @@ public class SqlBulkCopyLoaderTests
         // should raise SqlBulkCopyValidationException carrying the item
         // and its ValidationResults.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -991,12 +973,10 @@ public class SqlBulkCopyLoaderTests
         // The OnValidationFailed callback must fire before the throw so a
         // single hook can log / inspect the failure regardless of mode.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var capturedBeforeThrow = false;
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -1024,11 +1004,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_validation_enabled_default_behavior_throws_SqlBulkCopyValidationException_for_nested_child()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
@@ -1063,8 +1041,7 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_writes_nested_table_items()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, timer, logger: null);
+        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, logger: null);
 
         var items = new[]
         {
@@ -1102,11 +1079,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_SkipItemCount_set_with_validation_skips_correctly()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -1140,11 +1115,9 @@ public class SqlBulkCopyLoaderTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var executor = new FakeSqlCommandExecutor();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             executor,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
@@ -1166,11 +1139,9 @@ public class SqlBulkCopyLoaderTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var executor = new FakeSqlCommandExecutor();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             executor,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
@@ -1192,8 +1163,7 @@ public class SqlBulkCopyLoaderTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var executor = new FakeSqlCommandExecutor();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, timer, executor, logger: null);
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, executor, logger: null);
         // PreAction stays at default (None)
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)));
@@ -1208,11 +1178,9 @@ public class SqlBulkCopyLoaderTests
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var executor = new FakeSqlCommandExecutor();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             executor,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
@@ -1235,11 +1203,9 @@ public class SqlBulkCopyLoaderTests
         // Internal test ctor without an ISqlCommandExecutor + a SQL-issuing
         // PreAction = clear configuration error rather than NRE.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -1263,11 +1229,9 @@ public class SqlBulkCopyLoaderTests
         // Same configuration error as the DeleteAllRecords case above, reached through
         // the TRUNCATE TABLE branch of the pre-action switch.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -1312,11 +1276,9 @@ public class SqlBulkCopyLoaderTests
     public Task LoadAsync_when_PostAction_CustomAction_without_connection_throws()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -1414,7 +1376,7 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_nested_collection_contains_null_element_throws_naming_the_property()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, new ManualProgressTimer(), logger: null);
+        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, logger: null);
         var items = new[]
         {
             new ParentRecord
@@ -1474,11 +1436,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_with_progress_reports_batch_count()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -1506,7 +1466,7 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_with_progress_when_no_timer_injected_uses_base_timer()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: null, timer: null);
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: null);
         var captured = new List<SqlBulkCopyReport>();
         var progress = new SynchronousProgress<SqlBulkCopyReport>(captured.Add);
 
@@ -1528,8 +1488,9 @@ public class SqlBulkCopyLoaderTests
         // on the timer next to the second one. Observed through behaviour - ticks fired
         // during the second call must not reach the first IProgress.
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ReusableManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<TestRecord>(factory, timer, logger: null);
+        var timer = new ManualProgressTimerCore();
+        var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: null);
+        sut.WithManualProgressTimer(timer);
 
         var reportsToA = 0;
         var reportsToB = 0;
@@ -1552,47 +1513,17 @@ public class SqlBulkCopyLoaderTests
     // inside the LoadAsync call that owns the current Elapsed handler.
     private static async IAsyncEnumerable<TestRecord> FiringSourceAsync
     (
-        ReusableManualProgressTimer timer,
+        ManualProgressTimerCore timer,
         IEnumerable<TestRecord> items
     )
     {
         foreach (var item in items)
         {
-            timer.Fire();
+            timer.Tick();
             yield return item;
         }
 
         await Task.CompletedTask.ConfigureAwait(false);
-    }
-
-
-
-    // TestKit's ManualProgressTimer is sealed and throws from Fire() once disposed, and
-    // LoadAsync disposes its timer, so it cannot be fired during a second call on the
-    // same loader. This one ignores Dispose so the reuse path can be driven.
-    private sealed class ReusableManualProgressTimer : IProgressTimer
-    {
-        public event Action? Elapsed;
-
-        public void Fire() => Elapsed?.Invoke();
-
-        // Interface obligations only: the loader never starts or stops an injected timer
-        // (measured: neither is called during LoadAsync), and the test drives ticks through
-        // Fire(), so these bodies are unreachable here.
-        [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        public void Start(int intervalMilliseconds)
-        {
-        }
-
-        [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-        public void StopTimer()
-        {
-        }
-
-        public void Dispose()
-        {
-            // Deliberately reusable across LoadAsync calls.
-        }
     }
 
 
@@ -1631,11 +1562,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_when_validation_disabled_loads_all_items()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -1676,8 +1605,7 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_recurses_into_grandchild_collections()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<GrandparentRecord>(factory, timer, logger: null);
+        var sut = new SqlBulkCopyLoader<GrandparentRecord>(factory, logger: null);
 
         var items = new[]
         {
@@ -1715,11 +1643,9 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_enforces_BatchSize_for_nested_tables()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            timer,
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentRecord>
             {
@@ -1756,8 +1682,7 @@ public class SqlBulkCopyLoaderTests
     public async Task LoadAsync_BatchCount_includes_nested_writes()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var timer = new ManualProgressTimer();
-        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, timer, logger: null);
+        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, logger: null);
 
         var items = new[]
         {

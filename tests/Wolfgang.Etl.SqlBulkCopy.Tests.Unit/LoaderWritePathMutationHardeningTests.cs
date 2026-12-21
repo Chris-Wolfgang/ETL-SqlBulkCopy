@@ -41,7 +41,7 @@ public class LoaderWritePathMutationHardeningTests
     public async Task LoadAsync_when_TRecord_is_a_value_type_writes_every_row()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
-        var sut = new SqlBulkCopyLoader<ValueTypeRecord>(factory, new ManualProgressTimer());
+        var sut = new SqlBulkCopyLoader<ValueTypeRecord>(factory);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(new[] { new ValueTypeRecord { Id = 1 }, new ValueTypeRecord { Id = 2 } }));
 
@@ -61,7 +61,7 @@ public class LoaderWritePathMutationHardeningTests
     {
         using var cts = new CancellationTokenSource();
         var factory = new CancellingWrapperFactory(cts, cancelAfterWrites: 1);
-        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, new ManualProgressTimer());
+        var sut = new SqlBulkCopyLoader<ParentRecord>(factory);
 
         var items = new[] { new ParentRecord { ParentId = 1 } };
 
@@ -86,7 +86,6 @@ public class LoaderWritePathMutationHardeningTests
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<ParentRecord> { BatchSize = 1 }
         );
 
@@ -120,7 +119,6 @@ public class LoaderWritePathMutationHardeningTests
         var sut = new SqlBulkCopyLoader<ParentWithValidatableChildren>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<ParentWithValidatableChildren>
             {
                 EnableDataValidation = false,
@@ -159,7 +157,6 @@ public class LoaderWritePathMutationHardeningTests
         var sut = new SqlBulkCopyLoader<GrandparentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<GrandparentRecord> { BatchSize = 1 }
         );
 
@@ -205,7 +202,6 @@ public class LoaderWritePathMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<TestRecord> { BatchSize = 10 }
         );
 
@@ -252,7 +248,6 @@ public class LoaderWritePathMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             options: new SqlBulkCopyLoaderOptions<TestRecord> { MaximumItemCount = 10 }
         );
 

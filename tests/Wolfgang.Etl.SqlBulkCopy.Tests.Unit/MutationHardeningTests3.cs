@@ -41,7 +41,6 @@ public class LoggerObservableMutationHardeningTests
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: logger,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -80,7 +79,7 @@ public class LoggerObservableMutationHardeningTests
         // message also exists - kills the negation.
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();
-        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, new ManualProgressTimer(), logger: logger);
+        var sut = new SqlBulkCopyLoader<ParentRecord>(factory, logger: logger);
 
         var parent = new ParentRecord
         {
@@ -121,7 +120,6 @@ public class LoggerObservableMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: logger,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
@@ -151,7 +149,6 @@ public class LoggerObservableMutationHardeningTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: logger,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {

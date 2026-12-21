@@ -58,7 +58,7 @@ public class LoaderBenchmarks
     [Benchmark]
     public async Task LoadAsync()
     {
-        var loader = new SqlBulkCopyLoader<BenchRow>(new NoOpSqlBulkCopyWrapperFactory(), logger: null, timer: null);
+        var loader = new SqlBulkCopyLoader<BenchRow>(new NoOpSqlBulkCopyWrapperFactory(), logger: null);
         await loader.LoadAsync(ToAsyncEnumerable(_rows));
     }
 

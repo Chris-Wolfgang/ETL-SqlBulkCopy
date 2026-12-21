@@ -32,7 +32,6 @@ public class LoaderCombinationTests
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ValidatableRecord>
             {
@@ -69,7 +68,6 @@ public class LoaderCombinationTests
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord> { MaximumItemCount = 2 }
         );
@@ -97,7 +95,6 @@ public class LoaderCombinationTests
         var sut = new SqlBulkCopyLoader<ParentRecord>
         (
             factory,
-            new ManualProgressTimer(),
             logger: null,
             options: new SqlBulkCopyLoaderOptions<ParentRecord> { IsDryRun = true }
         );

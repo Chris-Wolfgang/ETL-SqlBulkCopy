@@ -19,7 +19,6 @@ public class SqlBulkCopyLoaderSupportsDryRunTests
         (
             factory,
             logger: null,
-            timer: null,
             options: new SqlBulkCopyLoaderOptions<TestRecord>
             {
                 IsDryRun = isDryRun
@@ -48,7 +47,6 @@ public class SqlBulkCopyLoaderSupportsDryRunTests
         (
             factory,
             logger: null,
-            timer: null,
             options: new SqlBulkCopyLoaderOptions<ThrowingGetterRecord>
             {
                 IsDryRun = true

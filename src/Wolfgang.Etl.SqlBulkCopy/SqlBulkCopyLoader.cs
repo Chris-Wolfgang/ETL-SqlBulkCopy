@@ -47,10 +47,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     private readonly SqlConnection? _connection;
     private readonly SqlTransaction? _transaction;
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
     private readonly ISqlBulkCopyWrapperFactory? _wrapperFactory;
     private readonly ISqlCommandExecutor? _commandExecutor;
-    private Action? _progressTimerHandler;
     private int _batchSize = 10_000;
 
     // Largest capacity a row buffer starts at; it grows toward BatchSize as rows arrive (#607).
@@ -223,11 +221,9 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SqlBulkCopyLoader{TRecord}"/> class
-    /// with an injected wrapper factory and progress timer for testing.
+    /// with an injected wrapper factory for testing.
     /// </summary>
     /// <param name="wrapperFactory">The factory for creating bulk copy wrappers.</param>
-    /// <param name="timer">An optional progress timer to inject. When <c>null</c>, the
-    /// base class creates a <c>SystemProgressTimer</c>.</param>
     /// <param name="commandExecutor">
     /// Optional SQL command executor for pre/post actions. When <c>null</c>, a
     /// SQL-issuing pre-action (<see cref="PreAction.DeleteAllRecords"/> or
@@ -250,7 +246,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     internal SqlBulkCopyLoader
     (
         ISqlBulkCopyWrapperFactory wrapperFactory,
-        IProgressTimer? timer,
         ISqlCommandExecutor? commandExecutor = null,
         ILogger? logger = null,
         SqlBulkCopyLoaderOptions<TRecord>? options = null
@@ -259,7 +254,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     {
         _wrapperFactory = wrapperFactory ?? throw new ArgumentNullException(nameof(wrapperFactory));
         _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer;
         _commandExecutor = commandExecutor;
         ApplyOptions(options);
     }
@@ -782,33 +776,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         {
             LogColumnlessMappedTypes(nested.ChildTypeMap, reported);
         }
-    }
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<SqlBulkCopyReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            // Detach the handler from the prior LoadAsync call (if any) before
-            // wiring the new IProgress instance, so reuse of a single loader
-            // across multiple LoadAsync calls routes progress to the current
-            // caller — not the first one — and the previous IProgress is no
-            // longer invoked after its LoadAsync has returned.
-            if (_progressTimerHandler is not null)
-            {
-                _progressTimer.Elapsed -= _progressTimerHandler;
-            }
-
-            Action handler = () => progress.Report(CreateProgressReport());
-            _progressTimer.Elapsed += handler;
-            _progressTimerHandler = handler;
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
     }
 
 

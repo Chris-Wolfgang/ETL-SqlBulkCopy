@@ -70,7 +70,6 @@ public class BufferAllocationBenchmarks
         var loader = new SqlBulkCopyLoader<ParentRow>
         (
             new NoOpSqlBulkCopyWrapperFactory(),
-            timer: null,
             options: new SqlBulkCopyLoaderOptions<ParentRow> { BatchSize = batchSize }
         );
 
