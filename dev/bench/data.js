@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797200858578,
+  "lastUpdate": 1797897551927,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "BenchmarkDotNet": [
@@ -5520,6 +5520,102 @@ window.BENCHMARK_DATA = {
             "value": 6683.088340759277,
             "unit": "ns",
             "range": "± 98.87267545898061"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "00a0abb8149c9f44956b7b067338ab819ef0ed9c",
+          "message": "refactor: retire per-component progress-timer plumbing (TestKit timer harness) (#833)\n\nThe loader drops its internal timer-injection constructor parameter, the\ntimer field and handler, and its CreateProgressTimer override. The base\nclass owns the timer; the one test that drove ticks uses TestKit's\nManualProgressTimerCore via WithManualProgressTimer.\n\nPart of Chris-Wolfgang/ETL-Abstractions#352\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T18:55:53-05:00",
+          "tree_id": "8a5c5eec187bdd6c95827a71cc60c6e463e619c7",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/00a0abb8149c9f44956b7b067338ab819ef0ed9c"
+        },
+        "date": 1797897547889,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 0)",
+            "value": 1178.5540370941162,
+            "unit": "ns",
+            "range": "± 7.222848199069994"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 0)",
+            "value": 734306.056640625,
+            "unit": "ns",
+            "range": "± 2754.913138532653"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.SmallLoad_with_large_BatchSize(ChildrenPerParent: 3)",
+            "value": 2838.903205871582,
+            "unit": "ns",
+            "range": "± 6.02705582766079"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.BufferAllocationBenchmarks.ParentChild_load_over_many_parent_batches(ChildrenPerParent: 3)",
+            "value": 2779743.0794270835,
+            "unit": "ns",
+            "range": "± 5500.019607614881"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 1000)",
+            "value": 55158.678731282555,
+            "unit": "ns",
+            "range": "± 485.3656793538868"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.LoaderBenchmarks.LoadAsync(RecordCount: 100000)",
+            "value": 5430714.111979167,
+            "unit": "ns",
+            "range": "± 54876.86631177976"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Reference",
+            "value": 5.39529321094354,
+            "unit": "ns",
+            "range": "± 0.025560554897640385"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Reference",
+            "value": 1.082238455613454,
+            "unit": "ns",
+            "range": "± 0.01486826166385246"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Reflection_Value_Boxed",
+            "value": 9.661844581365585,
+            "unit": "ns",
+            "range": "± 0.08096801323470455"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.PropertyGetterBenchmarks.Compiled_Value_Boxed",
+            "value": 6.156311581532161,
+            "unit": "ns",
+            "range": "± 0.03574181367259567"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.FullSpan_FastPath(Size: 10000)",
+            "value": 1.7499237085382144,
+            "unit": "ns",
+            "range": "± 0.005436220687867488"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.Benchmarks.SliceListBenchmarks.PartialSlice_Copy(Size: 10000)",
+            "value": 6797.5063069661455,
+            "unit": "ns",
+            "range": "± 12.856923703953056"
           }
         ]
       }
