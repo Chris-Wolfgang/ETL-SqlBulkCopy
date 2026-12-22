@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797221781327,
+  "lastUpdate": 1797912708685,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy",
   "entries": {
     "SqlBulkCopy shadow workloads": [
@@ -2552,6 +2552,64 @@ window.BENCHMARK_DATA = {
             "value": 368086506.8333333,
             "unit": "ns",
             "range": "± 73277120.41433778"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "00a0abb8149c9f44956b7b067338ab819ef0ed9c",
+          "message": "refactor: retire per-component progress-timer plumbing (TestKit timer harness) (#833)\n\nThe loader drops its internal timer-injection constructor parameter, the\ntimer field and handler, and its CreateProgressTimer override. The base\nclass owns the timer; the one test that drove ticks uses TestKit's\nManualProgressTimerCore via WithManualProgressTimer.\n\nPart of Chris-Wolfgang/ETL-Abstractions#352\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T23:55:53Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-SqlBulkCopy/commit/00a0abb8149c9f44956b7b067338ab819ef0ed9c"
+        },
+        "date": 1797912706012,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 1000)",
+            "value": 9283767,
+            "unit": "ns",
+            "range": "± 91001.76866413091"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 1000)",
+            "value": 14089729.666666666,
+            "unit": "ns",
+            "range": "± 535020.3455405536"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 1000)",
+            "value": 12555158.166666666,
+            "unit": "ns",
+            "range": "± 294273.08755190874"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadFlat(RecordCount: 100000)",
+            "value": 396672153,
+            "unit": "ns",
+            "range": "± 104901838.76765785"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithValidation(RecordCount: 100000)",
+            "value": 327187009,
+            "unit": "ns",
+            "range": "± 15255590.11631556"
+          },
+          {
+            "name": "Wolfgang.Etl.SqlBulkCopy.ShadowWorkloads.BulkLoadShadowWorkloads.LoadWithTruncatePreAction(RecordCount: 100000)",
+            "value": 366907703,
+            "unit": "ns",
+            "range": "± 83510157.13076575"
           }
         ]
       }
