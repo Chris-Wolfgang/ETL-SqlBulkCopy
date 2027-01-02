@@ -1,5 +1,5 @@
 #pragma warning disable S125 // narrative header describes concurrency invariant, not commented-out code
-// Coyote systematic-concurrency driver for TypeMap's cache.
+// Coyote concurrency driver for TypeMap's cache.
 //
 // TypeMap.Cache is a ConcurrentDictionary keyed by (type, schema, table);
 // TypeMap.Create builds a map and publishes it via GetOrAdd. Concurrent
@@ -7,11 +7,16 @@
 // is that every caller ends up with the SAME TypeMap instance (reference-equal
 // via the cache), never a duplicate or partially-built one.
 //
-// Coyote's TestingEngine takes control of the scheduler and explores many
-// interleavings of the concurrent calls — paths a "run it 10,000 times" stress
-// loop would rarely reproduce. Iterations come from COYOTE_ITERATIONS (small
-// per-PR, large on the scheduled workflow). No IL rewriting is required because
-// the engine drives the test action directly.
+// What a run proves depends on whether the assemblies were rewritten (#871):
+//   - Plain `dotnet test` (PR CI, build-pr.ps1): Coyote controls nothing, because
+//     Task.Run, Task.WaitAll and ConcurrentDictionary are its scheduling points only
+//     after `coyote rewrite`. Each iteration is one ordinary thread-pool run, so this
+//     is a repeated stress test, not an exploration of schedules.
+//   - After `coyote rewrite` of this assembly and Wolfgang.Etl.SqlBulkCopy.dll: the
+//     engine takes control of the scheduler and explores interleavings a stress loop
+//     would rarely reproduce. Set COYOTE_REWRITTEN=true for such a run; the test then
+//     fails if the engine took no scheduling step, so a skipped rewrite is not silent.
+// Iterations come from COYOTE_ITERATIONS. Each run prints Coyote's own report.
 //
 // Refs #89.
 #pragma warning restore S125
@@ -21,6 +26,7 @@ using JetBrains.Annotations;
 using Microsoft.Coyote;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency;
 
@@ -37,6 +43,17 @@ internal sealed class ConcurrentProbe
 
 public class TypeMapCacheConcurrencyTests
 {
+    private readonly ITestOutputHelper _output;
+
+
+
+    public TypeMapCacheConcurrencyTests(ITestOutputHelper output)
+    {
+        _output = output;
+    }
+
+
+
     // Gives every Coyote iteration its own cache key (#730). TypeMap.Cache is process-wide,
     // so with one fixed key only the first iteration found a cold cache; every later one took
     // the TryGetValue hit path and never raced on GetOrAdd.
@@ -48,6 +65,15 @@ public class TypeMapCacheConcurrencyTests
         int.TryParse(Environment.GetEnvironmentVariable("COYOTE_ITERATIONS"), out var n) && n > 0
             ? n
             : 100;
+
+
+
+    private static bool IsRewrittenRun => string.Equals
+    (
+        Environment.GetEnvironmentVariable("COYOTE_REWRITTEN"),
+        "true",
+        StringComparison.OrdinalIgnoreCase
+    );
 
 
 
@@ -125,7 +151,7 @@ public class TypeMapCacheConcurrencyTests
 
 
 
-    private static void RunUnderCoyote(Action body)
+    private void RunUnderCoyote(Action body)
     {
         var config = Configuration.Create()
             .WithTestingIterations((uint)Iterations)
@@ -136,6 +162,13 @@ public class TypeMapCacheConcurrencyTests
         engine.Run();
 
         var report = engine.TestReport;
+        _output.WriteLine(report.GetText(config));
+        Assert.True
+        (
+            !IsRewrittenRun || report.TotalExploredFairSteps + report.TotalExploredUnfairSteps > 0,
+            "COYOTE_REWRITTEN is set but Coyote took no scheduling step, so nothing was explored. " +
+            "Run `coyote rewrite` on the test and library assemblies first."
+        );
         Assert.True(
             report.NumOfFoundBugs == 0,
             $"Coyote found {report.NumOfFoundBugs} bug(s). " +
