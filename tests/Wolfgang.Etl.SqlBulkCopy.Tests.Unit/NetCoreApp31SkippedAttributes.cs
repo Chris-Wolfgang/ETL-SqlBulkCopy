@@ -9,7 +9,7 @@ namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit;
 /// <c>System.Runtime.Versioning.SupportedOSPlatformAttribute</c> while building every skippable test case; that type
 /// first shipped in .NET 5, so on 3.1 the lookup yields <see langword="null"/> and the case fails during
 /// initialisation before the test body (or its own <c>Skip.IfNot</c> guard) can run. The affected tests still run
-/// on the other twelve target frameworks; on 3.1 they are reported as skipped instead of failed.
+/// on the other target frameworks; on 3.1 they are reported as skipped instead of failed.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 internal sealed class NetCoreApp31SkippedFactAttribute : FactAttribute

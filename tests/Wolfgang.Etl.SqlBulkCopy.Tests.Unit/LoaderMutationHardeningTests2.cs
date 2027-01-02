@@ -137,11 +137,10 @@ public class LoaderMutationHardeningTests2
 
 
     [Fact]
-    public async Task LoadAsync_when_skipped_items_precede_a_validation_failure_position_counts_both()
+    public async Task LoadAsync_when_a_skipped_item_precedes_an_invalid_item_counts_both_as_skipped()
     {
-        // The failure position is (CurrentItemCount + CurrentSkippedItemCount).
-        // With 1 skipped item before the first (invalid) processed item, the
-        // '+' and '-' forms differ in sign/'value, so the arithmetic mutant dies.
+        // Both skip reasons feed CurrentSkippedItemCount. The logged failure position is
+        // pinned in LoggerObservableMutationHardeningTests: it is visible only in the log.
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var captured = new List<ValidatableRecord>();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>

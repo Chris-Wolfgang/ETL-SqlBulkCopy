@@ -127,23 +127,29 @@ public class SqlBulkCopyLoaderTests
 
 
     [SkippableFact]
-    public void Constructor_with_connection_and_logger_when_logger_is_null_uses_NullLogger()
+    public async Task Constructor_with_connection_and_logger_when_logger_is_null_loads_without_logging()
     {
         SkipUnlessSqlConnectionConstructible();
 
-        // logger is now an optional trailing parameter: null means "no logging"
-        // (NullLogger.Instance) rather than an argument error.
+        // logger is an optional trailing parameter: null means "no logging" rather than an
+        // argument error. The load logs its start and end, so it would throw on a null logger;
+        // a dry run over an empty source gets that far without opening the connection.
         using var connection = new Microsoft.Data.SqlClient.SqlConnection("Server=.;Encrypt=True;");
 
-        var sut = new SqlBulkCopyLoader<TestRecord>(connection, logger: null);
-
-        var loggerField = typeof(SqlBulkCopyLoader<TestRecord>).GetField
+        var sut = new SqlBulkCopyLoader<TestRecord>
         (
-            "_logger",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
-        )!;
+            connection,
+            new SqlBulkCopyLoaderOptions<TestRecord> { IsDryRun = true },
+            transaction: null,
+            logger: null
+        );
 
-        Assert.Same(Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, loggerField.GetValue(sut));
+        var exception = await Record.ExceptionAsync
+        (
+            () => sut.LoadAsync(ToAsyncEnumerableAsync(Array.Empty<TestRecord>()))
+        );
+
+        Assert.Null(exception);
     }
 
 
@@ -1459,10 +1465,8 @@ public class SqlBulkCopyLoaderTests
 
 
 
-    // --- CreateProgressTimer fallback path test ---
-
     [Fact]
-    public async Task LoadAsync_with_progress_when_no_timer_injected_uses_base_timer()
+    public async Task LoadAsync_with_progress_ends_with_a_report_of_the_final_count()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = new SqlBulkCopyLoader<TestRecord>(factory, logger: null);
@@ -1471,10 +1475,8 @@ public class SqlBulkCopyLoaderTests
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(3)), progress);
 
-        // The fact that LoadAsync completed without throwing means
-        // base.CreateProgressTimer(progress) was successfully invoked
-        // and the resulting SystemProgressTimer was started and stopped.
-        Assert.Equal(3, sut.CurrentItemCount);
+        Assert.NotEmpty(captured);
+        Assert.Equal(3, captured.Last().CurrentItemCount);
     }
 
 

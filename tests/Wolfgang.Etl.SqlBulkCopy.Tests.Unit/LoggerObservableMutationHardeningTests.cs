@@ -31,9 +31,9 @@ public class LoggerObservableMutationHardeningTests
     [Fact]
     public async Task LoadAsync_when_validation_fails_after_skips_logs_position_as_processed_plus_skipped()
     {
-        // The logged position is (CurrentItemCount + CurrentSkippedItemCount).
-        // Arrange 2 SkipItemCount skips then 1 processed item followed by an
-        // invalid one: at failure time processed=1, skipped=2 => position "3".
+        // The logged position is accepted items + skipped items. (Not CurrentItemCount, which
+        // only advances after a write and is still 0 here.) Arrange 2 SkipItemCount skips, then
+        // 1 accepted item, then an invalid one: accepted=1, skipped=2 => position "3".
         // The '-' mutant yields "-1", so the mutant dies on this assertion.
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var logger = new RecordingLogger();

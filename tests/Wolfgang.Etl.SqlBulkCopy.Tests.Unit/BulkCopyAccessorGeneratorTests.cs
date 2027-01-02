@@ -66,31 +66,36 @@ public class BulkCopyAccessorGeneratorTests
     [Fact]
     public void ColumnMap_uses_the_generated_getter_for_a_BulkCopyable_type()
     {
-        var property = typeof(BulkCopyableFixture).GetProperty(nameof(BulkCopyableFixture.Id))!;
-
-        var columnMap = new ColumnMap(property, ordinal: 0);
-
-        // The generated getter and the reflection fallback return the same value,
-        // so the value alone cannot tell the paths apart: the ColumnMap must hold
-        // the very delegate the generated module initializer registered.
+        // The generated getter and the reflection fallback return the same value, so the value
+        // alone cannot tell the paths apart. Wrap the getter the generator registered in one
+        // that counts its calls: only a ColumnMap that reads the registry reaches it. The probe
+        // type is used by this test alone, because the registry is process-wide.
+        var property = typeof(BulkCopyableGetterProbe).GetProperty(nameof(BulkCopyableGetterProbe.Id))!;
         Assert.True
         (
             GeneratedAccessorRegistry.TryGetGetter
             (
-                typeof(BulkCopyableFixture),
-                nameof(BulkCopyableFixture.Id),
+                typeof(BulkCopyableGetterProbe),
+                nameof(BulkCopyableGetterProbe.Id),
                 out var generated
             )
         );
-        var getterField = typeof(ColumnMap).GetField
+        var calls = 0;
+        GeneratedAccessorRegistry.Register
         (
-            "_getter",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
-        )!;
+            typeof(BulkCopyableGetterProbe),
+            nameof(BulkCopyableGetterProbe.Id),
+            instance =>
+            {
+                calls++;
+                return generated(instance);
+            }
+        );
 
-        Assert.Same(generated, getterField.GetValue(columnMap));
+        var columnMap = new ColumnMap(property, ordinal: 0);
 
-        Assert.Equal(123, columnMap.GetValue(new BulkCopyableFixture { Id = 123 }));
+        Assert.Equal(123, columnMap.GetValue(new BulkCopyableGetterProbe { Id = 123 }));
+        Assert.Equal(1, calls);
     }
 
 
