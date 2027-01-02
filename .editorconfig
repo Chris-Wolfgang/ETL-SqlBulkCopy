@@ -77,7 +77,7 @@ dotnet_diagnostic.VSTHRD107.severity = warning    # Await Task within using expr
 dotnet_diagnostic.VSTHRD108.severity = warning    # Assert thread affinity unconditionally
 dotnet_diagnostic.VSTHRD109.severity = warning    # Switch instead of assert in async methods
 dotnet_diagnostic.VSTHRD110.severity = warning    # Observe result of async calls
-dotnet_diagnostic.VSTHRD111.severity = none       # ConfigureAwait - not needed in library code targeting modern .NET
+dotnet_diagnostic.VSTHRD111.severity = none       # ConfigureAwait - enforced by CA2007, which reports the same
 dotnet_diagnostic.VSTHRD112.severity = warning    # Implement System.IAsyncDisposable
 dotnet_diagnostic.VSTHRD114.severity = warning    # Avoid returning null from a Task-returning method
 dotnet_diagnostic.VSTHRD200.severity = suggestion # Use Async naming convention
@@ -354,10 +354,11 @@ dotnet_diagnostic.SA1600.severity = warning
 dotnet_diagnostic.SA1601.severity = warning
 dotnet_diagnostic.SA1602.severity = warning
 
-# Library code should preserve synchronization context by default
-# Consumers decide whether to use ConfigureAwait(false) when calling library methods
-dotnet_diagnostic.MA0004.severity = none     # Meziantou: Use ConfigureAwait
-dotnet_diagnostic.S3216.severity = none      # SonarAnalyzer: ConfigureAwait
+# Every await in src/ uses ConfigureAwait(false): the library ships .NET Framework targets, where
+# a caller that blocks on LoadAsync would deadlock on a captured synchronization context (#878).
+# CA2007 (warning for all code above) enforces it; these two report the same thing again.
+dotnet_diagnostic.MA0004.severity = none     # Meziantou: Use ConfigureAwait (duplicate of CA2007)
+dotnet_diagnostic.S3216.severity = none      # SonarAnalyzer: ConfigureAwait (duplicate of CA2007)
 
 # Public API surface is tracked in PublicAPI.Shipped.txt / PublicAPI.Unshipped.txt. The blanket
 # `dotnet_analyzer_diagnostic.severity = suggestion` above silences RS0016 (undeclared public
@@ -367,7 +368,7 @@ dotnet_diagnostic.S3216.severity = none      # SonarAnalyzer: ConfigureAwait
 # build until it is recorded in PublicAPI.Unshipped.txt.
 dotnet_diagnostic.RS0016.severity = warning  # PublicApiAnalyzers: symbol not declared in the public API files
 dotnet_diagnostic.RS0037.severity = warning  # PublicApiAnalyzers: public API entry missing nullability annotation
-dotnet_diagnostic.CA2007.severity = none     # .NET Analyzer: Use ConfigureAwait
+dotnet_diagnostic.CA2007.severity = warning  # .NET Analyzer: Use ConfigureAwait
 
 # Test projects - relaxed naming, no doc requirements
 [tests/**/*.cs]
