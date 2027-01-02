@@ -1,3 +1,5 @@
+using System.Linq;
+using Microsoft.CodeAnalysis;
 using Xunit;
 
 namespace Wolfgang.Etl.SqlBulkCopy.Tests.Generator;
@@ -405,6 +407,70 @@ public sealed class Guarded
         run.AssertCompilesCleanly();
         var generated = run.For("global::Probe.Guarded")!;
         Assert.Equal(new[] { "Id" }, generated.RegisteredGetters);
+        Assert.False(generated.HasDescriptor);
+    }
+
+
+
+    [Fact]
+    public void A_type_with_obsolete_columns_gets_generated_code_without_warnings()
+    {
+        var run = GeneratorHarness.Run
+        (
+            Usings + @"
+namespace Probe;
+
+[BulkCopyable]
+public sealed class Legacy
+{
+    public int Id { get; set; }
+
+    [Obsolete]
+    public string Bare { get; set; } = string.Empty;
+
+    [Obsolete(""Use Id."")]
+    public string Old { get; set; } = string.Empty;
+
+    [Obsolete(""Use Id."", DiagnosticId = ""PROBE001"")]
+    public string Custom { get; set; } = string.Empty;
+}"
+        );
+
+        run.AssertCompilesCleanly();
+        var generated = run.For("global::Probe.Legacy")!;
+        Assert.Equal(new[] { "Id", "Bare", "Old", "Custom" }, generated.RegisteredGetters);
+        Assert.True(generated.HasDescriptor);
+        Assert.Empty(run.Output.GetDiagnostics().Where(d => d.Severity >= DiagnosticSeverity.Warning));
+    }
+
+
+
+    [Fact]
+    public void A_column_that_is_an_obsolete_error_is_left_to_reflection()
+    {
+        var run = GeneratorHarness.Run
+        (
+            Usings + @"
+namespace Probe;
+
+[BulkCopyable]
+public sealed class Retired
+{
+    public int Id { get; set; }
+
+    [Obsolete(""Gone."", true)]
+    public string Gone { get; set; } = string.Empty;
+
+    public string GoneGetter { [Obsolete(""Gone."", true)] get; set; } = string.Empty;
+
+    [Obsolete(""Still readable."", false)]
+    public string Old { get; set; } = string.Empty;
+}"
+        );
+
+        run.AssertCompilesCleanly();
+        var generated = run.For("global::Probe.Retired")!;
+        Assert.Equal(new[] { "Id", "Old" }, generated.RegisteredGetters);
         Assert.False(generated.HasDescriptor);
     }
 
