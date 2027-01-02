@@ -261,6 +261,8 @@ jobs:
         # (https://<owner>.github.io/<repo>/), not a root user/org site.
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
         shell: pwsh
         run: |
           $tags = git tag -l 'v*' | Where-Object { $_ -ne '' }
@@ -368,7 +370,23 @@ jobs:
 
           # "latest" points to the versions/latest/ folder; each version points to versions/<tag>/.
           [array]$versions = @([PSCustomObject]@{ version = 'latest'; url = "${base}versions/latest/" })
+          # Only tags that have docs: a versions/<tag>/ folder on gh-pages, or the version this
+          # run deploys. Any other tag would be a link to a 404, and the preservation check
+          # below would then keep it in the manifest forever (#883).
+          $heads = git ls-remote --heads origin gh-pages
+          if ($LASTEXITCODE -ne 0) { Write-Error "git ls-remote origin gh-pages failed ($LASTEXITCODE)."; exit 1 }
+          $deployed = @()
+          if ($heads) {
+            git fetch --no-tags --depth=1 origin gh-pages
+            if ($LASTEXITCODE -ne 0) { Write-Error "git fetch origin gh-pages failed ($LASTEXITCODE)."; exit 1 }
+            $deployed = @(git ls-tree -d --name-only FETCH_HEAD versions/ | ForEach-Object { Split-Path $_ -Leaf })
+          }
+          $deploying = if ($env:INPUT_VERSION) { $env:INPUT_VERSION } else { $env:REF_NAME }
           foreach ($t in $orderedTags) {
+            if ($deployed -notcontains $t -and $t -ne $deploying) {
+              Write-Host "::notice::Skipping versions.json entry for $t - no docs under versions/$t/ on gh-pages."
+              continue
+            }
             $versions += [PSCustomObject]@{ version = $t; url = "${base}versions/$t/" }
           }
 
