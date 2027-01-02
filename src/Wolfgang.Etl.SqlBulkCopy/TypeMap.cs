@@ -203,14 +203,21 @@ internal sealed class TypeMap
 
 
 
-    /// <inheritdoc cref="Create(Type, string, string)"/>
+    /// <summary>
+    /// <see cref="Create(Type, string, string)"/> against a given cache.
+    /// </summary>
+    /// <param name="type">The type to map.</param>
+    /// <param name="schemaName">Optional schema name override.</param>
+    /// <param name="tableName">Optional table name override.</param>
     /// <param name="cache">
     /// The maps built so far. Production code uses the process-wide one; a test that needs a
     /// cold cache passes its own.
     /// </param>
-#pragma warning disable CS1573 // the other parameters are documented on the inherited overload
+    /// <returns>A <see cref="TypeMap"/> describing the mapping.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="type"/> is <c>null</c>.
+    /// </exception>
     internal static TypeMap Create
-#pragma warning restore CS1573
     (
         Type type,
         string? schemaName,

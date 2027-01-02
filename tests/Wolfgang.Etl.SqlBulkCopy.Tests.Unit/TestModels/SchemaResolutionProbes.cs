@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
 
-// Used only by MutationHardeningTests5. TypeMap caches per (type, schema, table),
+// Used only by MutationHardeningTests5. TypeMap caches per type,
 // so a map another test built earlier would hide a mutant of the schema
 // resolution. Types no other test touches make each test build its own map.
 

@@ -292,7 +292,9 @@ public class TypeMapTests
         var map1 = TypeMap.Create(typeof(SimpleRecord), schemaName: "test_cache_s", tableName: "test_cache_t");
         var map2 = TypeMap.Create(typeof(SimpleRecord), schemaName: "test_cache_s", tableName: "test_cache_t");
 
-        Assert.Same(map1, map2);
+        // The override is applied to a copy per call; the cached part is the columns (#852).
+        Assert.Same(map1.Columns, map2.Columns);
+        Assert.Equal("[test_cache_s].[test_cache_t]", map2.QualifiedTableName);
     }
 
 
