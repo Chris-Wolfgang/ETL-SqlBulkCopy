@@ -30,6 +30,9 @@ internal sealed class FakeSqlBulkCopyWrapper : ISqlBulkCopyWrapper
 
     public IReadOnlyList<int> BatchRowCounts => _batchRowCounts;
 
+    /// <summary>How many times <see cref="Dispose"/> ran: the loader must dispose each wrapper once.</summary>
+    public int DisposeCount { get; private set; }
+
     /// <summary>
     /// Every row the reader produced, one value per field (<see cref="System.DBNull"/> read as
     /// <see langword="null"/>). Reading the cells runs the column getters and enum converters,
@@ -73,6 +76,6 @@ internal sealed class FakeSqlBulkCopyWrapper : ISqlBulkCopyWrapper
 
     public void Dispose()
     {
-        // No-op for fake
+        DisposeCount++;
     }
 }
