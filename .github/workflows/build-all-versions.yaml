@@ -19,11 +19,11 @@ jobs:
   build-and-deploy:
     name: Build & Deploy All Versioned Docs
     runs-on: windows-latest
-    # Every gh-pages writer (benchmarks, shadow, docfx, build-all-versions, stryker on main)
-    # shares the "gh-pages" group so their pushes cannot race into a non-fast-forward
-    # rejection (#709). Queue, never cancel: each push is a deploy or a data point.
+    # The two docs deploys have their own group, apart from the chart publishers' "gh-pages"
+    # group: GitHub keeps one running and ONE pending run per group, so a third chart run
+    # would cancel a docs deploy waiting for its turn and leave a release without docs (#879).
     concurrency:
-      group: gh-pages
+      group: gh-pages-docs
       cancel-in-progress: false
 
     permissions:

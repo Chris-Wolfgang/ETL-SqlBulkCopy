@@ -37,7 +37,8 @@ on:
 permissions:
   contents: read
 
-# Serialize gh-pages writes so this can't race docfx.yaml / benchmarks.yaml.
+# Serialize the chart publishers' gh-pages writes (benchmarks.yaml, stryker.yaml). A pending
+# run is dropped when another one queues; docs deploys are in their own group (#879).
 concurrency:
   group: gh-pages
   cancel-in-progress: false

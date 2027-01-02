@@ -22,9 +22,11 @@ on:
 permissions:
   contents: read
 
-# Share the gh-pages concurrency group with shadow.yaml so the two chart
-# publishers can't race on the gh-pages branch. cancel-in-progress: false —
-# every merge is a meaningful data point, so we queue rather than discard.
+# Share the gh-pages concurrency group with shadow.yaml and stryker.yaml so the chart
+# publishers can't race on the gh-pages branch. A running publish is never cancelled, but
+# GitHub keeps only ONE pending run per group: when several merges land close together, the
+# ones in between lose their data point. That is accepted for a trend chart (#879); the docs
+# deploys have their own group so they are never the run that is dropped.
 concurrency:
   group: gh-pages
   cancel-in-progress: false

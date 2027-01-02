@@ -295,7 +295,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Pushes the score chart to gh-pages, so it joins the repo-wide "gh-pages" group with
-    # benchmarks, shadow, docfx and build-all-versions (#709).
+    # benchmarks and shadow (#709); the docs deploys have their own (#879).
     concurrency:
       group: gh-pages
       cancel-in-progress: false

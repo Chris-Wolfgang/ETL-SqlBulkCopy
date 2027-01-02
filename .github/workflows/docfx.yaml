@@ -54,11 +54,11 @@ jobs:
   build-and-deploy:
     name: Build & Deploy Documentation
     runs-on: windows-latest
-    # Every gh-pages writer (benchmarks, shadow, docfx, build-all-versions, stryker on main)
-    # shares the "gh-pages" group so their pushes cannot race into a non-fast-forward
-    # rejection (#709). Queue, never cancel: each push is a deploy or a data point.
+    # The two docs deploys have their own group, apart from the chart publishers' "gh-pages"
+    # group: GitHub keeps one running and ONE pending run per group, so a third chart run
+    # would cancel a docs deploy waiting for its turn and leave a release without docs (#879).
     concurrency:
-      group: gh-pages
+      group: gh-pages-docs
       cancel-in-progress: false
 
     permissions:
@@ -741,7 +741,23 @@ jobs:
                 Write-Error "❌ git commit failed with exit code $LASTEXITCODE — aborting deploy."
                 throw "git commit failed"
               }
-              git -C $WORK_DIR push origin HEAD:gh-pages
+              # A chart publisher (benchmarks, shadow, stryker) may push in between. Those only
+              # write under dev/, which this deploy never touches, so replaying the docs commit
+              # on top cannot conflict.
+              for ($attempt = 1; $attempt -le 5; $attempt++) {
+                git -C $WORK_DIR push origin HEAD:gh-pages
+                if ($LASTEXITCODE -eq 0) { break }
+                if ($attempt -eq 5) { break }
+                Write-Host "Push attempt $attempt was rejected; rebasing on the current gh-pages."
+                Start-Sleep -Seconds (5 * $attempt)
+                git -C $WORK_DIR fetch origin gh-pages
+                if ($LASTEXITCODE -ne 0) { continue }
+                git -C $WORK_DIR rebase FETCH_HEAD
+                if ($LASTEXITCODE -ne 0) {
+                  git -C $WORK_DIR rebase --abort
+                  throw "git rebase on the current gh-pages failed - aborting deploy."
+                }
+              }
               if ($LASTEXITCODE -ne 0) {
                 Write-Error "❌ git push origin HEAD:gh-pages failed with exit code $LASTEXITCODE — deploy did not land."
                 throw "git push failed"
