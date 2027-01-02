@@ -560,10 +560,11 @@ public class SqlBulkCopyLoaderTests
             options: new SqlBulkCopyLoaderOptions<TestRecord> { BatchSize = 3 }
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
             () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(10)))
         );
+        Assert.Equal("simulated write failure", ex.Message);
 
         // Batch 1 (3 items) was written; batch 2 failed, so its items must not be counted
         // (a caller resuming with SkipItemCount would otherwise skip rows never written).
@@ -897,7 +898,12 @@ public class SqlBulkCopyLoaderTests
             () => sut.LoadAsync(ToAsyncEnumerableAsync(items))
         );
 
-        Assert.Contains("Children", ex.Message, StringComparison.Ordinal);
+        Assert.StartsWith
+        (
+            "The nested collection property 'ParentWithValidatableChildren.Children' (table [",
+            ex.Message,
+            StringComparison.Ordinal
+        );
         Assert.Equal(0, factory.CreatedWrappers.Sum(w => w.BatchRowCounts.Sum()));
     }
 
@@ -1278,7 +1284,7 @@ public class SqlBulkCopyLoaderTests
 
 
     [Fact]
-    public Task LoadAsync_when_PostAction_CustomAction_without_connection_throws()
+    public async Task LoadAsync_when_PostAction_CustomAction_without_connection_throws()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = new SqlBulkCopyLoader<TestRecord>
@@ -1292,9 +1298,16 @@ public class SqlBulkCopyLoaderTests
             }
         );
 
-        return Assert.ThrowsAsync<InvalidOperationException>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
             () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
+        );
+
+        Assert.Equal
+        (
+            "Cannot perform 'PostAction.CustomAction' without a SqlConnection. " +
+            "Use a constructor that accepts a SqlConnection.",
+            ex.Message
         );
     }
 
@@ -1506,6 +1519,42 @@ public class SqlBulkCopyLoaderTests
         Assert.True(reportsToAAfterFirstCall >= 3, $"first call saw {reportsToAAfterFirstCall} report(s)");
         Assert.Equal(reportsToAAfterFirstCall, reportsToA);
         Assert.True(reportsToB >= 3, $"second call saw {reportsToB} report(s)");
+    }
+
+
+
+    [Fact]
+    public async Task A_reused_loader_reports_no_batches_while_its_next_pre_action_runs()
+    {
+        var timer = new ManualProgressTimerCore();
+        var executor = new FakeSqlCommandExecutor();
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            new FakeSqlBulkCopyWrapperFactory(),
+            executor,
+            logger: null,
+            options: new SqlBulkCopyLoaderOptions<TestRecord>
+            {
+                BatchSize = 2,
+                PreAction = PreAction.DeleteAllRecords
+            }
+        );
+        sut.WithManualProgressTimer(timer);
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(4)));
+
+        executor.OnExecute = timer.Tick;
+        var reports = new List<SqlBulkCopyReport>();
+        await sut.LoadAsync
+        (
+            ToAsyncEnumerableAsync(CreateTestItems(4)),
+            new SynchronousProgress<SqlBulkCopyReport>(reports.Add)
+        );
+
+        // The first report of the second run is the tick inside its pre-action.
+        Assert.Equal(0, reports[0].CurrentItemCount);
+        Assert.Equal(0, reports[0].BatchCount);
+        Assert.Equal(2, reports[reports.Count - 1].BatchCount);
     }
 
 

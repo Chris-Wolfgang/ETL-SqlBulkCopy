@@ -18,6 +18,7 @@ namespace Wolfgang.Etl.SqlBulkCopy;
 internal sealed class NestedTableMap
 {
     private readonly Func<object, IEnumerable<object>> _getValues;
+    private readonly string _parentTypeName;
 
 
 
@@ -42,7 +43,16 @@ internal sealed class NestedTableMap
 
         ChildTypeMap = childTypeMap ?? throw new ArgumentNullException(nameof(childTypeMap));
         PropertyName = propertyInfo.Name;
-        _getValues = CreateValuesGetter(propertyInfo);
+        _parentTypeName = propertyInfo.ReflectedType!.Name;
+
+        // Compile the property accessor once via Expression.Lambda — same
+        // shape as PropertyInfo.GetValue but emits direct IL, removing the
+        // reflection dispatch from the per-parent-batch hot path during
+        // nested-table flattening. The enumerable-vs-not branch logic stays
+        // in user code because it depends on the runtime value, not on
+        // the property's compile-time type.
+        var compiledGetter = ReflectionHelpers.CompilePropertyGetter(propertyInfo);
+        _getValues = instance => Enumerate(compiledGetter(instance));
     }
 
 
@@ -80,7 +90,8 @@ internal sealed class NestedTableMap
             );
         }
 
-        _getValues = instance => Enumerate(getter(instance), propertyName);
+        _parentTypeName = parentType.Name;
+        _getValues = instance => Enumerate(getter(instance));
     }
 
 
@@ -97,6 +108,16 @@ internal sealed class NestedTableMap
     /// maps to a SQL Server table.
     /// </summary>
     public TypeMap ChildTypeMap { get; }
+
+
+
+    /// <summary>
+    /// Gets the collection and its child table as <c>'Parent.Property' (table [Child])</c>, for
+    /// error messages: the property name alone does not say which of several parent types or
+    /// nesting levels is at fault (#858).
+    /// </summary>
+    internal string Description =>
+        $"'{_parentTypeName}.{PropertyName}' (table {ChildTypeMap.QualifiedTableName})";
 
 
 
@@ -123,29 +144,13 @@ internal sealed class NestedTableMap
 
 
 
-    private static Func<object, IEnumerable<object>> CreateValuesGetter(PropertyInfo propertyInfo)
-    {
-        // Compile the property accessor once via Expression.Lambda — same
-        // shape as PropertyInfo.GetValue but emits direct IL, removing the
-        // reflection dispatch from the per-parent-batch hot path during
-        // nested-table flattening. The enumerable-vs-not branch logic stays
-        // in user code because it depends on the runtime value, not on
-        // the property's compile-time type.
-        var compiledGetter = ReflectionHelpers.CompilePropertyGetter(propertyInfo);
-        var propertyName = propertyInfo.Name;
-
-        return obj => Enumerate(compiledGetter(obj), propertyName);
-    }
-
-
-
-    private static IEnumerable<object> Enumerate(object? value, string propertyName)
+    private IEnumerable<object> Enumerate(object? value)
     {
         if (value is null)
         {
             throw new InvalidOperationException
             (
-                $"Property '{propertyName}' is null. " +
+                $"Collection property {Description} is null. " +
                 "Collection properties must not be null; use an empty collection instead."
             );
         }
@@ -162,7 +167,7 @@ internal sealed class NestedTableMap
 
         throw new InvalidOperationException
         (
-            $"Property '{propertyName}' cannot be enumerated."
+            $"Collection property {Description} cannot be enumerated."
         );
     }
 }

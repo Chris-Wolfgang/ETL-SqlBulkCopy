@@ -24,10 +24,16 @@ internal sealed class FakeSqlCommandExecutor : ISqlCommandExecutor
 
 
 
+    /// <summary>Runs on every command, so a test can act while the pre-action is in progress.</summary>
+    public System.Action? OnExecute { get; set; }
+
+
+
     /// <inheritdoc />
     public Task ExecuteNonQueryAsync(string commandText, int commandTimeout, CancellationToken cancellationToken)
     {
         _executedCommands.Add((commandText, commandTimeout, cancellationToken));
+        OnExecute?.Invoke();
         return Task.CompletedTask;
     }
 }

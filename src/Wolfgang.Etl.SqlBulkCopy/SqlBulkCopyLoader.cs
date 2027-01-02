@@ -516,6 +516,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         // loop below would otherwise still drain one record. (LoaderBase contract, #267.)
         token.ThrowIfCancellationRequested();
 
+        Volatile.Write(ref _batchCount, 0); // before the pre-action: progress reports already read it (#855)
+        _acceptedItemCount = 0;
         SqlBulkCopyLogMessages.StartingOperation(_logger, OperationName, exception: null);
 
         var typeMap = CreateValidatedTypeMap();
@@ -527,8 +529,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
             await ExecutePreActionAsync(typeMap, token).ConfigureAwait(false);
         }
 
-        Volatile.Write(ref _batchCount, 0); // paired with Volatile.Read in CreateProgressReport
-        _acceptedItemCount = 0;
         var skipCounter = 0;
         var batch = new List<TRecord>(InitialBufferCapacity(_batchSize));
         var factory = _wrapperFactory!; // every constructor sets this
@@ -680,7 +680,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         {
             throw new InvalidOperationException
             (
-                $"The nested collection property '{nestedMap.PropertyName}' contains a null element. "
+                $"The nested collection property {nestedMap.Description} contains a null element. "
                 + "Null elements cannot be loaded."
             );
         }
@@ -701,6 +701,11 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         {
             await WriteAndCountBatchAsync(batch, typeMap, factory, token).ConfigureAwait(false);
         }
+
+        // A source may end quietly when its token is cancelled instead of throwing, and the
+        // token may be cancelled while the last batch is written. Either way the load was
+        // cancelled: report that, and do not run the post-action on it (#851).
+        token.ThrowIfCancellationRequested();
 
         if (!IsDryRun)
         {
@@ -1165,6 +1170,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                         "PreAction is CustomAction but PreLoadCustomAction is null."
                     );
                 }
+
+                EnsureConnectionAvailable("PreAction.CustomAction");
                 break;
 
             case PreAction.DeleteAllRecords:
@@ -1207,6 +1214,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                         "PostAction is CustomAction but PostLoadCustomAction is null."
                     );
                 }
+
+                EnsureConnectionAvailable("PostAction.CustomAction");
                 break;
 
             default:
@@ -1288,7 +1297,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                 break;
 
             case PreAction.CustomAction:
-                EnsureConnectionAvailable("PreAction.CustomAction");
                 var preAction = PreLoadCustomAction
                     ?? throw new InvalidOperationException("PreAction is CustomAction but PreLoadCustomAction is null.");
                 var parameters = new PreLoadActionParameters
@@ -1321,7 +1329,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         switch (PostAction)
         {
             case PostAction.CustomAction:
-                EnsureConnectionAvailable("PostAction.CustomAction");
                 var postAction = PostLoadCustomAction
                     ?? throw new InvalidOperationException("PostAction is CustomAction but PostLoadCustomAction is null.");
                 var parameters = new PostLoadActionParameters
@@ -1364,9 +1371,17 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
 
 
+    /// <summary>
+    /// Rejects a custom action that could not be given a connection. Runs with the rest of the
+    /// configuration checks, before any data moves (#864). A dry run invokes no action, so it
+    /// needs no connection.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the loader was built without a <see cref="SqlConnection"/>.
+    /// </exception>
     private void EnsureConnectionAvailable(string operation)
     {
-        if (_connection is null)
+        if (!IsDryRun && _connection is null)
         {
             throw new InvalidOperationException
             (
