@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <!-- Single TFM on purpose: these assert the SHAPE of generated text
-         (emitted source, message formatting, generated SQL), which is
-         TFM-agnostic. Running the same snapshot across 13 TFMs would add
+         (table names, column mappings, an exception message), which is
+         TFM-agnostic. Running the same snapshot on every TFM would add
          wall-clock without adding signal. Mirrors ETL-DbClient.Tests.Snapshots. -->
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>

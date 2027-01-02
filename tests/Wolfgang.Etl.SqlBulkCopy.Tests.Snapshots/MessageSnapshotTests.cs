@@ -19,21 +19,20 @@ namespace Wolfgang.Etl.SqlBulkCopy.Tests.Snapshots;
 // ReSharper disable UnusedAutoPropertyAccessor.Local -- same rationale as above.
 
 /// <summary>
-/// Snapshot coverage for the library's inspectable text output: the SQL command
-/// text it generates and the exception messages it surfaces.
+/// Snapshot coverage for three pieces of text the library renders: qualified table names,
+/// column mappings with their values, and the message of
+/// <see cref="SqlBulkCopyValidationException"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// These are the outputs a targeted assertion tends to under-specify. A unit test
-/// asserting <c>Contains("TRUNCATE TABLE")</c> passes even if the identifier
-/// quoting or schema qualification silently changes; a snapshot pins the whole
-/// string.
+/// These are outputs a targeted assertion tends to under-specify: a <c>Contains</c> check
+/// passes even if the identifier quoting or schema qualification silently changes, while a
+/// snapshot pins the whole string.
 /// </para>
 /// <para>
-/// This also covers a gap mutation testing could not: the Stryker pass under #163
-/// left 43 surviving <c>String</c> mutants — exception and message text that no
-/// unit test distinguished. Snapshots are the right tool for that shape of
-/// output, which is why #92 pairs with #163 rather than duplicating it.
+/// Not covered here: the pre-action <c>DELETE</c> / <c>TRUNCATE</c> command text (pinned by the
+/// unit suite's <c>PreActionNestedTableTests</c>), the mapping exception messages (unit suite)
+/// and the source generator's output (Tests.Generator).
 /// </para>
 /// </remarks>
 public class MessageSnapshotTests
@@ -138,6 +137,14 @@ public class MessageSnapshotTests
 
 
 
+    // The capital I is deliberate: Turkish casing rules turn it into a dotless i.
+    private sealed class InvoiceItem
+    {
+        public int Id { get; set; }
+    }
+
+
+
     [Fact]
     public Task Qualified_table_names_render_consistently()
     {
@@ -227,7 +234,8 @@ public class MessageSnapshotTests
     {
         // Guards the same property CultureInvarianceTests asserts for column
         // mappings, but for the message text: a Turkish locale must not change
-        // casing or number formatting in the rendered message.
+        // casing or number formatting in the rendered message. The input is chosen so
+        // that it could: tr-TR groups 1234 as "1.234" and lowercases I without a dot (#873).
         var original = CultureInfo.CurrentCulture;
 
         try
@@ -236,8 +244,8 @@ public class MessageSnapshotTests
 
             var exception = new SqlBulkCopyValidationException
             (
-                new Validatable { Id = 1 },
-                new List<ValidationResult> { new("The Name field is required.") }
+                new InvoiceItem { Id = 1 },
+                Enumerable.Repeat(new ValidationResult("The Name field is required."), 1234).ToList()
             );
 
             return Verifier.Verify(exception.Message);

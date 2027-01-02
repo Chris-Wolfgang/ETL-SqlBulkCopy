@@ -43,8 +43,7 @@ public class SqlServerFixtureTests
     [Fact]
     public void IsDockerUnavailable_when_exception_is_named_DockerUnavailableException_returns_true()
     {
-        // The real Testcontainers type. The fixture matches it by simple type name, because
-        // its namespace (DotNet.Testcontainers.Builders) is not under Docker.DotNet.
+        // The real Testcontainers type, which the fixture matches by simple type name.
         var ex = new DotNet.Testcontainers.Builders.DockerUnavailableException("Docker is either not running or misconfigured.");
 
         Assert.True(SqlServerFixture.IsDockerUnavailable(ex));
@@ -52,12 +51,14 @@ public class SqlServerFixtureTests
 
 
 
-    [Fact]
-    public void IsDockerUnavailable_when_exception_comes_from_Docker_DotNet_returns_true()
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, "daemon error")]
+    [InlineData(HttpStatusCode.NotFound, "manifest unknown")]
+    public void An_error_reported_by_a_running_daemon_is_not_an_unavailable_Docker(HttpStatusCode status, string message)
     {
-        var ex = new Docker.DotNet.DockerApiException(HttpStatusCode.InternalServerError, "daemon error");
+        var ex = new Docker.DotNet.DockerApiException(status, message);
 
-        Assert.True(SqlServerFixture.IsDockerUnavailable(ex));
+        Assert.False(SqlServerFixture.IsDockerUnavailable(ex));
     }
 
 

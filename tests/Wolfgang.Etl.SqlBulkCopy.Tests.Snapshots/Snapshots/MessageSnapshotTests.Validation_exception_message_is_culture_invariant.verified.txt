@@ -1,1 +1,1 @@
-DataAnnotation validation failed for 'Validatable' with 1 error.
+DataAnnotation validation failed for 'InvoiceItem' with 1234 errors.

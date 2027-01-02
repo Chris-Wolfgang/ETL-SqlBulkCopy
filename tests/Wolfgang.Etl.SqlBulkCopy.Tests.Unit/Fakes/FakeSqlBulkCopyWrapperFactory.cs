@@ -18,6 +18,11 @@ internal sealed class FakeSqlBulkCopyWrapperFactory : ISqlBulkCopyWrapperFactory
 
 
 
+    /// <summary>Runs as each wrapper is created, so a test can act between creation and the write.</summary>
+    public System.Action? OnCreate { get; set; }
+
+
+
     public ISqlBulkCopyWrapper Create()
     {
         var wrapper = new FakeSqlBulkCopyWrapper();
@@ -28,6 +33,7 @@ internal sealed class FakeSqlBulkCopyWrapperFactory : ISqlBulkCopyWrapperFactory
         }
 
         _createdWrappers.Add(wrapper);
+        OnCreate?.Invoke();
         return wrapper;
     }
 }

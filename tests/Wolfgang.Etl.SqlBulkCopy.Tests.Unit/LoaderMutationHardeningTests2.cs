@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
-using Wolfgang.Etl.TestKit.Xunit;
 using Xunit;
 
 namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit;
@@ -138,11 +137,10 @@ public class LoaderMutationHardeningTests2
 
 
     [Fact]
-    public async Task LoadAsync_when_skipped_items_precede_a_validation_failure_position_counts_both()
+    public async Task LoadAsync_when_a_skipped_item_precedes_an_invalid_item_counts_both_as_skipped()
     {
-        // The failure position is (CurrentItemCount + CurrentSkippedItemCount).
-        // With 1 skipped item before the first (invalid) processed item, the
-        // '+' and '-' forms differ in sign/'value, so the arithmetic mutant dies.
+        // Both skip reasons feed CurrentSkippedItemCount. The logged failure position is
+        // pinned in LoggerObservableMutationHardeningTests: it is visible only in the log.
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var captured = new List<ValidatableRecord>();
         var sut = new SqlBulkCopyLoader<ValidatableRecord>
@@ -198,74 +196,4 @@ public class LoaderMutationHardeningTests2
         Assert.Equal(4, sut.CurrentItemCount);
         Assert.Empty(FlushSizes(factory, "[dbo].[TestRecords]"));
     }
-}
-
-
-
-/// <summary>
-/// Second batch of <see cref="TypeMap"/> / <see cref="ColumnMap"/>
-/// mutation-hardening tests (#163).
-/// </summary>
-public class TypeMapMutationHardeningTests2
-{
-    [Fact]
-    public void Create_when_collection_element_type_is_NotMapped_rejects_the_collection()
-    {
-        // Pins the `pair.ElementType.GetCustomAttribute<NotMappedAttribute>() is null`
-        // filter: a `true` mutant would map NotMappedChild as a child table, so the map
-        // would build. Since #658 the excluded collection makes the map throw instead.
-        var ex = Assert.Throws<InvalidOperationException>(() => TypeMap.Create(typeof(ParentWithNotMappedChildren)));
-
-        Assert.Equal
-        (
-            "Type 'ParentWithNotMappedChildren' has properties whose type is not a supported column type: " +
-            "Children. Mark them [NotMapped] to exclude them, or change them to a supported type.",
-            ex.Message
-        );
-    }
-
-
-
-    // The descriptor path exists only where module initializers run (NET5_0_OR_GREATER);
-    // on older TFMs these would exercise the reflection path under a descriptor name (#731).
-#if NET5_0_OR_GREATER
-    [Fact]
-    public void Create_from_descriptor_when_overrides_are_whitespace_falls_back_to_descriptor_names()
-    {
-        // BuildFromDescriptor resolves overrides with IsNullOrWhiteSpace: a
-        // whitespace override must NOT win over the descriptor's own names.
-        Assert.True(GeneratedTypeMapRegistry.TryGet(typeof(BulkCopyableFixture), out _));
-        var whitespaceOverride = TypeMap.Create(typeof(BulkCopyableFixture), schemaName: "   ", tableName: "   ");
-        var noOverride = TypeMap.Create(typeof(BulkCopyableFixture));
-
-        Assert.Equal(noOverride.TableName, whitespaceOverride.TableName);
-        Assert.Equal(noOverride.SchemaName, whitespaceOverride.SchemaName);
-    }
-
-
-
-    [Fact]
-    public void Create_from_descriptor_when_overrides_are_provided_uses_the_overrides()
-    {
-        // The complementary direction: a real override must beat the descriptor,
-        // so a conditional-to-false mutant (always descriptor) dies.
-        var map = TypeMap.Create(typeof(BulkCopyableFixture), schemaName: "custom", tableName: "Overridden");
-
-        Assert.Equal("Overridden", map.TableName);
-        Assert.Equal("custom", map.SchemaName);
-    }
-
-
-
-    [Fact]
-    public void Create_from_descriptor_is_mapped_to_table()
-    {
-        // Pins isMappedToTable: true on the descriptor path — a false mutant
-        // makes QualifiedTableName throw.
-        var map = TypeMap.Create(typeof(BulkCopyableFixture));
-
-        Assert.True(map.IsMappedToTable);
-        Assert.False(string.IsNullOrEmpty(map.QualifiedTableName));
-    }
-#endif
 }

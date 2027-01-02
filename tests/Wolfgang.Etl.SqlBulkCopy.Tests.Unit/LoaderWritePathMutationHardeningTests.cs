@@ -7,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
-using Wolfgang.Etl.TestKit.Xunit;
 // ReSharper disable once RedundantUsingDirective -- required on older TFMs
 // (net5.0/net6.0) that lack xunit's global usings; InspectCode is TFM-blind.
 using Xunit;
