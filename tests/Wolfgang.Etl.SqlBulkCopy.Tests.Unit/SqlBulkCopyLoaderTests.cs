@@ -1510,6 +1510,40 @@ public class SqlBulkCopyLoaderTests
 
 
 
+    [Fact]
+    public async Task A_reused_loader_reports_no_batches_while_its_next_pre_action_runs()
+    {
+        var timer = new ManualProgressTimerCore();
+        var executor = new FakeSqlCommandExecutor { OnExecute = timer.Tick };
+        var sut = new SqlBulkCopyLoader<TestRecord>
+        (
+            new FakeSqlBulkCopyWrapperFactory(),
+            executor,
+            logger: null,
+            options: new SqlBulkCopyLoaderOptions<TestRecord>
+            {
+                BatchSize = 2,
+                PreAction = PreAction.DeleteAllRecords
+            }
+        );
+        sut.WithManualProgressTimer(timer);
+
+        await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(4)));
+        var reports = new List<SqlBulkCopyReport>();
+        await sut.LoadAsync
+        (
+            ToAsyncEnumerableAsync(CreateTestItems(4)),
+            new SynchronousProgress<SqlBulkCopyReport>(reports.Add)
+        );
+
+        // The first report of the second run is the tick inside its pre-action.
+        Assert.Equal(0, reports[0].CurrentItemCount);
+        Assert.Equal(0, reports[0].BatchCount);
+        Assert.Equal(2, reports.Last().BatchCount);
+    }
+
+
+
     // Fires the timer once per item while the loader is enumerating, so a tick lands
     // inside the LoadAsync call that owns the current Elapsed handler.
     private static async IAsyncEnumerable<TestRecord> FiringSourceAsync

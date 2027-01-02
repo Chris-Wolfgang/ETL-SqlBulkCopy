@@ -516,6 +516,12 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         // loop below would otherwise still drain one record. (LoaderBase contract, #267.)
         token.ThrowIfCancellationRequested();
 
+        // Reset before the pre-action, not after it: the base class is already reporting
+        // progress, and a reused loader would show the previous run's batch count for as long
+        // as the pre-action takes (#855).
+        Volatile.Write(ref _batchCount, 0); // paired with Volatile.Read in CreateProgressReport
+        _acceptedItemCount = 0;
+
         SqlBulkCopyLogMessages.StartingOperation(_logger, OperationName, exception: null);
 
         var typeMap = CreateValidatedTypeMap();
@@ -527,8 +533,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
             await ExecutePreActionAsync(typeMap, token).ConfigureAwait(false);
         }
 
-        Volatile.Write(ref _batchCount, 0); // paired with Volatile.Read in CreateProgressReport
-        _acceptedItemCount = 0;
         var skipCounter = 0;
         var batch = new List<TRecord>(InitialBufferCapacity(_batchSize));
         var factory = _wrapperFactory!; // every constructor sets this
