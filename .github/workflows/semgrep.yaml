@@ -48,6 +48,55 @@ jobs:
           # unbounded stack limit). Move back to '3.x' once semgrep handles 3.15.
           python-version: '3.14'
 
+      - name: Check semgrep.txt against its security overrides
+        # Dependabot recompiles semgrep.txt without semgrep-overrides.txt, which silently puts
+        # the vulnerable mcp and wcmatch versions back (#877: three merged bumps did it). Every
+        # constraint in the overrides file must be satisfied by every pin of that package, and
+        # a package the lock no longer contains is an error too: its override is then stale.
+        # Standard library plus the `packaging` copy vendored in pip, so this runs before
+        # anything from the lock is installed.
+        shell: python
+        run: |
+          import re
+          import sys
+          from pathlib import Path
+
+          from pip._vendor.packaging.requirements import Requirement
+          from pip._vendor.packaging.utils import canonicalize_name
+
+          folder = Path(".github/requirements")
+          pins = {}
+          for line in (folder / "semgrep.txt").read_text(encoding="utf-8").splitlines():
+              match = re.match(r"([A-Za-z0-9._-]+)(?:\[[^\]]*\])?==([^\s;\\]+)", line)
+              if match:
+                  pins.setdefault(canonicalize_name(match[1]), []).append(match[2])
+
+          overrides = []
+          for line in (folder / "semgrep-overrides.txt").read_text(encoding="utf-8").splitlines():
+              text = line.split("#", 1)[0].strip()
+              if text:
+                  overrides.append(Requirement(text))
+
+          errors = []
+          if not pins:
+              errors.append("no pins were read from semgrep.txt")
+          if not overrides:
+              errors.append("no constraints were read from semgrep-overrides.txt")
+          for override in overrides:
+              versions = pins.get(canonicalize_name(override.name))
+              if not versions:
+                  errors.append(f"{override}: semgrep.txt has no pin for this package")
+              for version in versions or []:
+                  if not override.specifier.contains(version, prereleases=True):
+                      errors.append(f"{override}: semgrep.txt pins {version}")
+
+          for error in errors:
+              print(f"::error file=.github/requirements/semgrep.txt::{error}")
+          if errors:
+              print("Re-run the uv command from the header of semgrep.txt (it passes --override).")
+              sys.exit(1)
+          print(f"All {len(overrides)} overrides hold in semgrep.txt ({len(pins)} packages).")
+
       - name: Install Semgrep
         # Hash-pinned rather than a bare `pip install semgrep` (OSSF Scorecard
         # Pinned-Dependencies: "pipCommand not pinned by hash"). --require-hashes

@@ -1,4 +1,7 @@
 # Overrides applied when compiling semgrep.txt (see the command in its header).
+# Dependabot recompiles semgrep.txt WITHOUT this file, which puts the vulnerable versions
+# back, so semgrep.yaml fails when a pin in semgrep.txt breaks a constraint listed here (#877).
+# Repair such a PR by re-running the uv command from the header of semgrep.txt.
 #
 # mcp: semgrep pins mcp==1.29.0 (still true of semgrep 1.182.1 on PyPI), which is
 # affected by GHSA "MCP Python SDK: Unbounded Session Accumulation in
@@ -30,6 +33,8 @@ opentelemetry-instrumentation-threading>=0.66b2,<0.67
 opentelemetry-semantic-conventions>=0.66b2,<0.67
 opentelemetry-util-http>=0.66b2,<0.67
 
-# wcmatch 8.x (pinned ~=8.3 by semgrep) carries GHSA-53pm-wgxf-c6qf (polynomial-time ReDoS), fixed in 11.2.
-# Remove this line once a semgrep release declares wcmatch>=11.2.
-wcmatch>=11.2
+# wcmatch 8.x (pinned ~=8.3 by semgrep) carries two polynomial-time ReDoS advisories:
+# GHSA-53pm-wgxf-c6qf (fixed in 11.2; Dependabot alerts #50 and #51) and GHSA-5fhc-4v76-7q52
+# (several `**` in one pattern, fixed in 13.0.0; alerts #54 and #55).
+# Remove this line once a semgrep release declares wcmatch>=13.
+wcmatch>=13.0
