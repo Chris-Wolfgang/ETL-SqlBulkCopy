@@ -546,15 +546,11 @@ jobs:
           # Find all .csproj files in the src directory recursively
           $projects = Get-ChildItem -Path 'src' -Recurse -Filter '*.csproj'
 
-          # Handle case when no projects are found (e.g., template repository)
+          # This repository always ships a package, so a release that packs nothing is broken.
+          # Skipping the publish jobs instead left a green run and a tag with no artifact (#893).
           if ($projects.Count -eq 0) {
-            Write-Warning "No projects found in src/ directory - skipping package creation"
-            Write-Warning "Downstream publish and release jobs will be skipped"
-            # Create empty directory for artifact upload
-            New-Item -ItemType File -Path (Join-Path $packagesPath '.placeholder') -Force | Out-Null
-            # Set output to indicate no packages were created
-            "has-packages=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            exit 0
+            Write-Host "::error::No projects found in src/, so this release has nothing to publish."
+            exit 1
           }
 
           # Iterate through each project and create NuGet package
@@ -573,9 +569,8 @@ jobs:
           $packages = Get-ChildItem -Path $packagesPath -Filter '*.nupkg' -ErrorAction SilentlyContinue
 
           if ($packages.Count -eq 0) {
-            Write-Warning "No .nupkg files were produced during packing - downstream publish and release jobs will be skipped"
-            "has-packages=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            exit 0
+            Write-Host "::error::No .nupkg was produced (is IsPackable false?), so this release has nothing to publish."
+            exit 1
           }
 
           # At least one package was created successfully
@@ -588,8 +583,8 @@ jobs:
           $packages = Get-ChildItem -Path 'nuget-packages' -Filter '*.nupkg' -ErrorAction SilentlyContinue
 
           if ($packages.Count -eq 0) {
-            Write-Warning "No .nupkg files found - skipping smoke test"
-            exit 0
+            Write-Host "::error::No .nupkg files found, so there is nothing to smoke test."
+            exit 1
           }
 
           # Helper to read package ID and version from the .nuspec inside a .nupkg
@@ -1052,8 +1047,8 @@ jobs:
           $packages = Get-ChildItem -Path './packages' -Filter '*.nupkg' -ErrorAction SilentlyContinue
 
           if ($packages.Count -eq 0) {
-            Write-Warning "No .nupkg files found - nothing to publish"
-            exit 0
+            Write-Host "::error::No .nupkg files in the downloaded artifact, so nothing was published."
+            exit 1
           }
 
           foreach ($package in $packages) {
