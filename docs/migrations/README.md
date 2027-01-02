@@ -27,4 +27,5 @@ template exists before the first breaking release so a guide is authored
 
 ## Guides
 
+- [v0.11 → v0.12](v0.11-to-v0.12.md) — a property of an unsupported type throws instead of being skipped; the built-in pre-actions clear nested tables too.
 - [v0.7 → v0.8](v0.7-to-v0.8.md) — configure the loader through `SqlBulkCopyLoaderOptions<T>` (ADR-0009); setters deprecated; `ISupportDryRun` dropped.
