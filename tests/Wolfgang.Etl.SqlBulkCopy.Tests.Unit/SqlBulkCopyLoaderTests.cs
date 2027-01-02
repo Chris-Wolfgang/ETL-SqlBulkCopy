@@ -1476,7 +1476,7 @@ public class SqlBulkCopyLoaderTests
         await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(3)), progress);
 
         Assert.NotEmpty(captured);
-        Assert.Equal(3, captured.Last().CurrentItemCount);
+        Assert.Equal(3, captured[captured.Count - 1].CurrentItemCount);
     }
 
 
