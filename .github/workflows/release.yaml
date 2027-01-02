@@ -1159,8 +1159,12 @@ jobs:
           fi
           mkdir -p probe
           unzip -q "$nupkg" -d probe
-          # Prefer the newest TFM's DLL; fall back to any.
-          dll=$(find probe/lib -name 'Wolfgang.Etl.SqlBulkCopy.dll' | sort | tail -1)
+          # The newest netN.0 DLL; any other if the package has none. sort -V: a plain sort
+          # puts net5.0 after net11.0 and netstandard2.0 after both (#897).
+          dll=$(find probe/lib -path 'probe/lib/net[0-9]*.0/*' -name 'Wolfgang.Etl.SqlBulkCopy.dll' | sort -V | tail -1)
+          if [ -z "$dll" ]; then
+            dll=$(find probe/lib -name 'Wolfgang.Etl.SqlBulkCopy.dll' | sort -V | tail -1)
+          fi
           if [ -z "$dll" ]; then
             echo "::error::No runtime DLL in the packed .nupkg."
             find probe/lib -type f | head
