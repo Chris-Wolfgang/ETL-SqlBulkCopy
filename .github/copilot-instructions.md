@@ -22,8 +22,9 @@ consumers write no manual `ColumnMappings`. It builds on
   roll-forward) and the library targets `net11.0`, so older SDKs cannot build the repo.
   This is a build requirement only; consumers can target any shipped TFM (.NET 5 through 11,
   `netstandard2.0`, .NET Framework 4.6.2+).
-- ReportGenerator (`dotnet tool install -g dotnet-reportgenerator-globaltool`)
-- DevSkim CLI (`dotnet tool install --global Microsoft.CST.DevSkim.CLI`)
+- The CLI tools CI uses (ReportGenerator, DevSkim, DocFX, Stryker, ...) are pinned in
+  `.config/dotnet-tools.json`. Run `dotnet tool restore`; never install them globally,
+  or your results differ from the gate's.
 
 ### Build Process
 
@@ -66,7 +67,7 @@ pwsh ./scripts/format.ps1
 | `samples/`, `examples/`, `tools/` | Supporting projects, not shipped. |
 | `docfx_project/` | DocFX source for the published docs site. |
 | `docs/` | Hand-written docs: ADRs, migration guides, workflow/security notes. **Not** generated output — DocFX emits to `docfx_project/_site`. |
-| `scripts/` | `build-pr.ps1`, `format.ps1`, `Setup-Labels.ps1`, `Validate-DocsDeploy.ps1`. |
+| `scripts/` | `build-pr.ps1` (local PR gate), `changelog.ps1` (fragments, see `changelog/unreleased/README.md`), `tfm-parity.ps1`, `third-party-notices.ps1`, `format.ps1`, `pin-actions.ps1`, `restack.ps1`, `security-alerts.ps1`, `Setup-Labels.ps1`, `upgrade.ps1`, `Validate-DocsDeploy.ps1`. The first four are protected files. |
 
 ## Code Standards
 
@@ -76,7 +77,9 @@ Repository-wide conventions (see `CONTRIBUTING.md` and the root `.editorconfig`)
 - **3 blank lines** between members (constructors, methods, properties).
 - Multi-line argument lists put the opening paren on the same line, each argument
   indented on its own line, and the closing paren on its own line.
-- Test names follow `MethodUnderTest_when_condition_expected_result`.
+- New test names are sentences that state the behaviour, words joined by `_`
+  (`A_dry_run_issues_no_built_in_pre_action_SQL`). Existing
+  `MethodUnderTest_when_condition_expected_result` names are fine; do not rename them.
 - **Async-only**: `BannedSymbols.txt` blocks synchronous I/O, `Task.Wait()`,
   `Task.Result` and `Thread.Sleep`. Every `await` in shippable code carries
   `ConfigureAwait(false)` — including `await foreach`, which `CA2007` does not flag.

@@ -19,8 +19,10 @@ downstream `.NET` repo in the fleet.
 | `/<repo>/versions/latest/` (or any version) | Real DocFX docs render. The header shows a `<select>` between the app title and the theme toggle, populated from `versions.json` and pre-selecting whichever version the current URL is under. |
 | Pick a different version in the dropdown | Browser navigates to `/<repo>/versions/<picked>/` |
 
-The "latest" alias is filtered out of the dropdown (redundant — the
-highest-numbered `v*` row already represents latest); `versions.json`
+The "latest" alias is filtered out of the dropdown, except on
+`/versions/latest/` itself, where it is the entry for the current page
+(elsewhere the highest-numbered `v*` row already represents it);
+`versions.json`
 still includes it so external links / scripts can resolve it.
 
 ---
@@ -158,8 +160,7 @@ The deploy steps that docfx.yaml runs in both cases:
 ```
 
 A plain `git push` to `main` does **not** redeploy the docs — the
-gh-pages content updates only via Path 1 (publishing a GitHub
-Release) or Path 2 (manually running `docfx.yaml` from the Actions
+gh-pages content updates only via Path 1 (pushing a `v*` tag) or Path 2 (manually running `docfx.yaml` from the Actions
 tab).
 
 `deploy_as_latest` defaults to true. The escape hatch is for the

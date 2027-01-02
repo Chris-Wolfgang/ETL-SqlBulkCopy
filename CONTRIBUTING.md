@@ -201,7 +201,7 @@ var client = new HttpClient();
 var now = DateTimeOffset.UtcNow;
 ```
 
-The complete list (65 symbols, each with the reason and the replacement) is [`BannedSymbols.txt`](BannedSymbols.txt).
+The complete list, each entry with the reason and the replacement, is [`BannedSymbols.txt`](BannedSymbols.txt).
 
 **Why?** This ensures all code is **truly asynchronous** and **non-blocking**, providing optimal performance in async contexts.
 
