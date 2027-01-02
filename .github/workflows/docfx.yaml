@@ -576,6 +576,22 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "git remote add origin failed with exit code $LASTEXITCODE" }
             }
 
+            # The coverage step is best-effort, and the cleanup below deletes the published
+            # coverage/ folder. Set the published copy aside so a deploy without a new report
+            # keeps the old one and its badge, and no deploy loses a history snapshot (#880).
+            $publishedCoverage = Join-Path $WORK_DIR 'coverage'
+            $keptCoverage = Join-Path $env:RUNNER_TEMP 'kept-coverage'
+            if (Test-Path -LiteralPath $keptCoverage) { Remove-Item -LiteralPath $keptCoverage -Recurse -Force }
+            if (Test-Path -LiteralPath $publishedCoverage) {
+              Copy-Item -LiteralPath $publishedCoverage -Destination $keptCoverage -Recurse -Force
+            }
+            $siteCoverage = Join-Path $siteDir 'coverage'
+            $hasNewReport = Test-Path -LiteralPath (Join-Path $siteCoverage 'badge.json')
+            if (-not $hasNewReport -and (Test-Path -LiteralPath $siteCoverage)) {
+              # A half-written report (the step failed part-way) must not be published.
+              Remove-Item -LiteralPath $siteCoverage -Recurse -Force
+            }
+
             # Remove stale root files; preserve versions/, .git, .nojekyll, CNAME, dev.
             # ('dev' is where benchmark-action/github-action-benchmark stores its
             # chart + accumulated data.js — wiping it loses chart history on every release.)
@@ -607,6 +623,21 @@ jobs:
             Write-Host "✅ Copied docs to versions/$($env:VERSION_DIR)/"
 
             if ($env:DEPLOY_AS_LATEST -eq 'true') {
+              # After the versions/<version>/ copy on purpose: an older report belongs in
+              # "latest" and at the root, not in this version's own folder.
+              if (Test-Path -LiteralPath $keptCoverage) {
+                if (-not $hasNewReport) {
+                  Write-Host "::warning::No new coverage report was produced; keeping the published one."
+                  Copy-Item -LiteralPath $keptCoverage -Destination $siteCoverage -Recurse -Force
+                } elseif (Test-Path -LiteralPath (Join-Path $keptCoverage 'history')) {
+                  $newHistory = Join-Path $siteCoverage 'history'
+                  New-Item -ItemType Directory -Force -Path $newHistory | Out-Null
+                  Get-ChildItem -LiteralPath (Join-Path $keptCoverage 'history') -File |
+                    Where-Object { -not (Test-Path -LiteralPath (Join-Path $newHistory $_.Name)) } |
+                    Copy-Item -Destination $newHistory
+                }
+              }
+
               # Deploy to versions/latest/ (real DocFX index.html). Same clear-
               # before-copy pattern as versions/<dir> above to prevent stale
               # files from previous releases lingering when docfx output shrinks.
