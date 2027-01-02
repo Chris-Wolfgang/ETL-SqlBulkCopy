@@ -6,6 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace Wolfgang.Etl.SqlBulkCopy;
 
@@ -275,6 +276,8 @@ internal sealed class TypeMap
             return cached;
         }
 
+        RunModuleInitializer(type);
+
         // Prefer a source-generated descriptor when one is registered for this
         // type: it carries the same facts BuildTypeMap derives by reflection,
         // so the map is built without reflecting over the type — the
@@ -283,6 +286,20 @@ internal sealed class TypeMap
         return GeneratedTypeMapRegistry.TryGet(type, out var descriptor)
             ? cache.GetOrAdd(type, BuildFromDescriptor(type, descriptor, cache))
             : GetOrBuildByReflection(type, cache, typesInProgress: new HashSet<Type>());
+    }
+
+
+
+    /// <summary>
+    /// Makes sure the module initializer that registers the generated descriptors and getters of
+    /// <paramref name="type"/>'s assembly has run. A <see cref="Type"/> object alone does not run
+    /// it: when no member of a separate model assembly has been used yet, the registries are
+    /// still empty and the type would be mapped, and cached, by reflection (#857). It runs once
+    /// per module; later calls do nothing.
+    /// </summary>
+    private static void RunModuleInitializer(Type type)
+    {
+        RuntimeHelpers.RunModuleConstructor(type.Module.ModuleHandle);
     }
 
 
@@ -365,6 +382,9 @@ internal sealed class TypeMap
         {
             return cached;
         }
+
+        // For a nested child from another assembly than its parent: its registered getters.
+        RunModuleInitializer(type);
 
         if (!typesInProgress.Add(type))
         {
