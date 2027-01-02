@@ -702,6 +702,11 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
             await WriteAndCountBatchAsync(batch, typeMap, factory, token).ConfigureAwait(false);
         }
 
+        // A source may end quietly when its token is cancelled instead of throwing, and the
+        // token may be cancelled while the last batch is written. Either way the load was
+        // cancelled: report that, and do not run the post-action on it (#851).
+        token.ThrowIfCancellationRequested();
+
         if (!IsDryRun)
         {
             await ExecutePostActionAsync(typeMap, token).ConfigureAwait(false);
