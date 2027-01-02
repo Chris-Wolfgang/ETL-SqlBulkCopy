@@ -212,13 +212,14 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          # The checkout uses persist-credentials:false (nothing in .git/config for
-          # PR-controlled build steps to read), so a bare `git fetch origin` has no
-          # auth and fails on a private repository. Pass the job token on this one
-          # command only; it is never written to git config.
-          TRUSTED_MAIN_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         run: |
-          git fetch "$env:TRUSTED_MAIN_URL" $env:BASE_SHA --depth=1
+          # The full-depth checkout of the merge ref already holds the base commit, so no
+          # fetch (and no token) is needed (#900). Fail here if that ever stops being true.
+          git cat-file -e "$env:BASE_SHA^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::Base commit $env:BASE_SHA is not in the checkout, so the changed files cannot be listed."
+            exit 1
+          }
           pwsh ./scripts/changelog.ps1 check -BaseRef $env:BASE_SHA -Labels $env:PR_LABELS
 
   # ============================================================================
@@ -956,14 +957,6 @@ jobs:
           path: |
             TestResults/
             CoverageReport/
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: build-output
-          path: |
-            src/**/bin/Release
-            tests/**/bin/Release
 
   # ============================================================================
   # STAGE 2: Windows - All .NET Tests (Gated by Stage 1)

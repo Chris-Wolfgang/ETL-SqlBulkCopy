@@ -69,11 +69,17 @@ jobs:
       - name: Fetch license policy from main
         if: github.event_name == 'pull_request'
         env:
-          # persist-credentials:false above, so pass the job token on this one command;
-          # it is never written to git config.
-          TRUSTED_MAIN_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if ! git fetch --quiet --depth=1 "$TRUSTED_MAIN_URL" main:refs/remotes/origin/main; then
+          # persist-credentials:false above, so this step authenticates itself. The header goes
+          # through git's GIT_CONFIG_* environment variables: the token is never in a URL, on a
+          # command line or in git config (#900).
+          basic=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$basic"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $basic"
+          if ! git fetch --quiet --depth=1 origin main:refs/remotes/origin/main; then
             echo "::error::Failed to fetch origin/main - aborting before the license audit."
             exit 1
           fi
