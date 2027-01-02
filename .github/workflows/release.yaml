@@ -696,11 +696,6 @@ jobs:
           $sbomDir = Join-Path $PWD 'nuget-packages'
           $srcProjects = Get-ChildItem -Path 'src' -Filter '*.csproj' -Recurse -ErrorAction SilentlyContinue
 
-          if ($srcProjects.Count -eq 0) {
-            Write-Warning "No projects found in src/ - skipping SBOM generation"
-            return
-          }
-
           foreach ($proj in $srcProjects) {
             $sbomName = "$($proj.BaseName).bom.json"
             $sbomPath = Join-Path $sbomDir $sbomName
@@ -708,11 +703,13 @@ jobs:
             Write-Host "📋 Generating SBOM for $($proj.Name)" -ForegroundColor Cyan
             dotnet CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
 
-            if ($LASTEXITCODE -ne 0) {
-              Write-Warning "⚠️ SBOM generation failed for $($proj.Name) - continuing"
-            } else {
-              Write-Host "✅ SBOM generated: $sbomName" -ForegroundColor Green
+            # Fail before anything is published: an immutable release cannot be given the
+            # missing SBOM afterwards (#894).
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $sbomPath)) {
+              Write-Host "::error::SBOM generation failed for $($proj.Name) (exit $LASTEXITCODE)."
+              exit 1
             }
+            Write-Host "✅ SBOM generated: $sbomName" -ForegroundColor Green
           }
 
 
@@ -1296,7 +1293,22 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(./nuget-packages/*.nupkg ./nuget-packages/*.snupkg ./nuget-packages/*.bom.json reproducible-build-manifest.json release-coverage.zip)
+          # nullglob drops a pattern that matches nothing, so check each kind by itself: the
+          # release is immutable once published and a missing asset cannot be added (#894).
+          packages=(./nuget-packages/*.nupkg)
+          symbols=(./nuget-packages/*.snupkg)
+          sboms=(./nuget-packages/*.bom.json)
+          if [ ${#packages[@]} -eq 0 ] || [ ${#symbols[@]} -eq 0 ] || [ ${#sboms[@]} -eq 0 ]; then
+            echo "::error::Release assets are incomplete: ${#packages[@]} .nupkg, ${#symbols[@]} .snupkg, ${#sboms[@]} .bom.json. Not creating the release."
+            exit 1
+          fi
+          files=("${packages[@]}" "${symbols[@]}" "${sboms[@]}" reproducible-build-manifest.json release-coverage.zip)
+          for file in "${files[@]}"; do
+            if [ ! -s "$file" ]; then
+              echo "::error::Release asset '$file' is missing or empty. Not creating the release."
+              exit 1
+            fi
+          done
 
           prerelease_flag=()
           case "$TAG_NAME" in *-*) prerelease_flag=(--prerelease) ;; esac
