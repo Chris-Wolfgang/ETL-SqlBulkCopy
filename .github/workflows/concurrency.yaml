@@ -1,9 +1,11 @@
 # Coyote systematic-concurrency testing.
 #
 # The Tests.Concurrency project drives TypeMap's cache (and, over time, other
-# race-prone internals) through Microsoft Coyote's TestingEngine. Per-PR the
-# iteration budget is small (default 100); this scheduled workflow bumps it to
-# 10,000 so each invariant is checked under a much wider set of interleavings.
+# race-prone internals) through Microsoft Coyote's TestingEngine. Coyote controls
+# the scheduler only in assemblies that `coyote rewrite` has instrumented, so this
+# workflow rewrites the test assembly and the library before it runs them, and each
+# of its 10,000 iterations explores one interleaving (#871). The per-PR run in
+# pr.yaml does not rewrite: there the same test is a 100-iteration stress loop.
 #
 # Coyote's engine explores schedules in-process — no SQL Server / Docker is
 # needed for the cache-race properties. (The realistic sustained-load /
@@ -41,20 +43,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Guard so the scheduled run on main no-ops until Tests.Concurrency merges.
-      - name: Detect Tests.Concurrency
-        id: check
-        shell: bash
-        run: |
-          if [ -f tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.csproj ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Tests.Concurrency not present on this ref — skipping."
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Setup .NET
-        if: steps.check.outputs.found == 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
@@ -62,15 +51,34 @@ jobs:
             11.0.x
 
       - name: Restore + Build (Release)
-        if: steps.check.outputs.found == 'true'
         run: |
           dotnet restore tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.csproj
           dotnet build tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.csproj \
             --no-restore --configuration Release
 
+      - name: Rewrite the assemblies for Coyote
+        # The CLI is pinned in .config/dotnet-tools.json. Run its net10.0 build directly:
+        # `dotnet coyote` starts on the newest installed runtime, and Coyote refuses to
+        # rewrite a net10.0 assembly from a net11.0 host.
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet tool restore
+          version=$(jq -er '.tools["microsoft.coyote.cli"].version' .config/dotnet-tools.json)
+          coyote="$HOME/.nuget/packages/microsoft.coyote.cli/$version/tools/net10.0/any/coyote.dll"
+          bin="$PWD/tests/Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency/bin/Release/net10.0"
+          jq -n --arg bin "$bin" --arg out "$RUNNER_TEMP/coyote" '{
+            AssembliesPath: $bin,
+            OutputPath: $out,
+            Assemblies: ["Wolfgang.Etl.SqlBulkCopy.dll", "Wolfgang.Etl.SqlBulkCopy.Tests.Concurrency.dll"]
+          }' > "$RUNNER_TEMP/rewrite.coyote.json"
+          dotnet "$coyote" rewrite "$RUNNER_TEMP/rewrite.coyote.json"
+          cp -r "$RUNNER_TEMP/coyote/." "$bin/"
+
       - name: Run Coyote concurrency suite
-        if: steps.check.outputs.found == 'true'
         env:
+          # Makes the test fail if Coyote took no scheduling step, i.e. was not rewritten.
+          COYOTE_REWRITTEN: "true"
           COYOTE_ITERATIONS: ${{ inputs.iterations || '10000' }}
         run: |
           # pipefail so a failing dotnet test propagates through the `| tee` and
@@ -84,9 +92,15 @@ jobs:
             --logger "trx;LogFileName=concurrency.trx" \
             --results-directory reports/ \
             2>&1 | tee reports/concurrency.log
+          # dotnet test exits 0 when the filter matches nothing, so a renamed trait would stop
+          # this sweep while the run stays green (#882). Same guard as pr.yaml's test stages.
+          if ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" reports/concurrency.log; then
+            echo "::error::No test ran: the filter 'Category=Concurrency' matched nothing."
+            exit 1
+          fi
 
       - name: Upload concurrency reports
-        if: always() && steps.check.outputs.found == 'true'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: concurrency-reports

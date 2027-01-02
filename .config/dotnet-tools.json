@@ -58,6 +58,13 @@
       ],
       "rollForward": true
     },
+    "microsoft.coyote.cli": {
+      "version": "1.8.0",
+      "commands": [
+        "coyote"
+      ],
+      "rollForward": true
+    },
     "dotnet-symbol": {
       "version": "11.0.756701",
       "commands": [

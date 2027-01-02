@@ -41,20 +41,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Guard so the scheduled run on main no-ops until Tests.Fuzz merges there.
-      - name: Detect Tests.Fuzz
-        id: check
-        shell: bash
-        run: |
-          if [ -f tests/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.csproj ]; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Tests.Fuzz project not present on this ref — skipping."
-            echo "found=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Setup .NET
-        if: steps.check.outputs.found == 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: |
@@ -62,7 +49,6 @@ jobs:
             11.0.x
 
       - name: Restore + Build Tests.Fuzz (Release)
-        if: steps.check.outputs.found == 'true'
         run: |
           dotnet restore tests/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.csproj
           dotnet build tests/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz/Wolfgang.Etl.SqlBulkCopy.Tests.Fuzz.csproj \
@@ -70,7 +56,6 @@ jobs:
 
       - name: Run fuzz suite
         id: fuzz
-        if: steps.check.outputs.found == 'true'
         env:
           # CsCheck reads CsCheck_Iter (not CsCheck_Iterations, which it ignores: every run
           # before #706 did its default 100 cases) and CsCheck_Timeout in seconds.
@@ -88,6 +73,12 @@ jobs:
             --logger "trx;LogFileName=fuzz.trx" \
             --results-directory reports/ \
             2>&1 | tee reports/fuzz.log
+          # dotnet test exits 0 when the filter matches nothing, so a renamed trait would stop
+          # this sweep while the run stays green (#882). Same guard as pr.yaml's test stages.
+          if ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" reports/fuzz.log; then
+            echo "::error::No test ran: the filter 'Category=Fuzz' matched nothing."
+            exit 1
+          fi
 
       - name: Upload fuzz reports
         if: always()
@@ -99,7 +90,7 @@ jobs:
 
       - name: File issue on failure
         # Only a scheduled run, and only when the fuzz step itself failed: a
-        # runner/setup failure does not file a "property falsified" issue, and a
+        # runner/setup failure does not file an issue, and a
         # manual workflow_dispatch run (e.g. reproducing a known failure) is
         # already visible to whoever started it. A scheduled failure is
         # otherwise invisible; this makes it land on the issue list.
@@ -111,7 +102,7 @@ jobs:
           # the failure output; the issue carries the log tail so the seed can
           # be pinned as a deterministic regression in the unit suite.
           {
-            echo "The scheduled fuzz sweep falsified a property."
+            echo "The scheduled fuzz sweep failed: a property was falsified, or no property ran."
             echo ""
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo ""
@@ -121,6 +112,6 @@ jobs:
           } > issue-body.txt
           gh issue create \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Fuzz sweep falsified a property ($(date -u +%Y-%m-%d))" \
+            --title "Fuzz sweep failed ($(date -u +%Y-%m-%d))" \
             --label bug \
             --body-file issue-body.txt
