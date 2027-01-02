@@ -1174,6 +1174,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                         "PreAction is CustomAction but PreLoadCustomAction is null."
                     );
                 }
+
+                EnsureConnectionAvailable("PreAction.CustomAction");
                 break;
 
             case PreAction.DeleteAllRecords:
@@ -1216,6 +1218,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                         "PostAction is CustomAction but PostLoadCustomAction is null."
                     );
                 }
+
+                EnsureConnectionAvailable("PostAction.CustomAction");
                 break;
 
             default:
@@ -1297,7 +1301,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
                 break;
 
             case PreAction.CustomAction:
-                EnsureConnectionAvailable("PreAction.CustomAction");
                 var preAction = PreLoadCustomAction
                     ?? throw new InvalidOperationException("PreAction is CustomAction but PreLoadCustomAction is null.");
                 var parameters = new PreLoadActionParameters
@@ -1330,7 +1333,6 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         switch (PostAction)
         {
             case PostAction.CustomAction:
-                EnsureConnectionAvailable("PostAction.CustomAction");
                 var postAction = PostLoadCustomAction
                     ?? throw new InvalidOperationException("PostAction is CustomAction but PostLoadCustomAction is null.");
                 var parameters = new PostLoadActionParameters
@@ -1373,9 +1375,14 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
 
 
 
+    /// <summary>
+    /// Rejects a custom action that could not be given a connection. Runs with the rest of the
+    /// configuration checks, before any data moves (#864). A dry run invokes no action, so it
+    /// needs no connection.
+    /// </summary>
     private void EnsureConnectionAvailable(string operation)
     {
-        if (_connection is null)
+        if (!IsDryRun && _connection is null)
         {
             throw new InvalidOperationException
             (

@@ -560,10 +560,11 @@ public class SqlBulkCopyLoaderTests
             options: new SqlBulkCopyLoaderOptions<TestRecord> { BatchSize = 3 }
         );
 
-        await Assert.ThrowsAsync<InvalidOperationException>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
             () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(10)))
         );
+        Assert.Equal("simulated write failure", ex.Message);
 
         // Batch 1 (3 items) was written; batch 2 failed, so its items must not be counted
         // (a caller resuming with SkipItemCount would otherwise skip rows never written).
@@ -1283,7 +1284,7 @@ public class SqlBulkCopyLoaderTests
 
 
     [Fact]
-    public Task LoadAsync_when_PostAction_CustomAction_without_connection_throws()
+    public async Task LoadAsync_when_PostAction_CustomAction_without_connection_throws()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = new SqlBulkCopyLoader<TestRecord>
@@ -1297,9 +1298,16 @@ public class SqlBulkCopyLoaderTests
             }
         );
 
-        return Assert.ThrowsAsync<InvalidOperationException>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
             () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
+        );
+
+        Assert.Equal
+        (
+            "Cannot perform 'PostAction.CustomAction' without a SqlConnection. " +
+            "Use a constructor that accepts a SqlConnection.",
+            ex.Message
         );
     }
 

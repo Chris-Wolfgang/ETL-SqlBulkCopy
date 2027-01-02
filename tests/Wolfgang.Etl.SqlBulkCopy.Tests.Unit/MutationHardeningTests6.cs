@@ -12,7 +12,7 @@ namespace Wolfgang.Etl.SqlBulkCopy.Tests.Unit;
 
 /// <summary>
 /// Sixth batch of mutation-hardening tests (#414): the <c>CustomAction</c> configuration
-/// checks and the post-action log line. The existing tests assert only the exception
+/// checks. The existing tests assert only the exception
 /// type, and a loader built without a <c>SqlConnection</c> throws
 /// <see cref="InvalidOperationException"/> either way, so these pin the message: the
 /// validation message when the delegate is null, the missing-connection message when it
@@ -60,11 +60,10 @@ public class MutationHardeningTests6
     private static SqlBulkCopyLoader<TestRecord> CreateSut
     (
         FakeSqlBulkCopyWrapperFactory factory,
-        SqlBulkCopyLoaderOptions<TestRecord> options,
-        RecordingLogger? logger = null
+        SqlBulkCopyLoaderOptions<TestRecord> options
     )
     {
-        return new SqlBulkCopyLoader<TestRecord>(factory, logger: logger, options: options);
+        return new SqlBulkCopyLoader<TestRecord>(factory, logger: null, options: options);
     }
 
 
@@ -73,7 +72,7 @@ public class MutationHardeningTests6
     public void NoOp_actions_complete_synchronously()
     {
         // The delegates are never invoked by the tests below: every loader here has no
-        // SqlConnection, so the missing-connection guard throws before the action runs.
+        // SqlConnection, so the configuration check throws before the action runs.
         Assert.Same(Task.CompletedTask, NoOpPreLoadActionAsync(null!));
         Assert.Same(Task.CompletedTask, NoOpPostLoadActionAsync(null!));
     }
@@ -81,7 +80,7 @@ public class MutationHardeningTests6
 
 
     [Fact]
-    public async Task LoadAsync_when_PreLoadCustomAction_is_set_passes_validation_and_reaches_the_connection_guard()
+    public async Task LoadAsync_when_PreLoadCustomAction_is_set_without_a_connection_throws_before_writing()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = CreateSut
@@ -100,6 +99,7 @@ public class MutationHardeningTests6
         );
 
         Assert.Equal(MissingPreConnection, ex.Message);
+        Assert.Empty(factory.CreatedWrappers);
     }
 
 
@@ -125,7 +125,7 @@ public class MutationHardeningTests6
 
 
     [Fact]
-    public async Task LoadAsync_when_PostLoadCustomAction_is_set_writes_the_rows_then_reaches_the_connection_guard()
+    public async Task LoadAsync_when_PostLoadCustomAction_is_set_without_a_connection_throws_before_writing()
     {
         var factory = new FakeSqlBulkCopyWrapperFactory();
         var sut = CreateSut
@@ -144,9 +144,7 @@ public class MutationHardeningTests6
         );
 
         Assert.Equal(MissingPostConnection, ex.Message);
-
-        // Validation passed and the load ran before the post-action guard.
-        Assert.Equal(2, factory.CreatedWrappers.SelectMany(w => w.BatchRowCounts).Sum());
+        Assert.Empty(factory.CreatedWrappers);
     }
 
 
@@ -170,29 +168,4 @@ public class MutationHardeningTests6
         Assert.Empty(factory.CreatedWrappers);
     }
 
-
-
-    [Fact]
-    public async Task LoadAsync_when_PostAction_runs_logs_the_post_action()
-    {
-        var factory = new FakeSqlBulkCopyWrapperFactory();
-        var logger = new RecordingLogger();
-        var sut = CreateSut
-        (
-            factory,
-            new SqlBulkCopyLoaderOptions<TestRecord>
-            {
-                PostAction = PostAction.CustomAction,
-                PostLoadCustomAction = NoOpPostLoadActionAsync
-            },
-            logger
-        );
-
-        await Assert.ThrowsAsync<InvalidOperationException>
-        (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
-        );
-
-        Assert.Contains("Executing post-action: CustomAction.", logger.Entries);
-    }
 }
