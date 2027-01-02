@@ -16,6 +16,10 @@
 # more than MAX_ALLOC_REGRESSION_PCT AND by at least MIN_ALLOC_DELTA_BYTES -
 # unless the PR carries the `perf-impact-acknowledged` label (a deliberate,
 # reviewed regression). The thresholds live in the `env:` of the delta step.
+# It also fails when there is nothing to compare: no results on either side, or a
+# benchmark that has none on the PR HEAD because it threw or the run never reached it
+# (#889). BenchmarkDotNet exits 0 in both cases. A benchmark that is only on HEAD is
+# new and passes. Deleting or renaming one needs the label above.
 # The percentages sit well above the Short job's ~5% run-to-run noise, and the
 # absolute floors keep nanosecond-scale benchmarks from tripping on jitter.
 #
@@ -66,12 +70,16 @@ jobs:
         shell: bash
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           # Full (unshallow) fetch of the base branch: --depth=100 could miss the
           # true merge-base on a long-lived PR. Checkout already used fetch-depth: 0.
           git fetch origin "$BASE_REF"
-          mb=$(git merge-base "origin/$BASE_REF" HEAD)
+          # Against the PR's own head, not HEAD: on pull_request the checkout is the merge
+          # commit, whose first parent is the base tip, so merge-base with HEAD returns that
+          # tip and a PR behind main is blamed for speed-ups it does not have yet (#888).
+          mb=$(git merge-base "origin/$BASE_REF" "$HEAD_SHA")
           echo "Base merge-base SHA: $mb"
           git checkout "$mb"
           mkdir -p bench/base
@@ -166,6 +174,12 @@ jobs:
           def short(n): return n.rsplit(".", 1)[-1]
 
           failures = []
+          # Problems that leave the gate unevaluated. No label overrides these.
+          errors = [
+              f"No benchmark results for the {side}."
+              for side, results in (("base (merge-base)", base), ("PR HEAD", head))
+              if not results
+          ]
           print("<!-- pr-benchmarks-delta -->")
           print("## PR benchmark delta")
           print()
@@ -178,9 +192,14 @@ jobs:
                   b = base.get(n, {}); h = head.get(n, {})
                   slow = regressed(h.get("meanNs"), b.get("meanNs"), MAX_MEAN_PCT, MIN_MEAN_NS)
                   heavy = regressed(h.get("allocBytes"), b.get("allocBytes"), MAX_ALLOC_PCT, MIN_ALLOC_B)
-                  if slow or heavy:
+                  # No number on HEAD means the benchmark was removed, renamed, threw or
+                  # never ran: an unmeasured benchmark must not read as "no regression".
+                  lost = h.get("meanNs") is None or (b.get("allocBytes") is not None and h.get("allocBytes") is None)
+                  if lost:
+                      failures.append(f"{short(n)} (no HEAD result)")
+                  elif slow or heavy:
                       failures.append(short(n))
-                  gate = "fail" if (slow or heavy) else "pass"
+                  gate = "no HEAD result" if lost else "fail" if (slow or heavy) else "new" if not b else "pass"
                   print("| " + " | ".join([
                       esc(short(n)),
                       esc(fmt_ns(b.get("meanNs"))), esc(fmt_ns(h.get("meanNs"))), esc(pct(h.get("meanNs"), b.get("meanNs"))),
@@ -191,10 +210,16 @@ jobs:
               print(f"_Job: Short (~5% variance). Filter: `*PropertyGetter*|*SliceList*` — DB-free micro-benchmarks. Gate: fails on mean > +{MAX_MEAN_PCT:g}% (and ≥ {MIN_MEAN_NS:g} ns) or alloc > +{MAX_ALLOC_PCT:g}% (and ≥ {MIN_ALLOC_B:g} B), unless the PR has the `perf-impact-acknowledged` label (#234)._")
           with open("regressions.txt", "w", encoding="utf-8") as fp:
               fp.write("\n".join(failures))
+          with open("gate-errors.txt", "w", encoding="utf-8") as fp:
+              fp.write("\n".join(errors))
           PY
           echo "---delta.md---"; cat delta.md
+          cat delta.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment (or update) on PR
+        # A fork's pull_request token is read-only whatever `permissions:` says, so the
+        # comment would fail and skip the gate below (#890). The step summary has the table.
+        if: github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -218,8 +243,13 @@ jobs:
           ACKNOWLEDGED: ${{ contains(github.event.pull_request.labels.*.name, 'perf-impact-acknowledged') }}
         run: |
           set -euo pipefail
-          if [ ! -f regressions.txt ]; then
-            echo "::error::regressions.txt is missing - the delta step did not evaluate the gate."
+          if [ ! -f regressions.txt ] || [ ! -f gate-errors.txt ]; then
+            echo "::error::regressions.txt or gate-errors.txt is missing - the delta step did not evaluate the gate."
+            exit 1
+          fi
+          if [ -s gate-errors.txt ]; then
+            cat gate-errors.txt; echo
+            echo "::error::The benchmark gate has nothing to compare, so it cannot pass. Check the benchmark run steps above."
             exit 1
           fi
           if [ ! -s regressions.txt ]; then
@@ -232,7 +262,7 @@ jobs:
             echo "::warning::Regression acknowledged by the perf-impact-acknowledged label; not failing."
             exit 0
           fi
-          echo "::error::Benchmark regression past the threshold (see the PR comment). Fix it, or add the perf-impact-acknowledged label if it is deliberate and reviewed."
+          echo "::error::Benchmark regression past the threshold, or a benchmark with no HEAD result (see the delta table in the step summary). Fix it, or add the perf-impact-acknowledged label if it is deliberate and reviewed."
           exit 1
 
       - name: Upload raw BDN outputs
