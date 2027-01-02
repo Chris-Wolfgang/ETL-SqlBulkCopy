@@ -1527,7 +1527,7 @@ public class SqlBulkCopyLoaderTests
     public async Task A_reused_loader_reports_no_batches_while_its_next_pre_action_runs()
     {
         var timer = new ManualProgressTimerCore();
-        var executor = new FakeSqlCommandExecutor { OnExecute = timer.Tick };
+        var executor = new FakeSqlCommandExecutor();
         var sut = new SqlBulkCopyLoader<TestRecord>
         (
             new FakeSqlBulkCopyWrapperFactory(),
@@ -1542,6 +1542,8 @@ public class SqlBulkCopyLoaderTests
         sut.WithManualProgressTimer(timer);
 
         await sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(4)));
+
+        executor.OnExecute = timer.Tick;
         var reports = new List<SqlBulkCopyReport>();
         await sut.LoadAsync
         (

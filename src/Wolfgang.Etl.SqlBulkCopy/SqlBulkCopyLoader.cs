@@ -516,12 +516,8 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         // loop below would otherwise still drain one record. (LoaderBase contract, #267.)
         token.ThrowIfCancellationRequested();
 
-        // Reset before the pre-action, not after it: the base class is already reporting
-        // progress, and a reused loader would show the previous run's batch count for as long
-        // as the pre-action takes (#855).
-        Volatile.Write(ref _batchCount, 0); // paired with Volatile.Read in CreateProgressReport
+        Volatile.Write(ref _batchCount, 0); // before the pre-action: progress reports already read it (#855)
         _acceptedItemCount = 0;
-
         SqlBulkCopyLogMessages.StartingOperation(_logger, OperationName, exception: null);
 
         var typeMap = CreateValidatedTypeMap();
@@ -1380,6 +1376,9 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
     /// configuration checks, before any data moves (#864). A dry run invokes no action, so it
     /// needs no connection.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the loader was built without a <see cref="SqlConnection"/>.
+    /// </exception>
     private void EnsureConnectionAvailable(string operation)
     {
         if (!IsDryRun && _connection is null)
