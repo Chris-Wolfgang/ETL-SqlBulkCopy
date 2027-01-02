@@ -76,7 +76,25 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if is_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2>/dev/null) && [ "$is_draft" = "false" ]; then
+          # Only HTTP 404 means "no published release" (this endpoint never returns drafts). Any
+          # other failure stops the run: going on would push to NuGet and then fail at the asset
+          # upload, which is what this step exists to prevent (#898).
+          published=unknown
+          for attempt in 1 2 3; do
+            if gh api "repos/$GH_REPO/releases/tags/$GITHUB_REF_NAME" > /dev/null 2> gh-error.txt; then
+              published=yes; break
+            fi
+            if grep -q 'HTTP 404' gh-error.txt; then
+              published=no; break
+            fi
+            echo "Attempt $attempt: $(cat gh-error.txt)"
+            sleep $((attempt * 5))
+          done
+          if [ "$published" = "unknown" ]; then
+            echo "::error::Could not find out whether release '${GITHUB_REF_NAME}' is already published. Re-run this job."
+            exit 1
+          fi
+          if [ "$published" = "yes" ]; then
             echo "::error::Release '${GITHUB_REF_NAME}' is already published, so this run cannot attach its assets. It was most likely published directly in the UI."
             echo "::error::Delete the release and the tag, then push the tag again (optionally after saving a DRAFT release in the UI). See repo-template issue #340."
             exit 1
