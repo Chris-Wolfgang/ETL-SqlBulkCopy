@@ -210,7 +210,11 @@ public class NestedTableMapTests
 
         var ex = Assert.Throws<InvalidOperationException>(() => sut.GetValues(parent).ToList());
 
-        Assert.Contains("cannot be enumerated", ex.Message, StringComparison.Ordinal);
+        Assert.Equal
+        (
+            "Collection property 'ParentWithNonEnumerableObject.Items' (table [ChildRecords]) cannot be enumerated.",
+            ex.Message
+        );
     }
 
 

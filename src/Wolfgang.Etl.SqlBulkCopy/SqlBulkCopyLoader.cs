@@ -684,7 +684,7 @@ public sealed class SqlBulkCopyLoader<TRecord> : LoaderBase<TRecord, SqlBulkCopy
         {
             throw new InvalidOperationException
             (
-                $"The nested collection property '{nestedMap.PropertyName}' contains a null element. "
+                $"The nested collection property {nestedMap.Description} contains a null element. "
                 + "Null elements cannot be loaded."
             );
         }

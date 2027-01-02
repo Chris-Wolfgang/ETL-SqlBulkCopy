@@ -897,7 +897,12 @@ public class SqlBulkCopyLoaderTests
             () => sut.LoadAsync(ToAsyncEnumerableAsync(items))
         );
 
-        Assert.Contains("Children", ex.Message, StringComparison.Ordinal);
+        Assert.StartsWith
+        (
+            "The nested collection property 'ParentWithValidatableChildren.Children' (table [",
+            ex.Message,
+            StringComparison.Ordinal
+        );
         Assert.Equal(0, factory.CreatedWrappers.Sum(w => w.BatchRowCounts.Sum()));
     }
 
