@@ -121,12 +121,12 @@ await loader.LoadAsync(ReadSourceAsync(), CancellationToken.None);
 
 ## Common Issues
 
-- **Column not loaded** — check the property has a public getter, is not marked
-  `[NotMapped]`, and has a [supported type](#supported-property-types); the column
-  name comes from `[Column]` when present, otherwise the property name. A public
-  property of any other type is skipped: the load succeeds without that column's
-  data, and the loader logs one warning (event id 107) per record type naming the
-  skipped properties.
+- **Column not loaded** — check the property is public, has a getter, and is not
+  marked `[NotMapped]`; the column name comes from `[Column]` when present, otherwise
+  the property name.
+- **`InvalidOperationException` naming properties of your record type** — those
+  properties have a type that is not [supported](#supported-property-types). Mark them
+  `[NotMapped]` to leave them out of the load, or change their type.
 - **A container type is copied as an empty table** — a type with only nested
   collection properties and no columns must be marked `[NotMapped]`; otherwise it
   maps to a table of its own, and the loader logs a warning (event id 108) per
