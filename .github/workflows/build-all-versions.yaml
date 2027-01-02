@@ -3,7 +3,7 @@ name: Build All Versioned Docs
 # One-shot (or on-demand) workflow that builds DocFX documentation for every
 # v*.*.* git tag and deploys the output to gh-pages under versions/<version>/.
 # The version list is discovered automatically from git tags at runtime – no
-# manual updates are required when new releases are published.
+# manual updates are required for a new release tag.
 #
 # Versions without a docfx_project at their tag (e.g. v0.1.x) use the
 # current docfx_project configuration so that the documentation structure
