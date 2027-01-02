@@ -17,13 +17,14 @@ public class ModuleInitializerTests
         var run = GeneratorHarness.Run
         (
             $@"
+using System;
 using Wolfgang.Etl.SqlBulkCopy;
 namespace Probe;
 
 [BulkCopyable]
 public sealed class {typeName}
 {{
-    public int Id {{ get; set; }}
+    public string Reader => Environment.StackTrace;
 }}"
         );
 
@@ -43,8 +44,10 @@ public sealed class {typeName}
 
         var map = TypeMap.Create(type);
 
-        Assert.True(GeneratedTypeMapRegistry.TryGet(type, out var descriptor));
-        Assert.Equal(descriptor.TableName, map.TableName);
-        Assert.True(GeneratedAccessorRegistry.TryGetGetter(type, "Id", out _));
+        // Both paths build an equal map, and building one by reflection ends up running the
+        // initializer as well. What differs is who reads the column: the record reports its own
+        // call stack, which names the generated accessor class only on the generated path.
+        var reader = (string)Assert.Single(map.Columns).GetValue(Activator.CreateInstance(type)!)!;
+        Assert.Contains("BulkCopyAccessors_", reader, StringComparison.Ordinal);
     }
 }
