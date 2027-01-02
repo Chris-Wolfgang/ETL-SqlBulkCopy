@@ -153,7 +153,9 @@ public sealed class SqlServerFixture : IAsyncLifetime
     /// unreachable or the host can't run the requested container — the
     /// scenarios in which "skip the integration tests" is the correct
     /// outcome. Anything else (a typo in the image tag, a misconfigured
-    /// MsSqlBuilder, etc.) is treated as a real CI failure.
+    /// MsSqlBuilder, etc.) is treated as a real CI failure. That includes every
+    /// <c>Docker.DotNet.DockerApiException</c>: an API error is an answer from a
+    /// running daemon (#872).
     /// </summary>
     internal static bool IsDockerUnavailable(Exception ex)
     {
@@ -164,20 +166,17 @@ public sealed class SqlServerFixture : IAsyncLifetime
             ? aggregate.InnerException
             : ex;
 
-        // Daemon down / no Docker socket / Windows-containers mode on a
-        // Linux-image pull all surface as one of these.
+        // Daemon down / no Docker socket surface as one of these.
         //
         // Testcontainers' own DotNet.Testcontainers.Builders.DockerUnavailableException
         // ("Docker is either not running or misconfigured") is the primary
         // signal on Docker-less Windows GHA runners (npipe endpoint absent).
-        // Its FullName starts with "DotNet.Testcontainers.", NOT "Docker.DotNet.",
-        // so match it by simple type name — that survives namespace moves across
+        // Match it by simple type name — that survives namespace moves across
         // Testcontainers versions and is unambiguous.
         if (inner is IOException
             || inner is SocketException
             || inner is PlatformNotSupportedException
-            || string.Equals(inner.GetType().Name, "DockerUnavailableException", StringComparison.Ordinal)
-            || (inner.GetType().FullName ?? string.Empty).StartsWith("Docker.DotNet.", StringComparison.Ordinal))
+            || string.Equals(inner.GetType().Name, "DockerUnavailableException", StringComparison.Ordinal))
         {
             return true;
         }
