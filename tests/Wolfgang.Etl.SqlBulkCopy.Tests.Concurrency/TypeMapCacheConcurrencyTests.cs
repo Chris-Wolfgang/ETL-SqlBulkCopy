@@ -1,9 +1,9 @@
 #pragma warning disable S125 // narrative header describes concurrency invariant, not commented-out code
 // Coyote concurrency driver for TypeMap's cache.
 //
-// TypeMap.Cache is a ConcurrentDictionary keyed by (type, schema, table);
-// TypeMap.Create builds a map and publishes it via GetOrAdd. Concurrent
-// first-time callers for the same key race on that GetOrAdd — the invariant
+// The cache is a ConcurrentDictionary keyed by type; TypeMap.Create builds a
+// map and publishes it via GetOrAdd. Concurrent first-time callers for the
+// same type race on that GetOrAdd — the invariant
 // is that every caller ends up with the SAME TypeMap instance (reference-equal
 // via the cache), never a duplicate or partially-built one.
 //
@@ -21,6 +21,7 @@
 // Refs #89.
 #pragma warning restore S125
 
+using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations.Schema;
 using JetBrains.Annotations;
 using Microsoft.Coyote;
@@ -54,13 +55,6 @@ public class TypeMapCacheConcurrencyTests
 
 
 
-    // Gives every Coyote iteration its own cache key (#730). TypeMap.Cache is process-wide,
-    // so with one fixed key only the first iteration found a cold cache; every later one took
-    // the TryGetValue hit path and never raced on GetOrAdd.
-    private static int _iterationKey;
-
-
-
     private static int Iterations =>
         int.TryParse(Environment.GetEnvironmentVariable("COYOTE_ITERATIONS"), out var n) && n > 0
             ? n
@@ -91,14 +85,16 @@ public class TypeMapCacheConcurrencyTests
             const int workers = 4;
             var results = new TypeMap[workers];
             var tasks = new Task[workers];
-            var tableName = $"concurrent_probe_{Interlocked.Increment(ref _iterationKey)}";
+            // A cold cache for every iteration (#730): on the process-wide one only the first
+            // iteration would race on GetOrAdd, and every later one would take the hit path.
+            var cache = new ConcurrentDictionary<Type, TypeMap>();
 
             for (var i = 0; i < workers; i++)
             {
                 var idx = i;
                 tasks[i] = Task.Run(() =>
                 {
-                    results[idx] = TypeMap.Create(typeof(ConcurrentProbe), tableName: tableName);
+                    results[idx] = TypeMap.Create(typeof(ConcurrentProbe), schemaName: null, tableName: null, cache);
                 });
             }
 
@@ -108,10 +104,8 @@ public class TypeMapCacheConcurrencyTests
 
             var first = results[0];
             Microsoft.Coyote.Specifications.Specification.Assert(
-                string.Equals(first.TableName, tableName, StringComparison.Ordinal),
-                "Worker 0 received a map for table '{0}', not this iteration's '{1}'.",
-                first.TableName,
-                tableName);
+                cache.TryGetValue(typeof(ConcurrentProbe), out var published) && ReferenceEquals(published, first),
+                "Worker 0 received a map that is not the one in this iteration's cache.");
             for (var i = 1; i < workers; i++)
             {
                 Microsoft.Coyote.Specifications.Specification.Assert(

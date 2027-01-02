@@ -20,7 +20,10 @@ namespace Wolfgang.Etl.SqlBulkCopy;
 /// </remarks>
 internal sealed class TypeMap
 {
-    private static readonly ConcurrentDictionary<(Type Type, string? SchemaName, string? TableName), TypeMap> Cache = new();
+    // Keyed by type only. A schema or table override is applied to the cached map on each call
+    // (see ApplyOverrides): with the names in the key, a service that loads into per-run tables
+    // added an entry, and compiled every getter again, for each name (#852).
+    private static readonly ConcurrentDictionary<Type, TypeMap> Cache = new();
 
     private const string ReflectionMappingMessage =
         "The type map is built by reflecting over the type's public properties. " +
@@ -77,7 +80,7 @@ internal sealed class TypeMap
         IsMappedToTable = isMappedToTable;
 
         // Built once here rather than on each QualifiedTableName access: a TypeMap
-        // is immutable and cached per (type, schema, table), while the property is
+        // is immutable and built at most once per load, while the property is
         // read at least once per batch (and again per nested batch for logging),
         // where it was allocating two EscapeIdentifier strings plus the
         // interpolation every time.
@@ -170,7 +173,9 @@ internal sealed class TypeMap
 
 
     /// <summary>
-    /// Creates or retrieves a cached <see cref="TypeMap"/> for the specified type.
+    /// Returns the <see cref="TypeMap"/> for the specified type. The map is built once per type
+    /// and cached; <paramref name="schemaName"/> and <paramref name="tableName"/> are applied to
+    /// a copy that shares its columns and nested tables.
     /// </summary>
     /// <param name="type">The type to map.</param>
     /// <param name="schemaName">Optional schema name override.</param>
@@ -185,6 +190,76 @@ internal sealed class TypeMap
     /// readable, non-<c>[NotMapped]</c> property whose type is not a supported column type
     /// and is not a collection of a mappable class (#658).
     /// </exception>
+    internal static TypeMap Create
+    (
+        Type type,
+        string? schemaName = null,
+        string? tableName = null
+    )
+    {
+        return Create(type, schemaName, tableName, Cache);
+    }
+
+
+
+    /// <inheritdoc cref="Create(Type, string, string)"/>
+    /// <param name="cache">
+    /// The maps built so far. Production code uses the process-wide one; a test that needs a
+    /// cold cache passes its own.
+    /// </param>
+#pragma warning disable CS1573 // the other parameters are documented on the inherited overload
+    internal static TypeMap Create
+#pragma warning restore CS1573
+    (
+        Type type,
+        string? schemaName,
+        string? tableName,
+        ConcurrentDictionary<Type, TypeMap> cache
+    )
+    {
+        if (type is null)
+        {
+            throw new ArgumentNullException(nameof(type));
+        }
+
+        // Empty and whitespace overrides mean "no override".
+        return GetOrBuild(type, cache).ApplyOverrides
+        (
+            string.IsNullOrWhiteSpace(schemaName) ? null : schemaName,
+            string.IsNullOrWhiteSpace(tableName) ? null : tableName
+        );
+    }
+
+
+
+    private TypeMap ApplyOverrides(string? schemaName, string? tableName)
+    {
+        if (schemaName is null && tableName is null)
+        {
+            return this;
+        }
+
+        if (!IsMappedToTable)
+        {
+            throw new InvalidOperationException
+            (
+                "Cannot specify schemaName or tableName when type is marked with NotMappedAttribute."
+            );
+        }
+
+        return new TypeMap
+        (
+            RecordType,
+            schemaName ?? SchemaName,
+            tableName ?? TableName,
+            Columns,
+            NestedTables,
+            isMappedToTable: true
+        );
+    }
+
+
+
     [UnconditionalSuppressMessage
     (
         "Trimming",
@@ -193,62 +268,37 @@ internal sealed class TypeMap
                         "descriptor; Native-AOT consumers mark their types [BulkCopyable], " +
                         "which routes through the reflection-free descriptor path. See ADR 0006."
     )]
-    internal static TypeMap Create
-    (
-        Type type,
-        string? schemaName = null,
-        string? tableName = null
-    )
+    private static TypeMap GetOrBuild(Type type, ConcurrentDictionary<Type, TypeMap> cache)
     {
-        if (type is null)
+        if (cache.TryGetValue(type, out var cached))
         {
-            throw new ArgumentNullException(nameof(type));
+            return cached;
         }
-
-        // Normalize whitespace/empty overrides to null so the cache treats
-        // (null), ("") and ("   ") as the same key and matches the
-        // "no override" semantics applied later in BuildTypeMap.
-        var normalizedSchema = string.IsNullOrWhiteSpace(schemaName) ? null : schemaName;
-        var normalizedTable = string.IsNullOrWhiteSpace(tableName) ? null : tableName;
 
         // Prefer a source-generated descriptor when one is registered for this
         // type: it carries the same facts BuildTypeMap derives by reflection,
         // so the map is built without reflecting over the type — the
         // Native-AOT-clean path. Unregistered types use the reflection path
         // below. See ADR 0006.
-        if (GeneratedTypeMapRegistry.TryGet(type, out var descriptor))
-        {
-            var descriptorKey = (type, normalizedSchema, normalizedTable);
-
-            return Cache.TryGetValue(descriptorKey, out var cachedFromDescriptor)
-                ? cachedFromDescriptor
-                : Cache.GetOrAdd(descriptorKey, BuildFromDescriptor(type, descriptor, normalizedSchema, normalizedTable));
-        }
-
-        return Create(type, normalizedSchema, normalizedTable, typesInProgress: new HashSet<Type>());
+        return GeneratedTypeMapRegistry.TryGet(type, out var descriptor)
+            ? cache.GetOrAdd(type, BuildFromDescriptor(type, descriptor, cache))
+            : GetOrBuildByReflection(type, cache, typesInProgress: new HashSet<Type>());
     }
 
 
 
     /// <summary>
     /// Builds a <see cref="TypeMap"/> from a source-generated descriptor without
-    /// reflecting over <paramref name="type"/>. Override resolution mirrors
-    /// <see cref="ResolveTableName"/> so the result is identical to the
+    /// reflecting over <paramref name="type"/>. The result is identical to the
     /// reflection path (asserted by the descriptor conformance tests).
     /// </summary>
     private static TypeMap BuildFromDescriptor
     (
         Type type,
         GeneratedTypeDescriptor descriptor,
-        string? schemaOverride,
-        string? tableOverride
+        ConcurrentDictionary<Type, TypeMap> cache
     )
     {
-        // Create normalizes empty/whitespace overrides to null before they get here, so an
-        // override is either null or a real name and `??` is the whole resolution.
-        var schema = schemaOverride ?? descriptor.SchemaName;
-        var table = tableOverride ?? descriptor.TableName;
-
         ThrowIfPropertiesSkipped(type, descriptor.SkippedPropertyNames);
 
         var columns = new ColumnMap[descriptor.Columns.Count];
@@ -267,21 +317,21 @@ internal sealed class TypeMap
         }
 
         // Each nested child type is itself [BulkCopyable] (the generator only
-        // emits a descriptor when the whole graph is generatable), so Create
+        // emits a descriptor when the whole graph is generatable), so GetOrBuild
         // resolves the child through its own registered descriptor — the
         // recursion stays reflection-free.
         var nestedTables = new NestedTableMap[descriptor.NestedTables.Count];
         for (var i = 0; i < descriptor.NestedTables.Count; i++)
         {
             var nested = descriptor.NestedTables[i];
-            nestedTables[i] = new NestedTableMap(type, nested.PropertyName, Create(nested.ChildType));
+            nestedTables[i] = new NestedTableMap(type, nested.PropertyName, GetOrBuild(nested.ChildType, cache));
         }
 
         return new TypeMap
         (
             type,
-            schema,
-            table,
+            descriptor.SchemaName,
+            descriptor.TableName,
             columns,
             nestedTables,
             isMappedToTable: true
@@ -302,19 +352,16 @@ internal sealed class TypeMap
     /// and is not a collection of a mappable class (#658).
     /// </exception>
     [RequiresUnreferencedCode(ReflectionMappingMessage)]
-    private static TypeMap Create
+    private static TypeMap GetOrBuildByReflection
     (
         Type type,
-        string? schemaName,
-        string? tableName,
+        ConcurrentDictionary<Type, TypeMap> cache,
         HashSet<Type> typesInProgress
     )
     {
-        var cacheKey = (type, schemaName, tableName);
-
         // Stryker disable once Block : without the early return the map is rebuilt, but GetOrAdd
         // below still returns the cached instance (#414)
-        if (Cache.TryGetValue(cacheKey, out var cached))
+        if (cache.TryGetValue(type, out var cached))
         {
             return cached;
         }
@@ -329,15 +376,15 @@ internal sealed class TypeMap
         }
 
         // Stryker disable once Block,Statement : without typesInProgress.Remove in the finally
-        // block, every later Create for this type hits the cache before it reaches the
+        // block, every later call for this type hits the cache before it reaches the
         // in-progress check (#414)
         try
         {
-            var map = BuildTypeMap(type, schemaName, tableName, typesInProgress);
+            var map = BuildTypeMap(type, cache, typesInProgress);
             // GetOrAdd, not TryAdd: if another thread built and cached the
-            // same key concurrently, return that thread's instance so a
-            // given cache key always resolves to a single shared TypeMap.
-            return Cache.GetOrAdd(cacheKey, map);
+            // same type concurrently, return that thread's instance so a
+            // given type always resolves to a single shared TypeMap.
+            return cache.GetOrAdd(type, map);
         }
         finally
         {
@@ -351,26 +398,25 @@ internal sealed class TypeMap
     private static TypeMap BuildTypeMap
     (
         Type type,
-        string? schemaName,
-        string? tableName,
+        ConcurrentDictionary<Type, TypeMap> cache,
         HashSet<Type> typesInProgress
     )
     {
         var tableAttribute = type.GetCustomAttribute<TableAttribute>(inherit: false);
         var notMappedAttribute = type.GetCustomAttribute<NotMappedAttribute>(inherit: false);
 
-        ValidateTypeAttributes(type, tableAttribute, notMappedAttribute, schemaName, tableName);
+        ValidateTypeAttributes(type, tableAttribute, notMappedAttribute);
         ValidatePropertyAttributes(type);
 
         var isMapped = notMappedAttribute is null;
-        var resolvedNames = ResolveTableName(type, tableAttribute, isMapped, schemaName, tableName);
+        var resolvedNames = ResolveTableName(type, tableAttribute, isMapped);
         var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
         var columns = isMapped
             ? BuildColumnMaps(type, properties)
             : Array.Empty<ColumnMap>();
 
-        var nestedTables = BuildNestedTableMaps(properties, typesInProgress);
+        var nestedTables = BuildNestedTableMaps(properties, cache, typesInProgress);
 
         if (isMapped)
         {
@@ -467,9 +513,7 @@ internal sealed class TypeMap
     (
         Type type,
         TableAttribute? tableAttribute,
-        NotMappedAttribute? notMappedAttribute,
-        string? schemaName,
-        string? tableName
+        NotMappedAttribute? notMappedAttribute
     )
     {
         if (notMappedAttribute is not null && tableAttribute is not null)
@@ -477,15 +521,6 @@ internal sealed class TypeMap
             throw new InvalidOperationException
             (
                 $"Type '{type.Name}' cannot have both TableAttribute and NotMappedAttribute."
-            );
-        }
-
-        if (notMappedAttribute is not null
-            && (!string.IsNullOrWhiteSpace(schemaName) || !string.IsNullOrWhiteSpace(tableName)))
-        {
-            throw new InvalidOperationException
-            (
-                "Cannot specify schemaName or tableName when type is marked with NotMappedAttribute."
             );
         }
     }
@@ -496,24 +531,17 @@ internal sealed class TypeMap
     (
         Type type,
         TableAttribute? tableAttribute,
-        bool isMapped,
-        string? schemaName,
-        string? tableName
+        bool isMapped
     )
     {
         // Stryker disable once Block : ValidateTypeAttributes already rejects [NotMapped] with
-        // [Table] or overrides, so the fallthrough also yields (null, type.Name) (#414)
+        // [Table], so the fallthrough also yields (null, type.Name) (#414)
         if (!isMapped)
         {
             return (null, type.Name);
         }
 
-        // Overrides arrive already normalized by Create (empty/whitespace -> null), as in
-        // BuildFromDescriptor, so `??` is the whole resolution.
-        var resolvedSchemaName = schemaName ?? tableAttribute?.Schema;
-        var resolvedTableName = tableName ?? tableAttribute?.Name ?? type.Name;
-
-        return (resolvedSchemaName, resolvedTableName);
+        return (tableAttribute?.Schema, tableAttribute?.Name ?? type.Name);
     }
 
 
@@ -596,6 +624,7 @@ internal sealed class TypeMap
     private static NestedTableMap[] BuildNestedTableMaps
     (
         PropertyInfo[] properties,
+        ConcurrentDictionary<Type, TypeMap> cache,
         HashSet<Type> typesInProgress
     )
     {
@@ -624,7 +653,7 @@ internal sealed class TypeMap
                 new NestedTableMap
                 (
                     property,
-                    Create(elementType, schemaName: null, tableName: null, typesInProgress)
+                    GetOrBuildByReflection(elementType, cache, typesInProgress)
                 )
             );
         }
@@ -678,7 +707,7 @@ internal sealed class TypeMap
         // Enums are mapped via their underlying integral type. Only accept enums
         // whose underlying type is itself in SupportedColumnTypes — sbyte, ushort,
         // uint, and ulong are not supported by SqlBulkCopy mapping, so a
-        // property of such an enum type is not treated as a column (it is skipped).
+        // property of such an enum type is not a column, and building the map throws (#658).
         if (type.IsEnum)
         {
             return SupportedColumnTypes.Contains(Enum.GetUnderlyingType(type));

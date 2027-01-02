@@ -15,9 +15,8 @@ public class TypeMapMutationHardeningTests
     public void Create_when_schema_and_table_overrides_are_whitespace_shares_cache_instance_with_null()
     {
         // Whitespace/empty overrides are normalized to null so ("   "), ("") and
-        // (null) collapse to a single cache key. A mutant that skips the
-        // normalization keys the cache on the raw whitespace string, producing a
-        // distinct instance.
+        // (null) all return the cached map itself. A mutant that skips the
+        // normalization treats the whitespace as a real name and returns a copy.
         var whitespace = TypeMap.Create(typeof(SimpleRecord), "   ", "   ");
         var none = TypeMap.Create(typeof(SimpleRecord));
 
