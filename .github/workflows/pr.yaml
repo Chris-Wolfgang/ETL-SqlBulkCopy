@@ -1602,6 +1602,11 @@ jobs:
           printf '%s\n' "${test_projects[@]}"
           echo ""
 
+          # Assemblies that actually ran tests in this job, as on Stages 1 and 2: the coverage
+          # gate below requires a row for each one (#891).
+          ran_assemblies_file="$RUNNER_TEMP/stage3-ran-test-assemblies.txt"
+          : > "$ran_assemblies_file"
+
           for test_proj in "${test_projects[@]}"; do
             echo "=========================================="
             echo "Testing project: $test_proj"
@@ -1680,6 +1685,13 @@ jobs:
               fi
               rm -f "$test_log"
             done <<< "$frameworks"
+            # Same assembly-name rule as the coverage gate below; `|| true` covers only the
+            # no-match case, where the basename fallback follows (see Stage 1).
+            asm=$(grep -oE '<AssemblyName>[^<]+' "$test_proj" 2>/dev/null | head -1 | cut -d'>' -f2 || true)
+            if [ -z "$asm" ]; then
+              asm=$(basename "$test_proj"); asm="${asm%.*}"
+            fi
+            echo "$asm" >> "$ran_assemblies_file"
             echo ""
           done
 
@@ -1700,12 +1712,16 @@ jobs:
 
       - name: Enforce coverage thresholds
         run: |
-          # If no cobertura files were produced (no tests, all test projects
-          # skipped, etc.), the preceding step explicitly skipped report
-          # generation. Mirror that here — gating only when coverage was
-          # actually collected — instead of failing with "Coverage report
-          # not generated!" on jobs that legitimately had nothing to cover.
+          # No cobertura files is legitimate only when no test project ran (no tests, all
+          # test projects skipped). If tests ran, collection broke, and a gate that cannot
+          # be evaluated must not pass (#891). Same rule as Stages 1 and 2.
+          ran_assemblies_file="$RUNNER_TEMP/stage3-ran-test-assemblies.txt"
           if ! find ./TestResults -name "coverage.cobertura.xml" -print -quit 2>/dev/null | grep -q .; then
+            if [ -s "$ran_assemblies_file" ]; then
+              echo "::error::Tests ran but produced no coverage files - the coverage gate cannot be evaluated. Test assemblies that ran:"
+              cat "$ran_assemblies_file"
+              exit 1
+            fi
             echo "ℹ️  No coverage files produced — skipping coverage gate (consistent with the prior 'skipping report generation' notice)."
             exit 0
           fi
@@ -1717,6 +1733,24 @@ jobs:
           echo "Coverage Summary:"
           cat CoverageReport/Summary.txt
           echo ""
+
+          # Every test assembly that ran must have a row: one that recorded nothing drops out
+          # of the report, and the gate would pass while measuring less.
+          if [ ! -s "$ran_assemblies_file" ]; then
+            echo "::error::Coverage files exist but no test assembly was recorded as having run - refusing to pass a check that measured nothing."
+            exit 1
+          fi
+          NO_ROW=0
+          while IFS= read -r asm; do
+            [ -z "$asm" ] && continue
+            if ! awk -v asm="$asm" '/^[^ ]/ && $1 == asm { found = 1 } END { exit !found }' CoverageReport/Summary.txt; then
+              echo "::error::$asm ran but recorded no coverage (is coverlet.collector referenced?)"
+              NO_ROW=1
+            fi
+          done < "$ran_assemblies_file"
+          if [ "$NO_ROW" -ne 0 ]; then
+            exit 1
+          fi
 
           THRESHOLD=${CODECOV_MINIMUM:-95}
           TEST_THRESHOLD=${CODECOV_TEST_MINIMUM:-100}
