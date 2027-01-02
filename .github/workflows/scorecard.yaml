@@ -21,10 +21,9 @@ permissions: {}
 
 concurrency:
   group: scorecard-${{ github.ref }}
-  # Only a superseded pull_request run is cancelled. A push to main is never cancelled:
-  # with cancel-in-progress on every event, two merges a few minutes apart left the
-  # earlier merge commit with a cancelled run and no result for it on main.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Never cancelled: every push to main keeps its own result, and there is no pull_request
+  # trigger whose superseded runs could be dropped.
+  cancel-in-progress: false
 
 jobs:
   analysis:

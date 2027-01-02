@@ -138,6 +138,9 @@ jobs:
   compare:
     name: Diff manifests across platforms
     needs: test
+    # Runs when a cell failed too: that cell has no manifest, and the healthy cells are still
+    # diffed against each other before this job fails on the missing one (#884).
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
