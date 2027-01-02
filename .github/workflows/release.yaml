@@ -1030,6 +1030,52 @@ jobs:
           name: nuget-packages
           path: ./packages
 
+      # "Re-run all jobs" after the push rebuilds the package. The rebuilt file differs from the
+      # published one (pack writes new zip metadata), --skip-duplicate hides that, and the
+      # attestation and the immutable release would then describe a file nobody can download
+      # (#896). "Re-run failed jobs" reuses this run's artifact and passes this check.
+      - name: Refuse a rebuilt package for a version that is already published
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          # Hash of every entry, except the repository signature nuget.org adds.
+          function Get-EntryHashes([string] $path) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($path)
+            try {
+              $zip.Entries | Where-Object { $_.FullName -ne '.signature.p7s' } | ForEach-Object {
+                $stream = $_.Open()
+                try { "$($_.FullName) $((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash)" }
+                finally { $stream.Dispose() }
+              } | Sort-Object
+            }
+            finally { $zip.Dispose() }
+          }
+
+          $packages = @(Get-ChildItem -Path './packages' -Filter '*.nupkg')
+          foreach ($package in $packages) {
+            if ($package.Name -notmatch '^(?<id>.+?)\.(?<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.nupkg$') {
+              Write-Host "::error::Cannot read the id and version from '$($package.Name)'."
+              exit 1
+            }
+            $id = $Matches['id'].ToLowerInvariant()
+            $version = $Matches['version'].ToLowerInvariant()
+            $published = Join-Path $env:RUNNER_TEMP "published-$($package.Name)"
+            $response = Invoke-WebRequest -Uri "https://api.nuget.org/v3-flatcontainer/$id/$version/$id.$version.nupkg" -OutFile $published -PassThru -SkipHttpErrorCheck -MaximumRetryCount 3 -RetryIntervalSec 10
+            if ($response.StatusCode -eq 404) {
+              Write-Host "$id $version is not on nuget.org yet."
+              continue
+            }
+            if ($response.StatusCode -ne 200) {
+              Write-Host "::error::nuget.org answered HTTP $($response.StatusCode) for $id $version, so it is unknown whether the version is already published."
+              exit 1
+            }
+            if (Compare-Object @(Get-EntryHashes $published) @(Get-EntryHashes $package.FullName)) {
+              Write-Host "::error::$id $version is already on nuget.org and this run built a different package. Use 'Re-run failed jobs' on the run that published it, not 'Re-run all jobs'; if that run is gone, release a new version."
+              exit 1
+            }
+            Write-Host "$id $version is already on nuget.org and is this run's package; continuing."
+          }
+
       - name: NuGet login (OIDC → temporary API key)
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: nuget-login
