@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.Fakes;
 using Wolfgang.Etl.SqlBulkCopy.Tests.Unit.TestModels;
+using Wolfgang.Etl.TestKit;
 // ReSharper disable once RedundantUsingDirective -- required on older TFMs
 // (net5.0/net6.0) that lack xunit's global usings; InspectCode is TFM-blind.
 using Xunit;
@@ -28,23 +29,11 @@ public class MutationHardeningTests6
 
 
 
-    private static async IAsyncEnumerable<T> ToAsyncEnumerableAsync<T>(IEnumerable<T> items)
+    // Never enumerated: every load here is rejected before it pulls an item.
+    private static IAsyncEnumerable<TestRecord> Source(int count)
     {
-        foreach (var item in items)
-        {
-            yield return item;
-        }
-
-        await Task.CompletedTask.ConfigureAwait(false);
-    }
-
-
-
-    private static IReadOnlyList<TestRecord> CreateTestItems(int count)
-    {
-        return Enumerable.Range(1, count)
-            .Select(i => new TestRecord { Id = i, Name = $"Item{i}", Amount = i * 10m })
-            .ToList();
+        var items = Enumerable.Range(1, count).Select(i => new TestRecord { Id = i, Name = $"Item{i}", Amount = i * 10m }).ToList();
+        return new TestExtractor<TestRecord>(items).ExtractAsync();
     }
 
 
@@ -95,7 +84,7 @@ public class MutationHardeningTests6
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
+            () => sut.LoadAsync(Source(1))
         );
 
         Assert.Equal(MissingPreConnection, ex.Message);
@@ -116,7 +105,7 @@ public class MutationHardeningTests6
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(1)))
+            () => sut.LoadAsync(Source(1))
         );
 
         Assert.Equal("PreAction is CustomAction but PreLoadCustomAction is null.", ex.Message);
@@ -140,7 +129,7 @@ public class MutationHardeningTests6
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(2)))
+            () => sut.LoadAsync(Source(2))
         );
 
         Assert.Equal(MissingPostConnection, ex.Message);
@@ -161,7 +150,7 @@ public class MutationHardeningTests6
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>
         (
-            () => sut.LoadAsync(ToAsyncEnumerableAsync(CreateTestItems(2)))
+            () => sut.LoadAsync(Source(2))
         );
 
         Assert.Equal("PostAction is CustomAction but PostLoadCustomAction is null.", ex.Message);

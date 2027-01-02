@@ -1554,7 +1554,7 @@ public class SqlBulkCopyLoaderTests
         // The first report of the second run is the tick inside its pre-action.
         Assert.Equal(0, reports[0].CurrentItemCount);
         Assert.Equal(0, reports[0].BatchCount);
-        Assert.Equal(2, reports.Last().BatchCount);
+        Assert.Equal(2, reports[reports.Count - 1].BatchCount);
     }
 
 
