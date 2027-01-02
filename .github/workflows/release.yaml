@@ -42,6 +42,8 @@ jobs:
     name: Validate Release Build
     runs-on: windows-latest
     if: github.repository != 'Chris-Wolfgang/repo-template'
+    outputs:
+      is-latest: ${{ steps.latest.outputs.is-latest }}
     steps:
       # A `release` event only reaches this workflow for a release that was NOT saved
       # as a draft (GitHub skips `created` for drafts), i.e. "Publish release" was
@@ -100,6 +102,24 @@ jobs:
             exit 1
           fi
           echo "No published release for ${GITHUB_REF_NAME}; continuing."
+
+      # "Latest" is the highest stable vX.Y.Z tag, the rule build-all-versions.yaml uses. A
+      # prerelease or a patch on an older line must not replace the site root and
+      # versions/latest/ of the docs, or take GitHub's "Latest" badge (#876).
+      - name: Is this tag the latest stable version?
+        id: latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tags=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/v" --jq '.[].ref | ltrimstr("refs/tags/")' | tr -d '\r')
+          highest=$(printf '%s\n' "$tags" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)
+          is_latest=false
+          if [ "$GITHUB_REF_NAME" = "$highest" ]; then is_latest=true; fi
+          echo "Tag $GITHUB_REF_NAME, highest stable tag ${highest:-none}: is-latest=$is_latest"
+          echo "is-latest=$is_latest" >> "$GITHUB_OUTPUT"
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1231,6 +1251,7 @@ jobs:
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]
     with:
       version: ${{ github.ref_name }}
+      deploy_as_latest: ${{ needs.validate-release.outputs.is-latest == 'true' }}
 
   # SLSA build-provenance attestation — proves the .nupkg / .snupkg attached to
   # the Release were built by THIS workflow at THIS commit, signed via GitHub's
@@ -1423,11 +1444,12 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
           RELEASE_ID: ${{ steps.draft.outputs.release-id }}
           PRERELEASE: ${{ steps.draft.outputs.prerelease }}
+          IS_LATEST: ${{ needs.validate-release.outputs.is-latest }}
         run: |
           set -euo pipefail
-          # Drafts and prereleases cannot be "latest", so only ask for it on a stable release.
-          make_latest=true
-          if [ "$PRERELEASE" = "true" ]; then make_latest=false; fi
+          # Drafts and prereleases cannot be "latest", and a patch on an older line must not be.
+          make_latest=false
+          if [ "$PRERELEASE" != "true" ] && [ "$IS_LATEST" = "true" ]; then make_latest=true; fi
           gh api "repos/$GH_REPO/releases/$RELEASE_ID" -X PATCH -F draft=false -f make_latest="$make_latest" --jq '.html_url'
 
           if [ "$(gh release view "$TAG_NAME" --json isImmutable --jq '.isImmutable')" = "true" ]; then
