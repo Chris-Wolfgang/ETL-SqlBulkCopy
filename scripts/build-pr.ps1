@@ -173,8 +173,9 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                 continue
             }
 
+            # Open-ended like pr.yaml's filters, so a new TFM is never dropped silently (#905).
             $frameworks = @($tfmRaw -split ';' |
-                Where-Object { $_ -match '^net(5\.0|6\.0|7\.0|8\.0|9\.0|10\.0|11\.0|462|47|471|472|48|481|coreapp3\.1)$' })
+                Where-Object { $_ -match '^net(([5-9]|[1-9][0-9]+)\.0|462|47|471|472|48|481|coreapp3\.1)$' })
 
             if ($frameworks.Count -eq 0) {
                 Write-Host "  No compatible frameworks — skipping" -ForegroundColor Yellow
