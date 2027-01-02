@@ -64,9 +64,10 @@ updates:
           - "*"
 
   # The hash-pinned, uv-compiled requirement files that install Semgrep (semgrep.yaml) and
-  # zizmor (actions-audit.yaml) (#714). Dependabot updates the direct pins and security
-  # advisories here; it does not re-resolve transitive pins in uv-compiled files, so a
-  # periodic `uv pip compile` of semgrep.in / zizmor.in is still needed for those.
+  # zizmor (actions-audit.yaml) (#714). Dependabot recompiles the whole file when it bumps a
+  # direct pin, but WITHOUT semgrep-overrides.txt, which puts the vulnerable mcp and wcmatch
+  # versions back. semgrep.yaml fails on such a PR (#877): run the uv command from the header
+  # of semgrep.txt on its branch.
   - package-ecosystem: "pip"
     directory: "/.github/requirements"
     schedule:
