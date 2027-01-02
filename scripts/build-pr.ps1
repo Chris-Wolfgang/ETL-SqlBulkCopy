@@ -225,6 +225,11 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                 }
             }
 
+            # The check above proved a Linux engine is serving, so a container that does not
+            # start is a real failure: make the fixture fail instead of skipping, as pr.yaml
+            # Stage 1 does (#872). Cleared after the loop.
+            $env:ETL_REQUIRE_DOCKER = '1'
+
             Write-Host "  Frameworks: $($frameworks -join ', ')"
 
             foreach ($fw in $frameworks) {
@@ -267,6 +272,7 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                 }
             }
 
+            $env:ETL_REQUIRE_DOCKER = $null
             if ($failed.Count -gt 0) { break }
         }
 
