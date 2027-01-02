@@ -84,7 +84,9 @@ Then compare that hash against:
 
 - the release's **`reproducible-build-manifest.json`** asset (on the GitHub
   release page). It lists the SHA-256 of every shipped assembly, keyed by its
-  path inside the package (for example `lib/net8.0/Wolfgang.Etl.SqlBulkCopy.dll`),
+  path inside the package (for example `lib/net8.0/Wolfgang.Etl.SqlBulkCopy.dll`;
+  from the first release after 0.12.0 also the source generator,
+  `analyzers/dotnet/cs/Wolfgang.Etl.SqlBulkCopy.SourceGenerator.dll`),
   plus the exact SDK (`"sdk"`) and runner image (`"buildImage"`) that built them;
 - the assembly extracted from the published `.nupkg`
   (`nuget install Wolfgang.Etl.SqlBulkCopy -Version X.Y.Z`, unzip, hash

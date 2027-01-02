@@ -114,9 +114,8 @@ Seven analyzers run on every build via `Directory.Build.props`; an eighth is opt
    - Prevents fire-and-forget async calls (`async void` outside event handlers)
    - NOTE: cancellation-token propagation is checked by Meziantou's MA0040 and
      CA2016, not by AsyncFixer.
-   - NOTE: `ConfigureAwait()` is not enforced in `src/`: CA2007, Meziantou MA0004 and
-     SonarAnalyzer S3216 are all set to `none` there in `.editorconfig`. AsyncFixer does not
-     check it either.
+   - NOTE: `ConfigureAwait(false)` is required on every `await` in `src/`. CA2007 enforces it;
+     Meziantou MA0004 and SonarAnalyzer S3216 report the same thing and are off.
 
 4. **Microsoft.VisualStudio.Threading.Analyzers**
    - Thread safety enforcement

@@ -43,6 +43,8 @@ on:
 - `.editorconfig` (root and nested), `*.globalconfig`, `*.ruleset`, `*.DotSettings` — analyzer and InspectCode severities
 - `Directory.Build.props`, `Directory.Build.targets`, `BannedSymbols.txt` — build properties and banned-API rules
 - `coverlet.runsettings` — coverage collection (exclusions, instrumentation)
+- `stryker-config.json` (any folder) — the mutation-score break threshold
+- `global.json` — the SDK every build uses
 - `.config/dotnet-tools.json` — the pinned versions of every CI tool (`dotnet tool restore`); a PR must not be able to redirect which tool code CI executes
 - `.github/license-audit/*.json` — license-audit policy (allow-list, ignored packages, URL mappings, overrides), read by `license-audit.yaml`
 - `.gitleaks.toml` — secrets-scan rules and allowlist

@@ -61,7 +61,7 @@ After completing the setup, test the workflow by pushing a prerelease tag. The t
    - **CLI:** `git tag v0.0.1-test origin/main` then `git push origin v0.0.1-test`. The workflow creates the draft with generated notes.
    - **UI notes first:** on the **Releases** page choose **Draft a new release**, enter the tag targeting `main`, write the title and notes, and click **Save draft** (*not* **Publish release**). Then push the tag as above; the workflow reuses your draft and appends the generated notes.
 2. Do **not** click **Publish release** in the UI. A release published from the UI fails the first step of `validate-release` by design: an immutable release cannot take assets after it is published.
-3. A tag containing `-` (such as `v0.0.1-test`) is published as a prerelease and never marked latest.
+3. A tag containing `-` (such as `v0.0.1-test`) is published as a prerelease. Only the highest stable `vX.Y.Z` tag becomes latest: a prerelease, or a patch on an older line, gets its own `versions/<tag>/` docs but does not replace the site root, `versions/latest/` or GitHub's "Latest" release.
 
 ### Expected Workflow Behavior
 
@@ -105,7 +105,7 @@ coverage report to the draft release, then publishes it and reports whether it i
    repository owner, name, **and** workflow file (`release.yaml`).
 2. Confirm the job still declares `permissions: id-token: write` — without it no
    OIDC token is issued.
-3. Re-run the workflow from the Actions tab (do not re-push the tag or publish the release from the UI).
+3. Choose **Re-run failed jobs** in the Actions tab (do not re-push the tag or publish the release from the UI). Never choose **Re-run all jobs** once the package is on NuGet.org: that builds a different package for the same version, and the workflow refuses to attest or attach it.
 
 There is no API-key secret involved, so "secret not configured" is not a failure
 mode of this pipeline.
